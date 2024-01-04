@@ -9,7 +9,6 @@
 import Cocoa
 
 final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
-
     enum Metrics {
         static let imageInset = NSEdgeInsets.allEdges(8)
     }
@@ -50,25 +49,24 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
     }
 
     func updateIcon() {
-
         if modified {
             switch representedItem {
-                case .arrow: imageView.image = Image.Shape.arrowModified
-                case .line: imageView.image = Image.Shape.lineModified
-                case .rect: imageView.image = Image.Shape.rectangle
-                case .circle: imageView.image = Image.Shape.circle
-                case .text: imageView.image = Image.Shape.text
-                
+            case .arrow: imageView.image = Image.Shape.arrowModified
+            case .line: imageView.image = Image.Shape.lineModified
+            case .rect: imageView.image = Image.Shape.rectangle
+            case .circle: imageView.image = Image.Shape.circle
+            case .text: imageView.image = Image.Shape.text
+            case .screenshot: imageView.image = Image.Shape.screenshoot
             }
         } else {
             switch representedItem {
-                case .arrow: imageView.image = Image.Shape.arrow
-                case .line: imageView.image = Image.Shape.line
-                case .rect: imageView.image = Image.Shape.rectangle
-                case .circle: imageView.image = Image.Shape.circle
-                case .text: imageView.image = Image.Shape.text
+            case .arrow: imageView.image = Image.Shape.arrow
+            case .line: imageView.image = Image.Shape.line
+            case .rect: imageView.image = Image.Shape.rectangle
+            case .circle: imageView.image = Image.Shape.circle
+            case .text: imageView.image = Image.Shape.text
+            case .screenshot: imageView.image = Image.Shape.screenshoot
             }
         }
     }
-
 }

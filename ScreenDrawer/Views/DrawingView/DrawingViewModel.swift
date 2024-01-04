@@ -10,9 +10,10 @@ import Cocoa
 
 final class DrawingViewModel: Watcher {
     enum Shape {
-        case arrow, line, rect, circle, text
+        case arrow, line, rect, circle, text, screenshot
     }
 
+    var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
     let drawings: Watchable<[Renderable]> = .init([])
     let colorKeyboardKeyHandler: Handler<Int> = .init()
     let shapeKeyboardKeyHandler: Handler<Int> = .init()
@@ -124,6 +125,10 @@ final class DrawingViewModel: Watcher {
             shapePressed(oldValue)
         }
     }
+
+    func removeCaptureShape() {
+        drawings.value.removeAll { $0 == drawingCapture.value }
+    }
 }
 
 // MARK: - Private
@@ -185,6 +190,13 @@ private extension DrawingViewModel {
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
             shape.fillColor = selectedColor.withAlphaComponent(0.2)
+        case .screenshot:
+            removeCaptureShape()
+            shape = RenderableRect(origin: point)
+            shape.strokeColor = selectedColor
+            shape.fillColor = selectedColor.withAlphaComponent(0.2)
+            guard let shapeRect = shape as? RenderableRect else { return }
+            drawingCapture.value = shapeRect
         }
 
         append(drawing: shape)
@@ -196,7 +208,13 @@ private extension DrawingViewModel {
 private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        Screenshotter.shared.capture(screen: screen)
+//        removeCaptureShape()
+        var rect: NSRect?
+        if drawingCapture.value.origin != .zero {
+            let boundRect = drawingCapture.value.path.bounds
+            rect = .init(x: boundRect.minX, y: boundRect.maxY - screen.frame.minY, width: boundRect.width, height: boundRect.height)
+        }
+        Screenshotter.shared.capture(screen: screen, rect: rect)
     }
 
     func copyScreenshotRequested() {

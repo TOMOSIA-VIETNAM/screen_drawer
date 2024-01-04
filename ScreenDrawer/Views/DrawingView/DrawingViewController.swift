@@ -102,6 +102,7 @@ private extension DrawingViewController {
     }
 
     func update(selectedShape: DrawingViewModel.Shape) {
+        if model.selectedShape == .screenshot { model.removeCaptureShape() }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
         switch selectedShape {

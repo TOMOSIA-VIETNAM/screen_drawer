@@ -18,5 +18,6 @@ enum Image {
         static let rectangle = #imageLiteral(resourceName: "iconRectangle")
         static let circle = #imageLiteral(resourceName: "iconCircle")
         static let text = #imageLiteral(resourceName: "iconText")
+        static let screenshoot = #imageLiteral(resourceName: "iconScreenShot")
     }
 }
