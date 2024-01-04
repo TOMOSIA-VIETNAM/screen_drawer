@@ -9,7 +9,6 @@
 import Cocoa
 
 final class RenderableCircle: Renderable {
-
     private var center: CGPoint
 
     override var actionName: String {
@@ -20,6 +19,10 @@ final class RenderableCircle: Renderable {
         self.center = center
         let newPath = NSBezierPath()
         super.init(path: newPath)
+    }
+
+    required init?(coder: NSCoder) {
+        die()
     }
 
     override func mouseMoved(to point: CGPoint) {
@@ -35,5 +38,4 @@ final class RenderableCircle: Renderable {
         center.x += distance.x
         center.y += distance.y
     }
-
 }

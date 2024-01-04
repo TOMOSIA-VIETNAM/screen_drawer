@@ -9,9 +9,8 @@
 import Cocoa
 
 final class DrawingViewModel: Watcher {
-
     enum Shape {
-        case arrow, line, rect, circle
+        case arrow, line, rect, circle, text
     }
 
     let drawings: Watchable<[Renderable]> = .init([])
@@ -125,12 +124,11 @@ final class DrawingViewModel: Watcher {
             shapePressed(oldValue)
         }
     }
-
 }
 
 // MARK: - Private
-private extension DrawingViewModel {
 
+private extension DrawingViewModel {
     func colorPressed(_ index: Int) {
         Persistence.lastSelectedColorIndex.value = index
         colorKeyboardKeyHandler.send(index)
@@ -183,16 +181,19 @@ private extension DrawingViewModel {
             shape = RenderableCircle(center: point)
             shape.strokeColor = selectedColor
             shape.fillColor = nil
+        case .text:
+            shape = RenderableText(origin: point)
+            shape.strokeColor = selectedColor
+            shape.fillColor = selectedColor.withAlphaComponent(0.2)
         }
 
         append(drawing: shape)
     }
-
 }
 
-// Mark: - Bindings
-private extension DrawingViewModel  {
+// MARK: - Bindings
 
+private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
         Screenshotter.shared.capture(screen: screen)
@@ -217,12 +218,11 @@ private extension DrawingViewModel  {
             clearUndoHistory()
         }
     }
-
 }
 
 // MARK: - Drawing Actions & Undo / Redo
-private extension DrawingViewModel {
 
+private extension DrawingViewModel {
     func append(drawing: Renderable) {
         drawings.value.append(drawing)
 
@@ -271,5 +271,4 @@ private extension DrawingViewModel {
     var screenName: String {
         view?.window?.screen?.displayName ?? Copy("error.unknownScreenName")
     }
-
 }

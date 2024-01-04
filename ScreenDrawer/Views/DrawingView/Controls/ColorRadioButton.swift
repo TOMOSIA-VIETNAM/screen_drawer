@@ -9,20 +9,36 @@
 import Cocoa
 
 final class ColorRadioButton: BaseRadioButton<NSColor> {
+    let tickImageView: NSImageView = create {
+        $0.image = NSImage(named: "iconTick")
+        $0.wantsLayer = true
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
 
     override func setup() {
+        side = 25
+        borderWidth = 0
         super.setup()
-        layer?.borderColor = representedItem.cgColor
+        layer?.backgroundColor = representedItem.cgColor
+        addSubview(tickImageView)
+        NSLayoutConstraint.activate(
+            tickImageView.widthAnchor.constraint(equalToConstant: 15),
+            tickImageView.heightAnchor.constraint(equalToConstant: 15),
+            tickImageView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            tickImageView.centerYAnchor.constraint(equalTo: centerYAnchor)
+        )
     }
+
+    
+
 
     override func styleNormal() {
         super.styleNormal()
-        layer?.backgroundColor = NSColor.white.cgColor
+        tickImageView.isHidden = true
     }
 
     override func styleSelected() {
         super.styleSelected()
-        layer?.backgroundColor = representedItem.cgColor
+        tickImageView.isHidden = false
     }
-
 }

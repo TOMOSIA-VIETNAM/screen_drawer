@@ -30,12 +30,10 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
 
     override func setup() {
         super.setup()
-
         addSubview(imageView)
         NSLayoutConstraint.activate(
             imageView.constraintsFillingSuperview(insets: Metrics.imageInset)
         )
-
         updateIcon()
     }
 
@@ -59,6 +57,8 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
                 case .line: imageView.image = Image.Shape.lineModified
                 case .rect: imageView.image = Image.Shape.rectangle
                 case .circle: imageView.image = Image.Shape.circle
+                case .text: imageView.image = Image.Shape.text
+                
             }
         } else {
             switch representedItem {
@@ -66,6 +66,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
                 case .line: imageView.image = Image.Shape.line
                 case .rect: imageView.image = Image.Shape.rectangle
                 case .circle: imageView.image = Image.Shape.circle
+                case .text: imageView.image = Image.Shape.text
             }
         }
     }

@@ -9,8 +9,8 @@
 import Cocoa
 
 final class DrawingViewController: NSViewController, Watcher {
-
     private let model = DrawingViewModel()
+    private var isDidAppear = false
 
     var canvas: DrawingView {
         view as! DrawingView
@@ -42,6 +42,7 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        isDidAppear = true
         guard let undoManager = undoManager else { die() }
         model.undoManager = undoManager
     }
@@ -49,7 +50,6 @@ final class DrawingViewController: NSViewController, Watcher {
     func screenChanged(to screen: NSScreen?) {
         guard let screen = screen else { return }
         view.window?.setFrame(screen.frame, display: true)
-        canvas.bottomSpacing = screen.dockHeight
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -92,18 +92,23 @@ final class DrawingViewController: NSViewController, Watcher {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         model.canHandle(key: event.keyCode)
     }
-
 }
 
 // MARK: - Bindings
-private extension DrawingViewController {
 
+private extension DrawingViewController {
     func update(selectedColor: NSColor) {
         model.selectedColor = selectedColor
     }
 
     func update(selectedShape: DrawingViewModel.Shape) {
         model.selectedShape = selectedShape
+        guard isDidAppear else { return }
+        switch selectedShape {
+        case .text:
+            canvas.displayTextBarView(true)
+        default:
+            canvas.displayTextBarView(false)
+        }
     }
-
 }

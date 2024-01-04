@@ -9,7 +9,6 @@
 import Cocoa
 
 final class RenderableLine: Renderable {
-
     enum Metrics {
         static let arrowRadius = 18.f
     }
@@ -32,6 +31,10 @@ final class RenderableLine: Renderable {
         let newPath = NSBezierPath()
         newPath.move(to: origin)
         super.init(path: newPath)
+    }
+
+    required init?(coder: NSCoder) {
+        die()
     }
 
     override func render() {
@@ -57,7 +60,6 @@ final class RenderableLine: Renderable {
         } else {
             // Only draw the arrow head if we have at least x points to average
             for point in path.lastPoints(upTo: 50) {
-
                 let line = Math.Line(from: path.currentPoint, to: point)
 
                 // If the distance is too short, ignore this. Kind of smooth out the jittering.
@@ -125,19 +127,18 @@ final class RenderableLine: Renderable {
             tolerance = 0.1
         }
 
-        for (ida, idb) in (0..<points.count - 1).map({ ($0, $0 + 1) }) {
+        for (ida, idb) in (0 ..< points.count - 1).map({ ($0, $0 + 1) }) {
             let ida = points[ida]
             let idb = points[idb]
             let segmentLength = Math.Line(from: ida, to: idb).length
             let partialLengthA = Math.Line(from: ida, to: point).length
             let partialLengthB = Math.Line(from: idb, to: point).length
             let computedLength = partialLengthA + partialLengthB
-            if computedLength >= (segmentLength - tolerance) && computedLength <= (segmentLength + tolerance)  {
+            if computedLength >= (segmentLength - tolerance) && computedLength <= (segmentLength + tolerance) {
                 return true
             }
         }
 
         return false
     }
-
 }
