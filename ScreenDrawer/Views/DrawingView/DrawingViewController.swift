@@ -102,14 +102,18 @@ private extension DrawingViewController {
     }
 
     func update(selectedShape: DrawingViewModel.Shape) {
-        if model.selectedShape == .screenshot { model.removeCaptureShape() }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
         switch selectedShape {
         case .text:
             canvas.displayTextBarView(true)
+            canvas.displayScreenShotAreaView(false)
+        case .screenshot:
+            canvas.displayTextBarView(false)
+            canvas.displayScreenShotAreaView(true)
         default:
             canvas.displayTextBarView(false)
+            canvas.displayScreenShotAreaView(false)
         }
     }
 }

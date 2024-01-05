@@ -62,6 +62,10 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    var screenShotAreaView: ScreenshotAreaView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
 
@@ -141,6 +145,15 @@ final class DrawingView: NSView, Watcher {
                                                y: menuView.frame.minY)
         }
         textBarView.isHidden = !isShow
+    }
+
+    func displayScreenShotAreaView(_ isShow: Bool) {
+        if screenShotAreaView.superview == nil {
+            addSubview(screenShotAreaView, positioned: .below, relativeTo: self)
+            screenShotAreaView.frame = .init(x: 0, y: 0,
+                                             width: bounds.width, height: bounds.height)
+        }
+        screenShotAreaView.isHidden = !isShow
     }
 }
 

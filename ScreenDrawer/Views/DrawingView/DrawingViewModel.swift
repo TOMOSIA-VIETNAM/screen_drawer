@@ -125,10 +125,6 @@ final class DrawingViewModel: Watcher {
             shapePressed(oldValue)
         }
     }
-
-    func removeCaptureShape() {
-        drawings.value.removeAll { $0 == drawingCapture.value }
-    }
 }
 
 // MARK: - Private
@@ -191,12 +187,9 @@ private extension DrawingViewModel {
             shape.strokeColor = selectedColor
             shape.fillColor = selectedColor.withAlphaComponent(0.2)
         case .screenshot:
-            removeCaptureShape()
             shape = RenderableRect(origin: point)
-            shape.strokeColor = selectedColor
-            shape.fillColor = selectedColor.withAlphaComponent(0.2)
-            guard let shapeRect = shape as? RenderableRect else { return }
-            drawingCapture.value = shapeRect
+            shape.strokeColor = nil
+            shape.fillColor = nil
         }
 
         append(drawing: shape)
@@ -208,13 +201,15 @@ private extension DrawingViewModel {
 private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-//        removeCaptureShape()
-        var rect: NSRect?
-        if drawingCapture.value.origin != .zero {
-            let boundRect = drawingCapture.value.path.bounds
-            rect = .init(x: boundRect.minX, y: boundRect.maxY - screen.frame.minY, width: boundRect.width, height: boundRect.height)
+        if let areaRect = view?.screenShotAreaView.areaView.frame, areaRect.size != .zero {
+            let rect: NSRect = .init(x: areaRect.origin.x,
+                                     y: screen.frame.height - areaRect.origin.y - areaRect.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0),
+                                     width: areaRect.width,
+                                     height: areaRect.height)
+            Screenshotter.shared.capture(screen: screen, rect: rect)
+        } else {
+            Screenshotter.shared.capture(screen: screen)
         }
-        Screenshotter.shared.capture(screen: screen, rect: rect)
     }
 
     func copyScreenshotRequested() {

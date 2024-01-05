@@ -41,6 +41,8 @@
 		04CBC7D32B3EA594002C10D4 /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D22B3EA594002C10D4 /* FontListView.swift */; };
 		04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
+		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
+		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
 		550189A12234E2FA000E4EC1 /* NSBezierPath+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550189A02234E2FA000E4EC1 /* NSBezierPath+Extension.swift */; };
 		550189A32235C4D4000E4EC1 /* RenderableRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550189A22235C4D4000E4EC1 /* RenderableRect.swift */; };
@@ -136,6 +138,8 @@
 		04CBC7D22B3EA594002C10D4 /* FontListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
 		04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontRowView.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
+		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
+		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
 		550189A02234E2FA000E4EC1 /* NSBezierPath+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSBezierPath+Extension.swift"; sourceTree = "<group>"; };
 		550189A22235C4D4000E4EC1 /* RenderableRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableRect.swift; sourceTree = "<group>"; };
@@ -303,6 +307,7 @@
 				5536EDF3225C223A00D3D2D9 /* URL+Extensions.swift */,
 				0445181B2B3C1501000DE79D /* NSColor.swift */,
 				04D619A62B440290006727CC /* CGPoint.swift */,
+				2BE07B062B46A3D900255792 /* NSView.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -337,6 +342,7 @@
 				5584963A224DD2F300387F02 /* InteractionDisabledView.swift */,
 				0446D8A92B3D0EF50095A107 /* MenuView.swift */,
 				0446D8AB2B3D0F090095A107 /* ColorView.swift */,
+				2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -583,6 +589,7 @@
 				046383052B45A82D00840321 /* RenderableText.swift in Sources */,
 				04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */,
 				55E78611222E4B9900A91D79 /* RenderableLine.swift in Sources */,
+				2BE07B072B46A3D900255792 /* NSView.swift in Sources */,
 				55F110E6224C899400D03388 /* BaseRadioButton.swift in Sources */,
 				550F87DB223A1B3900E66E79 /* NSLayoutConstraint+Extension.swift in Sources */,
 				55F17E7322540EEC00F9E1D3 /* TransparentWindow.swift in Sources */,
@@ -639,6 +646,7 @@
 				550189A12234E2FA000E4EC1 /* NSBezierPath+Extension.swift in Sources */,
 				55E78605222DF98600A91D79 /* Handler.swift in Sources */,
 				55F17E7522542AA300F9E1D3 /* NSScreen+Extension.swift in Sources */,
+				2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */,
 				554829DF224F21E100AA1AB5 /* Colors.swift in Sources */,
 				550F87D9223A0AB300E66E79 /* RadioButtonGroup.swift in Sources */,
 				0446D8AC2B3D0F090095A107 /* ColorView.swift in Sources */,
