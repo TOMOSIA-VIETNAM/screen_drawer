@@ -56,6 +56,20 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
         pressed(button: buttons[index])
     }
 
+    func select(_ item: Item) {
+        let index = buttons.map({ button in
+            button.representedItem
+        }).firstIndex(where: { representedItem in
+            if let item = item as? DrawingViewModel.Shape, let representedItem = representedItem as? DrawingViewModel.Shape {
+                return representedItem == item
+            }
+            return false
+        })
+        if let index = index {
+            select(item: index)
+        }
+    }
+
     @objc private func pressed(button: NSControl) {
         let button = button as! Button // Cannot be used in argument due to @objc
 

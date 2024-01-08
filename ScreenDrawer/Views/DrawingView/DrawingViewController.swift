@@ -11,6 +11,8 @@ import Cocoa
 final class DrawingViewController: NSViewController, Watcher {
     private let model = DrawingViewModel()
     private var isDidAppear = false
+    private var colorPanel: NSColorPanel { NSColorPanel.shared }
+    private var colorPanelObservation: NSKeyValueObservation?
 
     var canvas: DrawingView {
         view as! DrawingView
@@ -18,7 +20,12 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
+        colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
+            guard let self else { return }
+            if !pannel.isVisible {
+                self.canvas.shapesRadioGroup.select(self.model.selectedShape)
+            }
+        })
         ScreenDaemon.shared.currentScreen += weak(Function.screenChanged(to:))
 
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
@@ -67,8 +74,11 @@ final class DrawingViewController: NSViewController, Watcher {
         super.mouseMoved(with: event)
         let topView = canvas.hitTest(event.locationInWindow)
         if topView is DrawingView {
+            canvas.model(isTracking: false)
             model.mouseMoved(with: event)
             canvas.updateBrush(for: event)
+        } else {
+            canvas.model(isTracking: true)
         }
     }
 
@@ -104,7 +114,18 @@ private extension DrawingViewController {
         model.selectedColor = selectedColor
     }
 
+    @objc
+    func colorDidChange(_ picker: NSColorPanel) {
+        let selectedColor = picker.color
+        model.selectedColor = selectedColor
+        canvas.update(selectedColor: selectedColor)
+    }
+
     func update(selectedShape: DrawingViewModel.Shape) {
+        if selectedShape == .pickerColor {
+            colorPanel.isVisible ? colorPanel.close() : showPickerColor()
+            return
+        }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
         switch selectedShape {
@@ -118,5 +139,23 @@ private extension DrawingViewController {
             canvas.displayTextBarView(false)
             canvas.displayScreenShotAreaView(false)
         }
+    }
+
+    func showPickerColor() {
+        colorPanel.color = model.selectedColor
+        colorPanel.mode = .RGB
+        colorPanel.showsAlpha = true
+        colorPanel.hidesOnDeactivate = false
+        colorPanel.isFloatingPanel = true
+        colorPanel.setContentSize(.init(width: 216, height: 312))
+        if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {
+            colorPanel.title = appTitle
+        }
+        colorPanel.isMovableByWindowBackground = true
+        colorPanel.becomesKeyOnlyIfNeeded = false
+        colorPanel.setTarget(self)
+        colorPanel.setAction(#selector(colorDidChange(_:)))
+        colorPanel.styleMask.formUnion(.miniaturizable)
+        colorPanel.makeKeyAndOrderFront(self)
     }
 }

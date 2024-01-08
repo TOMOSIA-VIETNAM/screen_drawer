@@ -10,7 +10,7 @@ import Cocoa
 
 final class DrawingViewModel: Watcher {
     enum Shape {
-        case arrow, line, rect, circle, text, screenshot
+        case arrow, line, rect, circle, text, screenshot, pickerColor
     }
 
     var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
@@ -190,6 +190,10 @@ private extension DrawingViewModel {
             shape = RenderableRect(origin: point)
             shape.strokeColor = nil
             shape.fillColor = nil
+        case .pickerColor:
+            shape = RenderableRect(origin: point)
+            shape.strokeColor = nil
+            shape.fillColor = nil
         }
 
         append(drawing: shape)
@@ -201,7 +205,7 @@ private extension DrawingViewModel {
 private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        if let areaRect = view?.screenShotAreaView.areaView.frame, areaRect.size != .zero {
+        if let areaRect = view?.screenShotAreaView.areaView.frame, areaRect.size != .zero, selectedShape == .screenshot {
             let rect: NSRect = .init(x: areaRect.origin.x,
                                      y: screen.frame.height - areaRect.origin.y - areaRect.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0),
                                      width: areaRect.width,

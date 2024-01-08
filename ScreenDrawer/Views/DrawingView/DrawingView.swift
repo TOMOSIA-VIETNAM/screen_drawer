@@ -32,6 +32,7 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .circle),
         ShapeRadioButton(item: .text),
         ShapeRadioButton(item: .screenshot),
+        ShapeRadioButton(item: .pickerColor),
     ])
 
     private var drawings: [Renderable] = []
@@ -215,5 +216,10 @@ extension DrawingView {
     func updateBrush(for event: NSEvent) {
         let location = event.locationInWindow.offset(x: -brush.frame.width / 2, y: -brush.frame.width / 2)
         brush.setFrameOrigin(location)
+    }
+
+    func changeWidthBrush(_ width: CGFloat) {
+        brush.setFrameSize(.init(width: width, height: width))
+        brush.layer?.cornerRadius = width / 2.0
     }
 }

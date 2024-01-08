@@ -14,6 +14,7 @@ final class RenderableLine: Renderable {
     }
 
     let isArrow: Bool
+    
     private var arrowHead = NSBezierPath()
 
     override var actionName: String {
@@ -92,7 +93,7 @@ final class RenderableLine: Renderable {
     func renderArrow() {
         guard isArrow else { return }
         arrowHead.fill()
-        arrowHead.lineWidth = 3
+        arrowHead.lineWidth = lineWidth
         arrowHead.lineCapStyle = .round
         arrowHead.stroke()
     }
