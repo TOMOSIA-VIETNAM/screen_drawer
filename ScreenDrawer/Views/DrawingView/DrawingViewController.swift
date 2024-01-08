@@ -65,8 +65,11 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
-        model.mouseMoved(with: event)
-        canvas.updateBrush(for: event)
+        let topView = canvas.hitTest(event.locationInWindow)
+        if topView is DrawingView {
+            model.mouseMoved(with: event)
+            canvas.updateBrush(for: event)
+        }
     }
 
     override func mouseUp(with event: NSEvent) {

@@ -41,6 +41,9 @@
 		04CBC7D32B3EA594002C10D4 /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D22B3EA594002C10D4 /* FontListView.swift */; };
 		04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
+		2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71562B4BA217001B6818 /* ResizeView.swift */; };
+		2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71582B4BAAC1001B6818 /* DotView.swift */; };
+		2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715A2B4BB228001B6818 /* NSImage.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -138,6 +141,9 @@
 		04CBC7D22B3EA594002C10D4 /* FontListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
 		04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontRowView.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
+		2B5D71562B4BA217001B6818 /* ResizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResizeView.swift; sourceTree = "<group>"; };
+		2B5D71582B4BAAC1001B6818 /* DotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotView.swift; sourceTree = "<group>"; };
+		2B5D715A2B4BB228001B6818 /* NSImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSImage.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -255,6 +261,24 @@
 			path = Font;
 			sourceTree = "<group>";
 		};
+		2B5D71542B4BA1EF001B6818 /* ScreenshotArea */ = {
+			isa = PBXGroup;
+			children = (
+				2B5D71552B4BA205001B6818 /* SubViews */,
+				2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */,
+			);
+			path = ScreenshotArea;
+			sourceTree = "<group>";
+		};
+		2B5D71552B4BA205001B6818 /* SubViews */ = {
+			isa = PBXGroup;
+			children = (
+				2B5D71562B4BA217001B6818 /* ResizeView.swift */,
+				2B5D71582B4BAAC1001B6818 /* DotView.swift */,
+			);
+			path = SubViews;
+			sourceTree = "<group>";
+		};
 		5501899A2234DD57000E4EC1 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -308,6 +332,7 @@
 				0445181B2B3C1501000DE79D /* NSColor.swift */,
 				04D619A62B440290006727CC /* CGPoint.swift */,
 				2BE07B062B46A3D900255792 /* NSView.swift */,
+				2B5D715A2B4BB228001B6818 /* NSImage.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -337,12 +362,12 @@
 		550F87D7223A0AA500E66E79 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				2B5D71542B4BA1EF001B6818 /* ScreenshotArea */,
 				04CBC7D12B3EA568002C10D4 /* Font */,
 				55A840B922489F95009093B8 /* RadioButton */,
 				5584963A224DD2F300387F02 /* InteractionDisabledView.swift */,
 				0446D8A92B3D0EF50095A107 /* MenuView.swift */,
 				0446D8AB2B3D0F090095A107 /* ColorView.swift */,
-				2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -618,6 +643,7 @@
 				554F1913225049D100BB04C7 /* Screenshotter.swift in Sources */,
 				55F17E77225436D400F9E1D3 /* Cache.swift in Sources */,
 				55E78602222DF98600A91D79 /* Create.swift in Sources */,
+				2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */,
 				04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */,
 				554829DD224F201700AA1AB5 /* TextExtensions.swift in Sources */,
 				554829D9224EFFDC00AA1AB5 /* InfoView.swift in Sources */,
@@ -638,6 +664,7 @@
 				55E78608222DF9A200A91D79 /* DrawingViewModel.swift in Sources */,
 				5584963B224DD2F300387F02 /* InteractionDisabledView.swift in Sources */,
 				55E7860D222E239F00A91D79 /* KeyCodes.swift in Sources */,
+				2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */,
 				55B94ED822376E0800024616 /* RenderableCircle.swift in Sources */,
 				55B94ED42237564000024616 /* Copy.swift in Sources */,
 				5578F3A022498D4200DACBB3 /* Numbers+Extension.swift in Sources */,
@@ -649,6 +676,7 @@
 				2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */,
 				554829DF224F21E100AA1AB5 /* Colors.swift in Sources */,
 				550F87D9223A0AB300E66E79 /* RadioButtonGroup.swift in Sources */,
+				2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */,
 				0446D8AC2B3D0F090095A107 /* ColorView.swift in Sources */,
 				0446D8AE2B3D1AED0095A107 /* TextBarView.swift in Sources */,
 				5578F39E2249853D00DACBB3 /* NSTrackingArea+Extension.swift in Sources */,
@@ -802,7 +830,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MARKETING_VERSION = 1.3.0;
 				OTHER_SWIFT_FLAGS = "-DDEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDrawer;
@@ -828,7 +856,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MARKETING_VERSION = 1.3.0;
 				OTHER_SWIFT_FLAGS = "-DRELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;

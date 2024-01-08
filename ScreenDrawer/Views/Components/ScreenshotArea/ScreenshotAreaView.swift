@@ -8,6 +8,10 @@
 
 import Cocoa
 
+enum ResizeType {
+    case none, top, bottom, left, right, topLeft, topRight, bottomLeft, bottomRight
+}
+
 class ScreenshotAreaView: NSView, Watcher {
     private let borderWidth: CGFloat = 10
     private let initFrame: CGRect = .init(x: 200, y: 200, width: 500, height: 500)
@@ -17,47 +21,43 @@ class ScreenshotAreaView: NSView, Watcher {
 
     var resizeType: ResizeType = .none
 
-    enum ResizeType {
-        case none, top, bottom, left, right, topLeft, topRight, bottomLeft, bottomRight
-    }
-
     var areaView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var resizeView: NSView = create {
+    var resizeView: ResizeView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftBottomDotView: NSView = create {
+    var leftBottomDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftCenterDotView: NSView = create {
+    var leftCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftTopDotView: NSView = create {
+    var leftTopDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightBottomDotView: NSView = create {
+    var rightBottomDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightCenterDotView: NSView = create {
+    var rightCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightTopDotView: NSView = create {
+    var rightTopDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var bottomCenterDotView: NSView = create {
+    var bottomCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var topCenterDotView: NSView = create {
+    var topCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -96,15 +96,6 @@ class ScreenshotAreaView: NSView, Watcher {
         addSubview(resizeView)
         addSubview(areaView)
 
-        leftBottomDotView = createDotView()
-        leftCenterDotView = createDotView()
-        leftTopDotView = createDotView()
-        bottomCenterDotView = createDotView()
-        topCenterDotView = createDotView()
-        rightBottomDotView = createDotView()
-        rightCenterDotView = createDotView()
-        rightTopDotView = createDotView()
-
         leftBottomDotView.frame.origin = .init(x: 0, y: 0)
 
         resizeView.addSubview(leftBottomDotView)
@@ -112,7 +103,6 @@ class ScreenshotAreaView: NSView, Watcher {
         resizeView.addSubview(leftTopDotView)
         resizeView.addSubview(bottomCenterDotView)
         resizeView.addSubview(topCenterDotView)
-
         resizeView.addSubview(rightTopDotView)
         resizeView.addSubview(rightCenterDotView)
         resizeView.addSubview(rightBottomDotView)
@@ -148,18 +138,6 @@ class ScreenshotAreaView: NSView, Watcher {
         rightTopDotView.frame.origin = .init(x: frame.width - borderWidth, y: frame.height - borderWidth)
         rightCenterDotView.frame.origin = .init(x: frame.width - borderWidth, y: frame.height / 2)
         rightBottomDotView.frame.origin = .init(x: frame.width - borderWidth, y: 0)
-    }
-
-    func createDotView() -> NSView {
-        let dotView = NSView()
-        dotView.wantsLayer = true
-        dotView.translatesAutoresizingMaskIntoConstraints = false
-        dotView.layer?.backgroundColor = NSColor.gray.cgColor
-        dotView.layer?.cornerRadius = 6
-        dotView.layer?.borderWidth = 1
-        dotView.layer?.borderColor = NSColor.white.cgColor
-        dotView.frame.size = .init(width: 10, height: 10)
-        return dotView
     }
 
     @objc private func didSelectPanGesture(gesture: NSPanGestureRecognizer) {
@@ -239,8 +217,8 @@ class ScreenshotAreaView: NSView, Watcher {
         case .bottomRight:
             let newHeight = max(resizeFrame.size.height + translation.y, 50.0)
             let newWidth = max(resizeFrame.size.width + translation.x, 50.0)
-            let newY = resizeFrame.origin.x
-            let newX = resizeFrame.origin.y
+            let newY = resizeFrame.origin.y
+            let newX = resizeFrame.origin.x
             resizeView.frame = .init(x: newX, y: newY, width: newWidth, height: newHeight)
         default:
             break
