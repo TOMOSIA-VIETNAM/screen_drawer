@@ -9,11 +9,10 @@
 import Cocoa
 
 final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Item> {
-
     let selectedItem: Watchable<Item>
 
-    private let stack: NSStackView = create {
-        $0.orientation = .horizontal
+    let stack: NSStackView = create {
+        $0.orientation = .vertical
         $0.spacing = 15
     }
 
@@ -22,8 +21,8 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
     init(options: [Button]) {
         guard !options.isEmpty else { die() }
 
-        self.buttons = options
-        self.selectedItem = .init(options[0].representedItem)
+        buttons = options
+        selectedItem = .init(options[0].representedItem)
 
         super.init(frame: .zero)
 
@@ -34,7 +33,6 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
     required init?(coder decoder: NSCoder) { die() }
 
     private func setup() {
-
         buttons.forEach({
             $0.target = self
             $0.action = #selector(pressed(button:))
@@ -56,6 +54,20 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
 
     func select(item index: Int) {
         pressed(button: buttons[index])
+    }
+
+    func select(_ item: Item) {
+        let index = buttons.map({ button in
+            button.representedItem
+        }).firstIndex(where: { representedItem in
+            if let item = item as? DrawingViewModel.Shape, let representedItem = representedItem as? DrawingViewModel.Shape {
+                return representedItem == item
+            }
+            return false
+        })
+        if let index = index {
+            select(item: index)
+        }
     }
 
     @objc private func pressed(button: NSControl) {
@@ -82,7 +94,6 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
     }
 
     private func calculateStyles(location: CGPoint) {
-
         let localCoordinateLocation = convert(location, from: nil)
 
         buttons.forEach({
@@ -95,5 +106,4 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
             }
         })
     }
-
 }

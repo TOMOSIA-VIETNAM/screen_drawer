@@ -9,7 +9,6 @@
 import Cocoa
 
 final class DrawingView: NSView, Watcher {
-
     private enum Metrics {
         static let defaultSpacing: CGFloat = 30.0
         static let defaultBottomSpacing: CGFloat = Metrics.defaultSpacing + Metrics.menuBarHeight
@@ -19,11 +18,11 @@ final class DrawingView: NSView, Watcher {
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
 
     let colorsRadioGroup = RadioButtonGroup(options: [
-        ColorRadioButton(item: .systemRed, title: "1"),
-        ColorRadioButton(item: .systemYellow, title: "2"),
-        ColorRadioButton(item: .systemGreen, title: "3"),
-        ColorRadioButton(item: .systemBlue, title: "4"),
-        ColorRadioButton(item: .systemPurple, title: "5"),
+        ColorRadioButton(item: .systemRed, title: ""),
+        ColorRadioButton(item: .systemYellow, title: ""),
+        ColorRadioButton(item: .systemGreen, title: ""),
+        ColorRadioButton(item: .systemBlue, title: ""),
+        ColorRadioButton(item: .systemPurple, title: ""),
     ])
 
     let shapesRadioGroup = RadioButtonGroup<DrawingViewModel.Shape, ShapeRadioButton>(options: [
@@ -31,15 +30,12 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .arrow),
         ShapeRadioButton(item: .rect),
         ShapeRadioButton(item: .circle),
+        ShapeRadioButton(item: .text),
+        ShapeRadioButton(item: .screenshot),
+        ShapeRadioButton(item: .pickerColor),
     ])
 
-    private var colorsRadioGroupBottom: NSLayoutConstraint?
-    
-    var bottomSpacing: CGFloat = -Metrics.defaultBottomSpacing {
-        didSet {
-            colorsRadioGroupBottom?.constant = -bottomSpacing - Metrics.defaultBottomSpacing
-        }
-    }
+    private var drawings: [Renderable] = []
 
     private let brush: InteractionDisabledView = create {
         $0.setFrameSize(NSSize(width: 6, height: 6))
@@ -51,7 +47,25 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var drawings: [Renderable] = []
+    private var menuView: MenuView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    private var recommendColorView: ColorView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    private var textBarView: TextBarView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    private var fontListView: FontListView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    var screenShotAreaView: ScreenshotAreaView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
 
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
@@ -77,32 +91,47 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func createLayout() {
-        addSubview(infoView)
+        addSubview(menuView)
+        addSubview(recommendColorView)
         addSubview(brush)
-
+        fontListView.isHidden = false
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(colorsRadioGroup)
+        colorsRadioGroup.stack.spacing = 5
+        recommendColorView.addSubview(colorsRadioGroup)
 
         shapesRadioGroup.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(shapesRadioGroup)
-
-        colorsRadioGroupBottom = colorsRadioGroup.bottomAnchor.constraint(equalTo: bottomAnchor, constant: bottomSpacing)
-
+        menuView.addSubview(shapesRadioGroup)
+        fontListView.tableView.reloadData()
         NSLayoutConstraint.activate(
-            infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
-
-            colorsRadioGroup.leftAnchor.constraint(equalTo: leftAnchor, constant: Metrics.defaultSpacing),
-            colorsRadioGroupBottom!,
-
-            shapesRadioGroup.leftAnchor.constraint(equalTo: colorsRadioGroup.rightAnchor, constant: 50),
-            shapesRadioGroup.bottomAnchor.constraint(equalTo: colorsRadioGroup.bottomAnchor)
+            menuView.widthAnchor.constraint(equalToConstant: 60),
+            menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
+            menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor),
+            recommendColorView.centerYAnchor.constraint(equalTo: menuView.centerYAnchor),
+            colorsRadioGroup.topAnchor.constraint(equalTo: recommendColorView.topAnchor, constant: 10),
+            colorsRadioGroup.leftAnchor.constraint(equalTo: recommendColorView.leftAnchor, constant: 5),
+            colorsRadioGroup.bottomAnchor.constraint(equalTo: recommendColorView.bottomAnchor, constant: -10),
+            colorsRadioGroup.rightAnchor.constraint(equalTo: recommendColorView.rightAnchor, constant: -5),
+            shapesRadioGroup.topAnchor.constraint(equalTo: menuView.topAnchor, constant: 10),
+            shapesRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
+            shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
+            shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
+//            fontListView.widthAnchor.constraint(equalToConstant: 150),
+//            fontListView.heightAnchor.constraint(equalToConstant: 300),
+//            fontListView.bottomAnchor.constraint(equalTo: textBarView.topAnchor, constant: 0),
+//            fontListView.leftAnchor.constraint(equalTo: textBarView.leftAnchor, constant: 0)
         )
     }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        drawings.forEach { $0.render() }
+//        subviews.filter { $0 is Renderable }.forEach { $0.removeFromSuperview() }
+        drawings.forEach {
+            if $0 is RenderableText {
+                addSubview($0)
+            }
+            $0.render()
+        }
     }
 
     // Stop the bell sound from playing on known key presses that the system doesn't know we will handle
@@ -110,11 +139,28 @@ final class DrawingView: NSView, Watcher {
         return keyEquivalentHandler.execute(event)
     }
 
+    func displayTextBarView(_ isShow: Bool) {
+        if textBarView.superview == nil {
+            addSubview(textBarView)
+            textBarView.frame.origin = CGPoint(x: menuView.frame.maxX + 40,
+                                               y: menuView.frame.minY)
+        }
+        textBarView.isHidden = !isShow
+    }
+
+    func displayScreenShotAreaView(_ isShow: Bool) {
+        if screenShotAreaView.superview == nil {
+            addSubview(screenShotAreaView, positioned: .below, relativeTo: self)
+            screenShotAreaView.frame = .init(x: 0, y: 0,
+                                             width: bounds.width, height: bounds.height)
+        }
+        screenShotAreaView.isHidden = !isShow
+    }
 }
 
 // MARK: - Bindings
-extension DrawingView {
 
+extension DrawingView {
     func redraw(renderables: [Renderable]) {
         drawings = renderables
         needsDisplay = true
@@ -135,15 +181,15 @@ extension DrawingView {
     }
 
     func keyboardPressedOptionSlash() {
-        colorsRadioGroup.isHidden = !colorsRadioGroup.isHidden
-        shapesRadioGroup.isHidden = !shapesRadioGroup.isHidden
-        Persistence.lowerToolbarHidden.value = shapesRadioGroup.isHidden
+        menuView.isHidden = !menuView.isHidden
+        recommendColorView.isHidden = !recommendColorView.isHidden
     }
 
     func configure(forScreenshot isScreenshot: Bool) {
-        colorsRadioGroup.isHidden = isScreenshot || Persistence.lowerToolbarHidden.value == true
-        shapesRadioGroup.isHidden = isScreenshot || Persistence.lowerToolbarHidden.value == true
+        menuView.isHidden = isScreenshot
+        recommendColorView.isHidden = isScreenshot
         brush.isHidden = isScreenshot
+        textBarView.isHidden = true
     }
 
     func keyboard(selectedColor index: Int) {
@@ -162,15 +208,18 @@ extension DrawingView {
     func set(modified: Bool) {
         shapesRadioGroup.buttons.forEach({ $0.modified = modified })
     }
-
 }
 
 // MARK: - Public
-extension DrawingView {
 
+extension DrawingView {
     func updateBrush(for event: NSEvent) {
         let location = event.locationInWindow.offset(x: -brush.frame.width / 2, y: -brush.frame.width / 2)
         brush.setFrameOrigin(location)
     }
 
+    func changeWidthBrush(_ width: CGFloat) {
+        brush.setFrameSize(.init(width: width, height: width))
+        brush.layer?.cornerRadius = width / 2.0
+    }
 }

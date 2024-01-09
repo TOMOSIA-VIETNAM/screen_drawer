@@ -9,7 +9,6 @@
 import Cocoa
 
 final class Screenshotter: Watcher {
-
     static let shared = Screenshotter()
     private(set) var lastScreenshotLocation: URL?
     let configureForScreenshotHandler: Handler<Bool> = .init()
@@ -19,7 +18,7 @@ final class Screenshotter: Watcher {
         NotificationCenter.screenshotSuccessNotificationPressed += weak(Function.screenshotPressed)
     }
 
-    func capture(screen: NSScreen) {
+    func capture(screen: NSScreen, rect: CGRect? = nil) {
         NSUserNotificationCenter.default.removeAllDeliveredNotifications()
 
         let filename = "Quick Draw \(Date().as(.screenshot))"
@@ -41,7 +40,7 @@ final class Screenshotter: Watcher {
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + waitTime) {
-            self.capture(screen: screen, to: directory, named: filename)
+            self.capture(screen: screen, to: directory, named: filename, rect: rect)
             self.configureForScreenshotHandler.send(false)
         }
     }
@@ -52,7 +51,6 @@ final class Screenshotter: Watcher {
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-
             guard let screenshot = self.getImage(of: screen) else { return }
             let image = NSImage(cgImage: screenshot, size: screen.frame.size)
             self.playSound()
@@ -65,8 +63,8 @@ final class Screenshotter: Watcher {
             self.configureForScreenshotHandler.send(false)
         }
     }
-    private func capture(screen: NSScreen, to directory: URL, named filename: String) {
 
+    private func capture(screen: NSScreen, to directory: URL, named filename: String, rect: CGRect?) {
         let destinationURL = directory
             .appendingPathComponent(filename)
             .appendingPathExtension("png")
@@ -81,12 +79,18 @@ final class Screenshotter: Watcher {
                 lastScreenshotLocation = destinationURL
                 playSound()
                 showSuccessNotification()
-            }  else {
+            } else {
                 showFailedNotification()
             }
         }
 
-        guard let screenshot = getImage(of: screen) else { return }
+        var createScreenshot: CGImage?
+        if let rect = rect {
+            createScreenshot = getImageArea(of: screen, rect: rect)
+        } else {
+            createScreenshot = getImage(of: screen)
+        }
+        guard let screenshot = createScreenshot else { return }
 
         guard let destination = CGImageDestinationCreateWithURL(destinationURL as CFURL, kUTTypePNG, 1, nil) else { return }
         CGImageDestinationAddImage(destination, screenshot, nil)
@@ -97,6 +101,13 @@ final class Screenshotter: Watcher {
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
         let displayId = CGDirectDisplayID(identifier.int32Value)
         guard let screenshot = CGDisplayCreateImage(displayId) else { return nil }
+        return screenshot
+    }
+
+    private func getImageArea(of screen: NSScreen, rect: CGRect) -> CGImage? {
+        guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
+        let displayId = CGDirectDisplayID(identifier.int32Value)
+        guard let screenshot = CGDisplayCreateImage(displayId, rect: rect) else { return nil }
         return screenshot
     }
 
@@ -138,7 +149,6 @@ final class Screenshotter: Watcher {
 
     @discardableResult
     func showLocationPicker() -> URL? {
-
         let openPanel = NSOpenPanel()
         openPanel.canChooseFiles = false
         openPanel.allowsMultipleSelection = false
@@ -177,5 +187,4 @@ final class Screenshotter: Watcher {
             return nil
         }
     }
-
 }

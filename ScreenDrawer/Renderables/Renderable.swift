@@ -8,11 +8,10 @@
 
 import Cocoa
 
-class Renderable {
-
+class Renderable: NSView {
     var path: NSBezierPath
     var strokeColor: NSColor? = .white
-    var fillColor: NSColor? = nil
+    var fillColor: NSColor?
     var lineWidth: CGFloat = 3
 
     // i.e. should this be rendered as if Shift were held down?
@@ -28,6 +27,11 @@ class Renderable {
 
     init(path: NSBezierPath) {
         self.path = path
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) {
+        die()
     }
 
     func render() {
@@ -64,5 +68,4 @@ class Renderable {
     func intersects(point: CGPoint) -> Bool {
         path.contains(point)
     }
-
 }

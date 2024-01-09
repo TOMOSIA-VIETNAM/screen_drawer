@@ -9,11 +9,11 @@
 import Cocoa
 
 final class DrawingViewModel: Watcher {
-
     enum Shape {
-        case arrow, line, rect, circle
+        case arrow, line, rect, circle, text, screenshot, pickerColor
     }
 
+    var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
     let drawings: Watchable<[Renderable]> = .init([])
     let colorKeyboardKeyHandler: Handler<Int> = .init()
     let shapeKeyboardKeyHandler: Handler<Int> = .init()
@@ -125,12 +125,11 @@ final class DrawingViewModel: Watcher {
             shapePressed(oldValue)
         }
     }
-
 }
 
 // MARK: - Private
-private extension DrawingViewModel {
 
+private extension DrawingViewModel {
     func colorPressed(_ index: Int) {
         Persistence.lastSelectedColorIndex.value = index
         colorKeyboardKeyHandler.send(index)
@@ -183,19 +182,38 @@ private extension DrawingViewModel {
             shape = RenderableCircle(center: point)
             shape.strokeColor = selectedColor
             shape.fillColor = nil
+        case .text:
+            shape = RenderableText(origin: point)
+            shape.strokeColor = selectedColor
+            shape.fillColor = selectedColor.withAlphaComponent(0.2)
+        case .screenshot:
+            shape = RenderableRect(origin: point)
+            shape.strokeColor = nil
+            shape.fillColor = nil
+        case .pickerColor:
+            shape = RenderableRect(origin: point)
+            shape.strokeColor = nil
+            shape.fillColor = nil
         }
 
         append(drawing: shape)
     }
-
 }
 
-// Mark: - Bindings
-private extension DrawingViewModel  {
+// MARK: - Bindings
 
+private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        Screenshotter.shared.capture(screen: screen)
+        if let areaRect = view?.screenShotAreaView.areaView.frame, areaRect.size != .zero, selectedShape == .screenshot {
+            let rect: NSRect = .init(x: areaRect.origin.x,
+                                     y: screen.frame.height - areaRect.origin.y - areaRect.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0),
+                                     width: areaRect.width,
+                                     height: areaRect.height)
+            Screenshotter.shared.capture(screen: screen, rect: rect)
+        } else {
+            Screenshotter.shared.capture(screen: screen)
+        }
     }
 
     func copyScreenshotRequested() {
@@ -217,12 +235,11 @@ private extension DrawingViewModel  {
             clearUndoHistory()
         }
     }
-
 }
 
 // MARK: - Drawing Actions & Undo / Redo
-private extension DrawingViewModel {
 
+private extension DrawingViewModel {
     func append(drawing: Renderable) {
         drawings.value.append(drawing)
 
@@ -271,5 +288,4 @@ private extension DrawingViewModel {
     var screenName: String {
         view?.window?.screen?.displayName ?? Copy("error.unknownScreenName")
     }
-
 }

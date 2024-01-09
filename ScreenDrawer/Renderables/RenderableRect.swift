@@ -24,6 +24,10 @@ final class RenderableRect: Renderable {
 
         lineWidth = 1
     }
+    
+    required init?(coder: NSCoder) {
+        die()
+    }
 
     override func mouseMoved(to point: CGPoint) {
         super.mouseMoved(to: point)

@@ -8,19 +8,17 @@
 
 import Cocoa
 
-private enum Metrics {
-    static let side = 35.f // Static isn't allowed inside generic classes
-}
-
 class BaseRadioButton<Item>: RadioButton<Item> {
+    var side: CGFloat = 35
+    var borderWidth: CGFloat = 3
 
     override func setup() {
         wantsLayer = true
-        layer?.borderWidth = 3
+        layer?.borderWidth = borderWidth
 
         NSLayoutConstraint.activate(
-            widthAnchor.constraint(equalToConstant: Metrics.side),
-            heightAnchor.constraint(equalToConstant: Metrics.side)
+            widthAnchor.constraint(equalToConstant: side),
+            heightAnchor.constraint(equalToConstant: side)
         )
     }
 
@@ -43,5 +41,4 @@ class BaseRadioButton<Item>: RadioButton<Item> {
         needsDisplay = true
         alphaValue = 1.0
     }
-
 }
