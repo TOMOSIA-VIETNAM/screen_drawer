@@ -44,6 +44,8 @@
 		2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71562B4BA217001B6818 /* ResizeView.swift */; };
 		2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71582B4BAAC1001B6818 /* DotView.swift */; };
 		2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715A2B4BB228001B6818 /* NSImage.swift */; };
+		2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */; };
+		2B5D715F2B4D2016001B6818 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715E2B4D2016001B6818 /* Constants.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -144,6 +146,8 @@
 		2B5D71562B4BA217001B6818 /* ResizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResizeView.swift; sourceTree = "<group>"; };
 		2B5D71582B4BAAC1001B6818 /* DotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotView.swift; sourceTree = "<group>"; };
 		2B5D715A2B4BB228001B6818 /* NSImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSImage.swift; sourceTree = "<group>"; };
+		2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderBrushView.swift; sourceTree = "<group>"; };
+		2B5D715E2B4D2016001B6818 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -313,6 +317,7 @@
 				55E7860C222E239F00A91D79 /* KeyCodes.swift */,
 				044518192B3C14A9000DE79D /* Color.swift */,
 				0446D8D22B3D1C880095A107 /* Font.swift */,
+				2B5D715E2B4D2016001B6818 /* Constants.swift */,
 			);
 			path = Constants;
 			sourceTree = "<group>";
@@ -368,6 +373,7 @@
 				5584963A224DD2F300387F02 /* InteractionDisabledView.swift */,
 				0446D8A92B3D0EF50095A107 /* MenuView.swift */,
 				0446D8AB2B3D0F090095A107 /* ColorView.swift */,
+				2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -617,6 +623,7 @@
 				2BE07B072B46A3D900255792 /* NSView.swift in Sources */,
 				55F110E6224C899400D03388 /* BaseRadioButton.swift in Sources */,
 				550F87DB223A1B3900E66E79 /* NSLayoutConstraint+Extension.swift in Sources */,
+				2B5D715F2B4D2016001B6818 /* Constants.swift in Sources */,
 				55F17E7322540EEC00F9E1D3 /* TransparentWindow.swift in Sources */,
 				55F110ED224C918300D03388 /* Images.swift in Sources */,
 				55E7860F222E407400A91D79 /* ColorRadioButton.swift in Sources */,
@@ -629,6 +636,7 @@
 				55E785FF222DF98600A91D79 /* Synchronicity.swift in Sources */,
 				55E78600222DF98600A91D79 /* Watchable.swift in Sources */,
 				55E7860B222DFBEF00A91D79 /* Renderable.swift in Sources */,
+				2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */,
 				55B94EDA223772CE00024616 /* Math.swift in Sources */,
 				55F110E9224C8C2A00D03388 /* Text.swift in Sources */,
 				550F87D22238660900E66E79 /* Point.swift in Sources */,

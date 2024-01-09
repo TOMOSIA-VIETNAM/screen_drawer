@@ -36,6 +36,12 @@ final class RenderableText: Renderable {
         super.init(path: NSBezierPath())
         lineWidth = 1
         setupUI()
+        NSTrackingArea.setup(in: self)
+    }
+    
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        NSColorPanel.shared.close()
     }
 
     override func render() {

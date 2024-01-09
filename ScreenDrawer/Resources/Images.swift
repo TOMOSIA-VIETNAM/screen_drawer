@@ -20,5 +20,6 @@ enum Image {
         static let text = #imageLiteral(resourceName: "iconText")
         static let screenshoot = #imageLiteral(resourceName: "iconScreenShot")
         static let pickerColor = #imageLiteral(resourceName: "iconPickerColor")
+        static let editBrush = #imageLiteral(resourceName: "iconEditBrush")
     }
 }

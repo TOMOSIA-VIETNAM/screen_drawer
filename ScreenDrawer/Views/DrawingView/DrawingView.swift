@@ -32,13 +32,14 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .circle),
         ShapeRadioButton(item: .text),
         ShapeRadioButton(item: .screenshot),
+        ShapeRadioButton(item: .editBrush),
         ShapeRadioButton(item: .pickerColor),
     ])
 
     private var drawings: [Renderable] = []
 
     private let brush: InteractionDisabledView = create {
-        $0.setFrameSize(NSSize(width: 6, height: 6))
+        $0.setFrameSize(NSSize(width: Constants.brushWidth, height: Constants.brushWidth))
         $0.wantsLayer = true
         $0.layer?.cornerRadius = $0.frame.size.height / 2.0
     }
@@ -63,7 +64,11 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var screenShotAreaView: ScreenshotAreaView = create {
+    private var screenShotAreaView: ScreenshotAreaView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    var sliderBrushView: SliderBrushView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -78,6 +83,7 @@ final class DrawingView: NSView, Watcher {
     private func setup() {
         wantsLayer = true
         colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
+        sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         createLayout()
 
         if Persistence.infoMessageHidden.value == true {
@@ -156,6 +162,19 @@ final class DrawingView: NSView, Watcher {
         }
         screenShotAreaView.isHidden = !isShow
     }
+
+    func displaySliderBrushView(_ isShow: Bool) {
+        if sliderBrushView.superview == nil {
+            addSubview(sliderBrushView, positioned: .below, relativeTo: self)
+            NSLayoutConstraint.activate(
+                sliderBrushView.widthAnchor.constraint(equalToConstant: 200),
+                sliderBrushView.heightAnchor.constraint(equalToConstant: 50),
+                sliderBrushView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0),
+                sliderBrushView.topAnchor.constraint(equalTo: recommendColorView.bottomAnchor, constant: 20)
+            )
+        }
+        sliderBrushView.isHidden = !isShow
+    }
 }
 
 // MARK: - Bindings
@@ -203,10 +222,25 @@ extension DrawingView {
     func update(selectedColor: NSColor) {
         brush.layer?.backgroundColor = selectedColor.cgColor
         shapesRadioGroup.buttons.forEach({ $0.tintColor = selectedColor })
+        sliderBrushView.updateColor(selectedColor)
     }
 
     func set(modified: Bool) {
         shapesRadioGroup.buttons.forEach({ $0.modified = modified })
+    }
+
+    func hideRecommendColor(_ isHidden: Bool) {
+        recommendColorView.isHidden = isHidden
+    }
+
+    func resetStateColorGroup(_ state: RadioButton<NSColor>.State = .normal, colorSelected: NSColor) {
+        colorsRadioGroup.buttons.forEach {
+            $0.radioState = $0.representedItem == colorSelected ? .selected : .normal
+        }
+    }
+
+    func update(brushWidth: CGFloat) {
+        changeWidthBrush(brushWidth)
     }
 }
 
@@ -221,5 +255,15 @@ extension DrawingView {
     func changeWidthBrush(_ width: CGFloat) {
         brush.setFrameSize(.init(width: width, height: width))
         brush.layer?.cornerRadius = width / 2.0
+    }
+}
+
+extension DrawingView {
+    func getHeightMenuView() -> CGFloat {
+        return menuView.frame.height
+    }
+
+    func getFrameAreaViewScreenshot() -> CGRect {
+        return screenShotAreaView.areaView.frame
     }
 }
