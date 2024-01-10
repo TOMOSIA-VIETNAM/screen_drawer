@@ -10,7 +10,7 @@ import Cocoa
 
 final class DrawingViewModel: Watcher {
     enum Shape {
-        case arrow, line, rect, circle, text, screenshot, pickerColor
+        case arrow, line, rect, circle, text, screenshot, pickerColor, editBrush
     }
 
     var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
@@ -24,6 +24,7 @@ final class DrawingViewModel: Watcher {
     var enableTranslation: Bool = false
     var selectedColor: NSColor = .white
     var selectedShape: Shape = .arrow
+    var brushWidth: CGFloat = Constants.brushWidth
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
     private let cache: Cache<NSScreen, [Renderable]>
@@ -186,16 +187,12 @@ private extension DrawingViewModel {
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
             shape.fillColor = selectedColor.withAlphaComponent(0.2)
-        case .screenshot:
-            shape = RenderableRect(origin: point)
-            shape.strokeColor = nil
-            shape.fillColor = nil
-        case .pickerColor:
+        case .screenshot, .editBrush, .pickerColor:
             shape = RenderableRect(origin: point)
             shape.strokeColor = nil
             shape.fillColor = nil
         }
-
+        shape.lineWidth = brushWidth
         append(drawing: shape)
     }
 }
@@ -205,7 +202,7 @@ private extension DrawingViewModel {
 private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        if let areaRect = view?.screenShotAreaView.areaView.frame, areaRect.size != .zero, selectedShape == .screenshot {
+        if let areaRect = view?.getFrameAreaViewScreenshot(), areaRect.size != .zero, selectedShape == .screenshot {
             let rect: NSRect = .init(x: areaRect.origin.x,
                                      y: screen.frame.height - areaRect.origin.y - areaRect.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0),
                                      width: areaRect.width,

@@ -20,18 +20,13 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
-            guard let self else { return }
-            if !pannel.isVisible {
-                self.canvas.shapesRadioGroup.select(self.model.selectedShape)
-            }
-        })
-        ScreenDaemon.shared.currentScreen += weak(Function.screenChanged(to:))
 
+        ScreenDaemon.shared.currentScreen += weak(Function.screenChanged(to:))
+        observeVisibleColorPanel()
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         canvas.keyEquivalentHandler.action = weak(Function.performKeyEquivalent)
-
+        canvas.sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         model.drawings += canvas.weak(DrawingView.redraw(renderables:))
         model.colorKeyboardKeyHandler += canvas.weak(DrawingView.keyboard(selectedColor:))
         model.shapeKeyboardKeyHandler += canvas.weak(DrawingView.keyboard(selectedShape:))
@@ -110,44 +105,55 @@ final class DrawingViewController: NSViewController, Watcher {
 // MARK: - Bindings
 
 private extension DrawingViewController {
+    func update(brushWidth: CGFloat) {
+        model.brushWidth = brushWidth
+    }
+
     func update(selectedColor: NSColor) {
         model.selectedColor = selectedColor
     }
 
     @objc
     func colorDidChange(_ picker: NSColorPanel) {
+        if !colorPanel.isVisible { return }
         let selectedColor = picker.color
         model.selectedColor = selectedColor
         canvas.update(selectedColor: selectedColor)
+        canvas.resetStateColorGroup(colorSelected: selectedColor)
     }
 
     func update(selectedShape: DrawingViewModel.Shape) {
+        if colorPanel.isVisible { colorPanel.close() }
         if selectedShape == .pickerColor {
-            colorPanel.isVisible ? colorPanel.close() : showPickerColor()
-            return
+            showPickerColor()
         }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
-        switch selectedShape {
-        case .text:
-            canvas.displayTextBarView(true)
-            canvas.displayScreenShotAreaView(false)
-        case .screenshot:
-            canvas.displayTextBarView(false)
-            canvas.displayScreenShotAreaView(true)
-        default:
-            canvas.displayTextBarView(false)
-            canvas.displayScreenShotAreaView(false)
-        }
+        canvas.displayTextBarView(selectedShape == .text)
+        canvas.displayScreenShotAreaView(selectedShape == .screenshot)
+        canvas.displaySliderBrushView(selectedShape == .editBrush)
+    }
+
+    func observeVisibleColorPanel() {
+        colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
+            guard let self else { return }
+            self.canvas.hideRecommendColor(pannel.isVisible)
+        })
     }
 
     func showPickerColor() {
+        let height = canvas.getHeightMenuView() - 50
         colorPanel.color = model.selectedColor
-        colorPanel.mode = .RGB
+        colorPanel.mode = .wheel
         colorPanel.showsAlpha = true
         colorPanel.hidesOnDeactivate = false
         colorPanel.isFloatingPanel = true
-        colorPanel.setContentSize(.init(width: 216, height: 312))
+        colorPanel.styleMask.remove(.miniaturizable)
+        colorPanel.styleMask.remove(.resizable)
+        colorPanel.styleMask.remove(.fullScreen)
+        colorPanel.styleMask.remove(.closable)
+        colorPanel.setContentSize(.init(width: height * 0.7, height: height))
+        
         if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {
             colorPanel.title = appTitle
         }
