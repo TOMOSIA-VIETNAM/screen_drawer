@@ -38,9 +38,10 @@
 		046383052B45A82D00840321 /* RenderableText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 046383042B45A82D00840321 /* RenderableText.swift */; };
 		04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */; };
 		04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */; };
-		04CBC7D32B3EA594002C10D4 /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D22B3EA594002C10D4 /* FontListView.swift */; };
+		04CBC7D32B3EA594002C10D4 /* SizeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D22B3EA594002C10D4 /* SizeListView.swift */; };
 		04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
+		04E70C0D2B4D2F6F000AFC0F /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */; };
 		2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71562B4BA217001B6818 /* ResizeView.swift */; };
 		2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71582B4BAAC1001B6818 /* DotView.swift */; };
 		2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715A2B4BB228001B6818 /* NSImage.swift */; };
@@ -140,9 +141,11 @@
 		046383042B45A82D00840321 /* RenderableText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RenderableText.swift; sourceTree = "<group>"; };
 		04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextFieldCell.swift; sourceTree = "<group>"; };
 		04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TextAlignmentRadioButton.swift; sourceTree = "<group>"; };
-		04CBC7D22B3EA594002C10D4 /* FontListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
+		04CBC7D22B3EA594002C10D4 /* SizeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeListView.swift; sourceTree = "<group>"; };
 		04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontRowView.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
+		04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
+		04F32DA92B4E7A6D003E0475 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2B5D71562B4BA217001B6818 /* ResizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResizeView.swift; sourceTree = "<group>"; };
 		2B5D71582B4BAAC1001B6818 /* DotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotView.swift; sourceTree = "<group>"; };
 		2B5D715A2B4BB228001B6818 /* NSImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSImage.swift; sourceTree = "<group>"; };
@@ -225,6 +228,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0419F0F32B4EAC3600CF283D /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				04F32DA92B4E7A6D003E0475 /* Constants.swift */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
 		0446D8AF2B3D1C7A0095A107 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -256,10 +267,11 @@
 		04CBC7D12B3EA568002C10D4 /* Font */ = {
 			isa = PBXGroup;
 			children = (
+				04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */,
 				04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */,
 				0446D8AD2B3D1AED0095A107 /* TextBarView.swift */,
 				0446D8E22B3D2E6B0095A107 /* TextSelectedView.swift */,
-				04CBC7D22B3EA594002C10D4 /* FontListView.swift */,
+				04CBC7D22B3EA594002C10D4 /* SizeListView.swift */,
 				04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */,
 			);
 			path = Font;
@@ -440,6 +452,7 @@
 				55316C7D2259A56F00596BEA /* README.md */,
 				55E785E4222DE90D00A91D79 /* ScreenDrawer */,
 				55E785E3222DE90D00A91D79 /* Products */,
+				0419F0F32B4EAC3600CF283D /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -628,7 +641,7 @@
 				55F110ED224C918300D03388 /* Images.swift in Sources */,
 				55E7860F222E407400A91D79 /* ColorRadioButton.swift in Sources */,
 				554F19192250B8D400BB04C7 /* NotificationDelegate.swift in Sources */,
-				04CBC7D32B3EA594002C10D4 /* FontListView.swift in Sources */,
+				04CBC7D32B3EA594002C10D4 /* SizeListView.swift in Sources */,
 				0446D8E32B3D2E6B0095A107 /* TextSelectedView.swift in Sources */,
 				55E78601222DF98600A91D79 /* General.swift in Sources */,
 				556CE775223613B800EE15CE /* Rect.swift in Sources */,
@@ -650,6 +663,7 @@
 				55F2DD712251D55B009ADE14 /* ScreenDaemon.swift in Sources */,
 				554F1913225049D100BB04C7 /* Screenshotter.swift in Sources */,
 				55F17E77225436D400F9E1D3 /* Cache.swift in Sources */,
+				04E70C0D2B4D2F6F000AFC0F /* FontListView.swift in Sources */,
 				55E78602222DF98600A91D79 /* Create.swift in Sources */,
 				2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */,
 				04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */,

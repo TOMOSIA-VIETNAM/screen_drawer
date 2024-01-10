@@ -16,16 +16,47 @@ final class RenderableText: Renderable {
         $0.string = "Text"
         $0.isHidden = false
         $0.backgroundColor = .clear
+        $0.wantsLayer = true
     }
 
-    var font: NSFont = FontFamily.monoton.font(size: 30) {
+    var imageView: NSImageView = create {
+        $0.image = NSImage(named: "iconMove")
+        $0.frame = CGRect(x: 0, y: 0, width: 25, height: 25)
+    }
+
+    var font: FontFamily = Constants.defaultFontFamily {
         didSet {
-            textView.font = font
+            updateFont()
+        }
+    }
+
+    var size = Constants.defaultFontSize {
+        didSet {
+            updateFont()
+        }
+    }
+
+    var textAlign: TextAlignment = .left {
+        didSet {
+            textView.alignment = textAlign.alignment
         }
     }
 
     var isHighlight: Bool = true
     var origin: CGPoint
+    var currentPoint: NSPoint = .zero
+
+    override var strokeColor: NSColor? {
+        didSet {
+            if let strokeColor = strokeColor {
+                textView.textColor = strokeColor
+                textView.layer?.borderColor = strokeColor.cgColor
+            }
+        }
+    }
+
+    var didBeginEditing: (() -> Void)?
+    var didEndEditing: (() -> Void)?
 
     override var actionName: String {
         Copy("renderable.type.text")
@@ -34,7 +65,7 @@ final class RenderableText: Renderable {
     required init(origin: CGPoint) {
         self.origin = origin
         super.init(path: NSBezierPath())
-        lineWidth = 1
+        lineWidth = 0.01
         setupUI()
         NSTrackingArea.setup(in: self)
     }
@@ -60,14 +91,27 @@ final class RenderableText: Renderable {
 
     func setupUI() {
         wantsLayer = true
-        textView.font = font
+        textView.layer?.borderWidth = 1
+        textView.layer?.borderColor = strokeColor?.cgColor
+        textView.delegate = self
+        updateFont()
         addSubview(textView)
-        textView.becomeFirstResponder()
+        addSubview(imageView)
+        let panGesture = NSPanGestureRecognizer(target: self,
+                                                action: #selector(didSelectPanGesture(gesture:)))
+        imageView.addGestureRecognizer(panGesture)
+    }
+
+    private func updateFont() {
+        textView.font = font.font(size: CGFloat(size))
     }
 
     override func mouseMoved(to point: CGPoint) {
         super.mouseMoved(to: point)
-        path = NSBezierPath(roundedRect: NSRect.from(start: origin, diagonallyOpposite: point), xRadius: 2, yRadius: 2)
+        path = NSBezierPath(roundedRect: NSRect.from(start: origin,
+                                                     diagonallyOpposite: point),
+                            xRadius: 2,
+                            yRadius: 2)
         let frame = NSRect.from(start: origin, diagonallyOpposite: point)
         setFrameSize(frame.size)
         setFrameOrigin(frame.origin)
@@ -77,5 +121,34 @@ final class RenderableText: Renderable {
         super.translate(by: distance)
         origin.x += distance.x
         origin.y += distance.y
+    }
+
+    @objc private func didSelectPanGesture(gesture: NSPanGestureRecognizer) {
+        let point = gesture.location(in: superview) as CGPoint
+        switch gesture.state {
+        case .began:
+            currentPoint = point
+        case .changed:
+            let transition = point - currentPoint
+            let origin = frame.origin
+            frame.origin = origin + transition
+            path = NSBezierPath(roundedRect: frame, xRadius: 2, yRadius: 2)
+            currentPoint = point
+        default:
+            break
+        }
+    }
+}
+
+extension RenderableText: NSTextViewDelegate {
+    func textDidEndEditing(_ notification: Notification) {
+        didEndEditing?()
+    }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        didBeginEditing?()
+    }
+
+    func textDidChange(_ notification: Notification) {
     }
 }

@@ -13,9 +13,11 @@ class FontListView: NSView, NSTableViewDataSource, NSTableViewDelegate {
     let tableView = NSTableView()
     let scrollView = NSScrollView()
     let fonts = FontFamily.allCases
+    let selectedItem: Watchable<FontFamily>
     var onSelected: ((FontFamily) -> Void)?
 
     override init(frame frameRect: NSRect) {
+        selectedItem = .init(fonts[0])
         super.init(frame: frameRect)
         setupTableView()
     }
@@ -49,8 +51,6 @@ class FontListView: NSView, NSTableViewDataSource, NSTableViewDelegate {
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
     }
-
-    // MARK: - NSTableViewDataSource
 }
 
 extension FontListView {
@@ -75,12 +75,15 @@ extension FontListView {
             cell = newCell
         }
         let font = fonts[row]
+
+        cell?.isSelected = font == selectedItem.value
         cell?.fontLabel.stringValue = font.fontName
         return cell
     }
 
     func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
-        onSelected?(fonts[row])
+        selectedItem.value = fonts[row]
+        isHidden = true
         return true
     }
 }

@@ -153,6 +153,12 @@ private extension DrawingViewModel {
     }
 
     func backspacePressed() {
+        if let drawing = drawings.value.last {
+            remove(drawing: drawing)
+        }
+    }
+
+    func removeWhenClickOut() {
         for drawing in drawings.value {
             guard drawing.intersects(point: currentMouseLocation) else { continue }
             remove(drawing: drawing)
@@ -186,7 +192,6 @@ private extension DrawingViewModel {
         case .text:
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
-            shape.fillColor = selectedColor.withAlphaComponent(0.2)
         case .screenshot, .editBrush, .pickerColor:
             shape = RenderableRect(origin: point)
             shape.strokeColor = nil
@@ -248,6 +253,9 @@ private extension DrawingViewModel {
     }
 
     func remove(drawing: Renderable) {
+        if let renderText = drawing as? RenderableText {
+            renderText.removeFromSuperview()
+        }
         drawings.value.removeAll(where: { $0 === drawing })
 
         undoManager.registerUndo(withTarget: self) { (self) in
@@ -259,6 +267,7 @@ private extension DrawingViewModel {
 
     func clearDrawings() {
         let backup = drawings.value
+        drawings.value.compactMap { $0 as? RenderableText }.forEach { $0.removeFromSuperview() }
         drawings.value = []
 
         undoManager.registerUndo(withTarget: self) { (self) in
