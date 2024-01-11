@@ -79,7 +79,7 @@ class ScreenshotAreaView: NSView, Watcher {
         wantsLayer = true
         layer?.masksToBounds = true
 
-        let panGesture = NSPanGestureRecognizer(target: self, action: #selector(didSelectPanGesture(gesture:)))
+        let panGesture = NSPanGestureRecognizer(target: self, action: #selector(handlePanGesture(gesture:)))
         areaView.addGestureRecognizer(panGesture)
         areaView.wantsLayer = true
         areaView.layer?.masksToBounds = true
@@ -140,7 +140,7 @@ class ScreenshotAreaView: NSView, Watcher {
         rightBottomDotView.frame.origin = .init(x: frame.width - borderWidth, y: 0)
     }
 
-    @objc private func didSelectPanGesture(gesture: NSPanGestureRecognizer) {
+    @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
         gesture.location(in: areaView)
 
         let point = gesture.location(in: self) as CGPoint

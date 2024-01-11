@@ -76,7 +76,7 @@ class TextBarView: NSView {
     }
 
     private func setup() {
-        let panGesture = NSPanGestureRecognizer(target: self, action: #selector(didSelectPanGesture(gesture:)))
+        let panGesture = NSPanGestureRecognizer(target: self, action: #selector(handlePanGesture(gesture:)))
         addGestureRecognizer(panGesture)
         wantsLayer = true
         layer?.backgroundColor = Color.textBarBackground.cgColor
@@ -113,7 +113,7 @@ class TextBarView: NSView {
         )
     }
 
-    @objc private func didSelectPanGesture(gesture: NSPanGestureRecognizer) {
+    @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
         let point = gesture.location(in: superview) as CGPoint
         switch gesture.state {
         case .began:

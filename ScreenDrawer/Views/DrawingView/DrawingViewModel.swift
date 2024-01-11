@@ -177,18 +177,22 @@ private extension DrawingViewModel {
             shape = RenderableLine(origin: point, isArrow: false)
             shape.fillColor = selectedColor
             shape.strokeColor = selectedColor
+            shape.lineWidth = brushWidth
         case .arrow:
             shape = RenderableLine(origin: point, isArrow: true)
             shape.fillColor = selectedColor
             shape.strokeColor = selectedColor
+            shape.lineWidth = brushWidth
         case .rect:
             shape = RenderableRect(origin: point)
             shape.strokeColor = selectedColor
             shape.fillColor = selectedColor.withAlphaComponent(0.2)
+            shape.lineWidth = brushWidth
         case .circle:
             shape = RenderableCircle(center: point)
             shape.strokeColor = selectedColor
             shape.fillColor = nil
+            shape.lineWidth = brushWidth
         case .text:
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
@@ -196,8 +200,9 @@ private extension DrawingViewModel {
             shape = RenderableRect(origin: point)
             shape.strokeColor = nil
             shape.fillColor = nil
+            shape.lineWidth = brushWidth
         }
-        shape.lineWidth = brushWidth
+
         append(drawing: shape)
     }
 }
