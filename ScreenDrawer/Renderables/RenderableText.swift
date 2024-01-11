@@ -12,16 +12,11 @@ import Foundation
 final class RenderableText: Renderable {
     var textView: NSTextView = create {
         $0.textColor = NSColor.black
-        $0.isEditable = true
+        $0.isEditable = false
         $0.string = "Text"
         $0.isHidden = false
         $0.backgroundColor = .clear
         $0.wantsLayer = true
-    }
-
-    var imageView: NSImageView = create {
-        $0.image = NSImage(named: "iconMove")
-        $0.frame = CGRect(x: 0, y: 0, width: 25, height: 25)
     }
 
     var font: FontFamily = Constants.defaultFontFamily {
@@ -42,7 +37,16 @@ final class RenderableText: Renderable {
         }
     }
 
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        if isEditing {
+        } else {
+            NSCursor.openHand.push()
+        }
+    }
+
     var isHighlight: Bool = true
+    var isEditing = false
     var origin: CGPoint
     var currentPoint: NSPoint = .zero
 
@@ -69,7 +73,7 @@ final class RenderableText: Renderable {
         setupUI()
         NSTrackingArea.setup(in: self)
     }
-    
+
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
         NSColorPanel.shared.close()
@@ -96,10 +100,14 @@ final class RenderableText: Renderable {
         textView.delegate = self
         updateFont()
         addSubview(textView)
-        addSubview(imageView)
         let panGesture = NSPanGestureRecognizer(target: self,
-                                                action: #selector(didSelectPanGesture(gesture:)))
-        imageView.addGestureRecognizer(panGesture)
+                                                action: #selector(handlePanGesture(gesture:)))
+        textView.addGestureRecognizer(panGesture)
+
+        let doubleClickGesture = NSClickGestureRecognizer(target: self,
+                                                          action: #selector(handleDoubleTapGesture(gesture:)))
+        doubleClickGesture.numberOfClicksRequired = 2
+        textView.addGestureRecognizer(doubleClickGesture)
     }
 
     private func updateFont() {
@@ -123,7 +131,7 @@ final class RenderableText: Renderable {
         origin.y += distance.y
     }
 
-    @objc private func didSelectPanGesture(gesture: NSPanGestureRecognizer) {
+    @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
         let point = gesture.location(in: superview) as CGPoint
         switch gesture.state {
         case .began:
@@ -138,11 +146,20 @@ final class RenderableText: Renderable {
             break
         }
     }
+
+    @objc private func handleDoubleTapGesture(gesture: NSPanGestureRecognizer) {
+        textView.isEditable = true
+        isEditing = true
+        window?.makeFirstResponder(textView)
+        didBeginEditing?()
+    }
 }
 
 extension RenderableText: NSTextViewDelegate {
     func textDidEndEditing(_ notification: Notification) {
         didEndEditing?()
+        textView.isEditable = false
+        isEditing = false
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
