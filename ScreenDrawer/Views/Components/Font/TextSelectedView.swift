@@ -30,7 +30,7 @@ class TextSelectedView: NSView {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var button: NSButton = create {
+    var button: NSButton = create {
         $0.title = ""
         $0.isTransparent = true
         $0.layer?.backgroundColor = .clear
@@ -74,7 +74,6 @@ class TextSelectedView: NSView {
             button.leftAnchor.constraint(equalTo: leftAnchor),
             button.bottomAnchor.constraint(equalTo: bottomAnchor),
             button.rightAnchor.constraint(equalTo: rightAnchor),
-
             stackView.topAnchor.constraint(equalTo: topAnchor, constant: 5),
             stackView.leftAnchor.constraint(equalTo: leftAnchor, constant: 5),
             stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5),

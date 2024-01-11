@@ -25,6 +25,9 @@ final class DrawingViewController: NSViewController, Watcher {
         observeVisibleColorPanel()
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
+        canvas.fontListView.selectedItem += weak(Function.update(selectFont:))
+        canvas.sizeListView.selectedItem += weak(Function.update(selectSize:))
+        canvas.textBarView.textAlignmentRadioGroup.selectedItem += weak(Function.update(selectTextAlignment:))
         canvas.keyEquivalentHandler.action = weak(Function.performKeyEquivalent)
         canvas.sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         model.drawings += canvas.weak(DrawingView.redraw(renderables:))
@@ -129,7 +132,7 @@ private extension DrawingViewController {
         }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
-        canvas.displayTextBarView(selectedShape == .text)
+        canvas.displayTextBarView(false)
         canvas.displayScreenShotAreaView(selectedShape == .screenshot)
         canvas.displaySliderBrushView(selectedShape == .editBrush)
     }
@@ -139,6 +142,20 @@ private extension DrawingViewController {
             guard let self else { return }
             self.canvas.hideRecommendColor(pannel.isVisible)
         })
+    }
+
+    func update(selectFont: FontFamily) {
+        canvas.textBarView.font = selectFont
+        canvas.renderableTextFocus?.font = selectFont
+    }
+
+    func update(selectSize: Int) {
+        canvas.textBarView.size = selectSize
+        canvas.renderableTextFocus?.size = selectSize
+    }
+
+    func update(selectTextAlignment: TextAlignment) {
+        canvas.renderableTextFocus?.textAlign = selectTextAlignment
     }
 
     func showPickerColor() {
@@ -153,7 +170,7 @@ private extension DrawingViewController {
         colorPanel.styleMask.remove(.fullScreen)
         colorPanel.styleMask.remove(.closable)
         colorPanel.setContentSize(.init(width: height * 0.7, height: height))
-        
+
         if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {
             colorPanel.title = appTitle
         }

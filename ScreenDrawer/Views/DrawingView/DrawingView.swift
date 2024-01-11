@@ -56,12 +56,16 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var textBarView: TextBarView = create {
+    var textBarView: TextBarView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var fontListView: FontListView = create {
-        $0.translatesAutoresizingMaskIntoConstraints = false
+    var fontListView: FontListView = create {
+        $0.isHidden = true
+    }
+
+    var sizeListView: SizeListView = create {
+        $0.isHidden = true
     }
 
     private var screenShotAreaView: ScreenshotAreaView = create {
@@ -71,6 +75,8 @@ final class DrawingView: NSView, Watcher {
     var sliderBrushView: SliderBrushView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
+
+    var renderableTextFocus: RenderableText?
 
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
@@ -97,10 +103,14 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func createLayout() {
+        handleAction()
+        addSubview(infoView)
         addSubview(menuView)
         addSubview(recommendColorView)
         addSubview(brush)
-        fontListView.isHidden = false
+        addSubview(fontListView, positioned: .above, relativeTo: self)
+        addSubview(sizeListView, positioned: .above, relativeTo: self)
+
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         colorsRadioGroup.stack.spacing = 5
         recommendColorView.addSubview(colorsRadioGroup)
@@ -108,7 +118,10 @@ final class DrawingView: NSView, Watcher {
         shapesRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         menuView.addSubview(shapesRadioGroup)
         fontListView.tableView.reloadData()
+
         NSLayoutConstraint.activate(
+            infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -122,21 +135,71 @@ final class DrawingView: NSView, Watcher {
             shapesRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
             shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
             shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
-//            fontListView.widthAnchor.constraint(equalToConstant: 150),
-//            fontListView.heightAnchor.constraint(equalToConstant: 300),
-//            fontListView.bottomAnchor.constraint(equalTo: textBarView.topAnchor, constant: 0),
-//            fontListView.leftAnchor.constraint(equalTo: textBarView.leftAnchor, constant: 0)
         )
+    }
+
+    private func handleAction() {
+        textBarView.fontView.button.ignoresMultiClick = true
+        textBarView.fontView.button.target = self
+        textBarView.fontView.button.action = #selector(showFontListView)
+        textBarView.sizeView.button.ignoresMultiClick = true
+        textBarView.sizeView.button.target = self
+        textBarView.sizeView.button.action = #selector(showSizeListView)
+    }
+
+    @objc private func showFontListView() {
+        if fontListView.isHidden {
+            fontListView.removeFromSuperview()
+            addSubview(fontListView, positioned: .above, relativeTo: self)
+            fontListView.isHidden = false
+            sizeListView.isHidden = true
+            let x = textBarView.frame.origin.x + 10
+            let y = textBarView.frame.maxY
+            fontListView.frame = CGRect(x: x, y: y, width: 150, height: 300)
+        } else {
+            fontListView.isHidden = true
+        }
+    }
+
+    @objc private func showSizeListView() {
+        if sizeListView.isHidden {
+            sizeListView.removeFromSuperview()
+            addSubview(sizeListView, positioned: .above, relativeTo: self)
+            sizeListView.isHidden = false
+            fontListView.isHidden = true
+            let x = textBarView.frame.origin.x + textBarView.sizeView.frame.origin.x
+            let y = textBarView.frame.maxY
+            sizeListView.frame = CGRect(x: x, y: y, width: 80, height: 300)
+        } else {
+            sizeListView.isHidden = true
+        }
     }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-//        subviews.filter { $0 is Renderable }.forEach { $0.removeFromSuperview() }
         drawings.forEach {
-            if $0 is RenderableText {
-                addSubview($0)
-            }
             $0.render()
+            if $0 is RenderableText {
+                let renderText = ($0 as? RenderableText)
+                renderText?.didBeginEditing = { [weak self] in
+                    guard let self = self else { return }
+                    self.renderableTextFocus = renderText
+                    self.displayTextBarView(true)
+                    self.textBarView.font = self.renderableTextFocus?.font ?? FontFamily.amaticSC
+                    self.textBarView.size = self.renderableTextFocus?.size ?? 15
+                    self.textBarView.textAlignment = self.renderableTextFocus?.textAlign ?? .left
+                }
+
+                renderText?.didEndEditing = { [weak self] in
+                    guard let self = self else { return }
+                    self.renderableTextFocus = renderText
+                    self.displayTextBarView(false)
+                }
+
+                if renderText?.superview == nil {
+                    addSubview($0)
+                }
+            }
         }
     }
 
@@ -146,12 +209,17 @@ final class DrawingView: NSView, Watcher {
     }
 
     func displayTextBarView(_ isShow: Bool) {
+        textBarView.removeFromSuperview()
         if textBarView.superview == nil {
-            addSubview(textBarView)
+            addSubview(textBarView, positioned: .above, relativeTo: self)
             textBarView.frame.origin = CGPoint(x: menuView.frame.maxX + 40,
                                                y: menuView.frame.minY)
         }
         textBarView.isHidden = !isShow
+        if !isShow {
+            fontListView.isHidden = true
+            sizeListView.isHidden = true
+        }
     }
 
     func displayScreenShotAreaView(_ isShow: Bool) {
@@ -209,6 +277,8 @@ extension DrawingView {
         recommendColorView.isHidden = isScreenshot
         brush.isHidden = isScreenshot
         textBarView.isHidden = true
+        fontListView.isHidden = true
+        sizeListView.isHidden = true
     }
 
     func keyboard(selectedColor index: Int) {

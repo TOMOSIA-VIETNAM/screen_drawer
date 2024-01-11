@@ -12,17 +12,28 @@ enum TextAlignment: CaseIterable {
     case left
     case center
     case right
+
+    var alignment: NSTextAlignment {
+        switch self {
+        case .left:
+            return .left
+        case .center:
+            return .center
+        case .right:
+            return .right
+        }
+    }
 }
 
 class TextBarView: NSView {
     var fontView: TextSelectedView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.font = NSFont.systemFont(ofSize: 16)
+        $0.font = NSFont.systemFont(ofSize: 14)
     }
 
     var sizeView: TextSelectedView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.font = NSFont.systemFont(ofSize: 16)
+        $0.font = NSFont.systemFont(ofSize: 14)
     }
 
     let textAlignmentRadioGroup = RadioButtonGroup(options: [
@@ -31,19 +42,24 @@ class TextBarView: NSView {
         TextAlignmentRadioButton(item: .right, title: ""),
     ])
 
-    var font: FontFamily = FontFamily.amaticSC {
+    var font: FontFamily = Constants.defaultFontFamily {
         didSet {
             fontView.text = font.fontName
         }
     }
 
-    var size: Int = 14 {
+    var size: Int = Constants.defaultFontSize {
         didSet {
             sizeView.text = "\(size)"
         }
     }
 
-    var textAgliment: TextAlignment = .left
+    var textAlignment: TextAlignment = .left {
+        didSet {
+            textAlignmentRadioGroup.selectedItem.value = textAlignment
+        }
+    }
+
     var currentPoint: NSPoint = .zero
 
     override init(frame frameRect: NSRect) {
@@ -53,6 +69,10 @@ class TextBarView: NSView {
 
     required init?(coder: NSCoder) {
         die()
+    }
+
+    func getFont() -> NSFont {
+        return font.font(size: CGFloat(size))
     }
 
     private func setup() {
