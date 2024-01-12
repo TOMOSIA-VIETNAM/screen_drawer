@@ -17,12 +17,12 @@ class MenuSplitViewController: NSSplitViewController {
     }
 
     private func setup() {
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 15
+        view.layer?.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
         splitView.setValue(NSColor.backgroundMenu, forKey: "dividerColor")
         if let sideBarVC = storyboard!.instantiateController(withIdentifier: "sidebar") as? SidebarViewController {
             sideBarVC.delegate = self
-            NSLayoutConstraint.activate(
-                sideBarVC.view.heightAnchor.constraint(equalToConstant: 400)
-            )
             let sidebarItem = NSSplitViewItem(viewController: sideBarVC)
             addSplitViewItem(sidebarItem)
             updateContent(.premium)
@@ -30,6 +30,7 @@ class MenuSplitViewController: NSSplitViewController {
     }
 
     private func updateContent(_ value: SidebarMenu) {
+        let runningApplication = NSRunningApplication.current
         let splitItem: NSSplitViewItem? = { [weak self] in
             guard let self else { return nil }
             switch value {
@@ -44,13 +45,15 @@ class MenuSplitViewController: NSSplitViewController {
             case .about:
                 return NSSplitViewItem(viewController: self.premiumVC)
             case .hide:
-                return NSSplitViewItem(viewController: self.premiumVC)
+                runningApplication.hide()
+                return nil
             case .quit:
-                return NSSplitViewItem(viewController: self.premiumVC)
+                runningApplication.terminate()
+                return nil
             }
         }()
         guard let splitItem = splitItem else { return }
-
+        splitItem.viewController.view.translatesAutoresizingMaskIntoConstraints = false
         if splitViewItems.count > 1 { splitViewItems.removeLast() }
 
         NSLayoutConstraint.activate(

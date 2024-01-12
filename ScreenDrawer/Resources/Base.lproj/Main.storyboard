@@ -3,6 +3,7 @@
     <dependencies>
         <deployment identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="21701"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -694,7 +695,7 @@
                         </connections>
                     </window>
                     <connections>
-                        <segue destination="Ef1-ce-1P6" kind="relationship" relationship="window.shadowedContentViewController" id="thV-x4-WlV"/>
+                        <segue destination="XfG-lQ-9wD" kind="relationship" relationship="window.shadowedContentViewController" id="t7B-Bv-ggN"/>
                     </connections>
                 </windowController>
                 <customObject id="Oky-zY-oP4" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -704,7 +705,7 @@
         <!--Menu Split View Controller-->
         <scene sceneID="Zi3-XT-bdF">
             <objects>
-                <splitViewController id="Ef1-ce-1P6" customClass="MenuSplitViewController" customModule="Screen_Draw" customModuleProvider="target" sceneMemberID="viewController">
+                <splitViewController storyboardIdentifier="menuSplitVC" id="Ef1-ce-1P6" customClass="MenuSplitViewController" customModule="Screen_Draw" customModuleProvider="target" sceneMemberID="viewController">
                     <splitView key="splitView" dividerStyle="thin" vertical="YES" id="heY-Lj-BTb">
                         <rect key="frame" x="0.0" y="0.0" width="450" height="300"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -724,7 +725,7 @@
         <scene sceneID="3V4-Ji-WRQ">
             <objects>
                 <viewController storyboardIdentifier="sidebar" id="GP4-1f-Qgg" customClass="SidebarViewController" customModule="Screen_Draw" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" misplaced="YES" id="UPr-d5-Id5">
+                    <view key="view" id="UPr-d5-Id5">
                         <rect key="frame" x="0.0" y="0.0" width="190" height="242"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
@@ -746,11 +747,11 @@
                             </textField>
                             <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="50" horizontalPageScroll="10" verticalLineScroll="50" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vmr-1a-Lgs">
                                 <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
-                                <clipView key="contentView" ambiguous="YES" drawsBackground="NO" id="A2G-PS-hig">
+                                <clipView key="contentView" drawsBackground="NO" id="A2G-PS-hig">
                                     <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
-                                        <outlineView verticalHuggingPriority="750" ambiguous="YES" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="sourceList" selectionHighlightStyle="sourceList" multipleSelection="NO" autosaveColumns="NO" rowHeight="40" rowSizeStyle="automatic" viewBased="YES" indentationPerLevel="13" outlineTableColumn="CG1-iI-sRj" id="hla-6U-xJn">
+                                        <outlineView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="sourceList" selectionHighlightStyle="sourceList" multipleSelection="NO" autosaveColumns="NO" rowHeight="40" rowSizeStyle="automatic" viewBased="YES" indentationPerLevel="13" outlineTableColumn="CG1-iI-sRj" id="hla-6U-xJn">
                                             <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <size key="intercellSpacing" width="0.0" height="10"/>
@@ -814,7 +815,7 @@
                                     <nil key="backgroundColor"/>
                                 </clipView>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="190" id="BCt-sK-edy"/>
+                                    <constraint firstAttribute="width" constant="190" id="nRR-VZ-Elk"/>
                                 </constraints>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="UIS-49-7SL">
                                     <rect key="frame" x="0.0" y="245" width="190" height="16"/>
@@ -846,35 +847,7 @@
                 </viewController>
                 <customObject id="3fO-JD-D8g" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="507" y="483"/>
-        </scene>
-        <!--View Controller-->
-        <scene sceneID="Q6i-El-6uO">
-            <objects>
-                <viewController id="G9M-Xu-E54" sceneMemberID="viewController">
-                    <view key="view" misplaced="YES" id="IRT-gV-uti">
-                        <rect key="frame" x="0.0" y="0.0" width="300" height="400"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <subviews>
-                            <visualEffectView blendingMode="behindWindow" material="appearanceBased" state="followsWindowActiveState" translatesAutoresizingMaskIntoConstraints="NO" id="095-ah-wsB">
-                                <rect key="frame" x="0.0" y="0.0" width="300" height="400"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="300" id="g6g-xO-bUt"/>
-                                    <constraint firstAttribute="height" constant="400" id="jh1-dQ-vo4"/>
-                                </constraints>
-                            </visualEffectView>
-                        </subviews>
-                        <constraints>
-                            <constraint firstItem="095-ah-wsB" firstAttribute="leading" secondItem="IRT-gV-uti" secondAttribute="leading" id="VTN-Lp-HX0"/>
-                            <constraint firstItem="095-ah-wsB" firstAttribute="top" secondItem="IRT-gV-uti" secondAttribute="top" id="Wmo-4s-OZO"/>
-                            <constraint firstAttribute="trailing" secondItem="095-ah-wsB" secondAttribute="trailing" id="mNN-3A-f3T"/>
-                            <constraint firstAttribute="bottom" secondItem="095-ah-wsB" secondAttribute="bottom" id="zDH-FB-9Zz"/>
-                        </constraints>
-                    </view>
-                </viewController>
-                <customObject id="iki-CF-Eqe" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="844" y="562"/>
+            <point key="canvasLocation" x="518" y="483"/>
         </scene>
         <!--Drawing View Controller-->
         <scene sceneID="hIz-AP-VOD">

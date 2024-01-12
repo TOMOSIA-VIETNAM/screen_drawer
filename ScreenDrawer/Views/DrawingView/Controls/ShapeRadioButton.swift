@@ -39,7 +39,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
     override func styleNormal() {
         super.styleNormal()
         layer?.borderColor = tintColor.cgColor
-        layer?.backgroundColor = NSColor.white.cgColor
+        layer?.backgroundColor = NSColor.gray.cgColor
     }
 
     override func styleSelected() {
@@ -59,6 +59,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
             case .screenshot: imageView.image = Image.Shape.screenshoot
             case .pickerColor: imageView.image = Image.Shape.pickerColor
             case .editBrush: imageView.image = Image.Shape.editBrush
+            case .setting: imageView.image = Image.Shape.setting
             }
         } else {
             switch representedItem {
@@ -70,6 +71,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
             case .screenshot: imageView.image = Image.Shape.screenshoot
             case .pickerColor: imageView.image = Image.Shape.pickerColor
             case .editBrush: imageView.image = Image.Shape.editBrush
+            case .setting: imageView.image = Image.Shape.setting
             }
         }
     }

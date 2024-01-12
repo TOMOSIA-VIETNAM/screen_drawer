@@ -18,11 +18,14 @@ final class DrawingViewController: NSViewController, Watcher {
         view as! DrawingView
     }
 
+    var menuSplitVC: MenuSplitViewController?
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
         ScreenDaemon.shared.currentScreen += weak(Function.screenChanged(to:))
         observeVisibleColorPanel()
+        setupMenu()
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         canvas.fontListView.selectedItem += weak(Function.update(selectFont:))
@@ -43,6 +46,14 @@ final class DrawingViewController: NSViewController, Watcher {
 
         NSTrackingArea.setup(in: canvas)
         model.prepare()
+    }
+
+    private func setupMenu() {
+        if let vc: MenuSplitViewController = storyboard?.instantiateController(withIdentifier: "menuSplitVC") as? MenuSplitViewController {
+            menuSplitVC = vc
+            addChild(vc)
+            canvas.splitMenuView = vc.view
+        }
     }
 
     override func viewDidAppear() {
@@ -135,6 +146,8 @@ private extension DrawingViewController {
         canvas.displayTextBarView(false)
         canvas.displayScreenShotAreaView(selectedShape == .screenshot)
         canvas.displaySliderBrushView(selectedShape == .editBrush)
+        canvas.displaySplitMenuView(selectedShape == .setting)
+        canvas.hideRecommendColor(selectedShape == .setting)
     }
 
     func observeVisibleColorPanel() {

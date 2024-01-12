@@ -21,5 +21,7 @@ enum Image {
         static let screenshoot = #imageLiteral(resourceName: "iconScreenShot")
         static let pickerColor = #imageLiteral(resourceName: "iconPickerColor")
         static let editBrush = #imageLiteral(resourceName: "iconEditBrush")
+        static let setting = #imageLiteral(resourceName: "iconSetting")
+
     }
 }
