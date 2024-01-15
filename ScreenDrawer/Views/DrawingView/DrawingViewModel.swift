@@ -212,14 +212,17 @@ private extension DrawingViewModel {
 private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        if let areaRect = view?.getFrameAreaViewScreenshot(), areaRect.size != .zero, selectedShape == .screenshot {
-            let rect: NSRect = .init(x: areaRect.origin.x,
-                                     y: screen.frame.height - areaRect.origin.y - areaRect.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0),
-                                     width: areaRect.width,
-                                     height: areaRect.height)
-            Screenshotter.shared.capture(screen: screen, rect: rect)
-        } else {
-            Screenshotter.shared.capture(screen: screen)
+        var areaRect: CGRect?
+        if let areaFrame = view?.getFrameAreaViewScreenshot(), areaFrame.size != .zero, selectedShape == .screenshot {
+            let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
+            areaRect = .init(x: areaFrame.origin.x,
+                             y: convertY,
+                             width: areaFrame.width,
+                             height: areaFrame.height)
+        }
+        Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
+            guard let self else { return }
+            self.clearDrawings()
         }
     }
 

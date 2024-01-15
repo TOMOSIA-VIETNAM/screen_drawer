@@ -18,7 +18,7 @@ final class Screenshotter: Watcher {
         NotificationCenter.screenshotSuccessNotificationPressed += weak(Function.screenshotPressed)
     }
 
-    func capture(screen: NSScreen, rect: CGRect? = nil) {
+    func capture(screen: NSScreen, rect: CGRect? = nil, completion: @escaping () -> Void) {
         NSUserNotificationCenter.default.removeAllDeliveredNotifications()
 
         let filename = "Quick Draw \(Date().as(.screenshot))"
@@ -42,6 +42,7 @@ final class Screenshotter: Watcher {
         DispatchQueue.main.asyncAfter(deadline: .now() + waitTime) {
             self.capture(screen: screen, to: directory, named: filename, rect: rect)
             self.configureForScreenshotHandler.send(false)
+            completion()
         }
     }
 
