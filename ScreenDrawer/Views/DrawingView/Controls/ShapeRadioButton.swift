@@ -60,6 +60,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
             case .pickerColor: imageView.image = Image.Shape.pickerColor
             case .editBrush: imageView.image = Image.Shape.editBrush
             case .setting: imageView.image = Image.Shape.setting
+            case .save: imageView.image = Image.Shape.save
             }
         } else {
             switch representedItem {
@@ -72,6 +73,7 @@ final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
             case .pickerColor: imageView.image = Image.Shape.pickerColor
             case .editBrush: imageView.image = Image.Shape.editBrush
             case .setting: imageView.image = Image.Shape.setting
+            case .save: imageView.image = Image.Shape.save
             }
         }
     }

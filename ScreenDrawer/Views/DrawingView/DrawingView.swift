@@ -81,6 +81,8 @@ final class DrawingView: NSView, Watcher {
 
     var renderableTextFocus: RenderableText?
 
+    var saveButton: ShapeRadioButton = ShapeRadioButton(item: .save)
+
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
 
@@ -122,6 +124,12 @@ final class DrawingView: NSView, Watcher {
         menuView.addSubview(shapesRadioGroup)
         fontListView.tableView.reloadData()
 
+        saveButton.tintColor = .clear
+        shapesRadioGroup.stack.addArrangedSubview(saveButton)
+        saveButton.layer?.backgroundColor = NSColor.lightGray.cgColor
+        saveButton.target = self
+        saveButton.action = #selector(onTapSaveButton)
+
         NSLayoutConstraint.activate(
             infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
             infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -139,6 +147,10 @@ final class DrawingView: NSView, Watcher {
             shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
             shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
         )
+    }
+
+    @objc private func onTapSaveButton() {
+        NotificationCenter.saveButtonPressed.send()
     }
 
     private func handleAction() {
