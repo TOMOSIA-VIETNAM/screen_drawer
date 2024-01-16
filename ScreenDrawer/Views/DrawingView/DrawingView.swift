@@ -16,6 +16,7 @@ final class DrawingView: NSView, Watcher {
     }
 
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
+    var currentMouseLocation: CGPoint = .zero
 
     let colorsRadioGroup = RadioButtonGroup(options: [
         ColorRadioButton(item: .systemRed, title: ""),
@@ -198,9 +199,15 @@ final class DrawingView: NSView, Watcher {
 
                 if renderText?.superview == nil {
                     addSubview($0)
+                    $0.setFrameOrigin(currentMouseLocation)
                 }
             }
         }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        currentMouseLocation = event.locationInWindow
     }
 
     // Stop the bell sound from playing on known key presses that the system doesn't know we will handle

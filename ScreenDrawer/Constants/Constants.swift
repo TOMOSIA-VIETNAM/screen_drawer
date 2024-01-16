@@ -11,5 +11,5 @@ import Foundation
 struct Constants {
     static let brushWidth: CGFloat = 6
     static let defaultFontSize = 20
-    static let defaultFontFamily = FontFamily.amaticSC
+    static let defaultFontFamily = FontFamily.sfProDisplay
 }

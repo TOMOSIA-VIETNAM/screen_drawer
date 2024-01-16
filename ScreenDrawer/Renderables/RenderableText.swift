@@ -74,6 +74,10 @@ final class RenderableText: Renderable {
         NSTrackingArea.setup(in: self)
     }
 
+    required init?(coder: NSCoder) {
+        die()
+    }
+
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
         NSColorPanel.shared.close()
@@ -81,22 +85,17 @@ final class RenderableText: Renderable {
 
     override func render() {
         super.render()
-        textView.frame = bounds
-    }
-
-    required init?(coder: NSCoder) {
-        die()
     }
 
     override func layout() {
         super.layout()
-        textView.frame = bounds
     }
 
     func setupUI() {
+        setFrameSize(.init(width: 1000, height: 100))
         wantsLayer = true
-        textView.layer?.borderWidth = 1
-        textView.layer?.borderColor = strokeColor?.cgColor
+        path = NSBezierPath(roundedRect: .init(origin: origin, size: frame.size), xRadius: 0, yRadius: 0)
+        textView.frame = .init(origin: .zero, size: .init(width: 1000, height: 100))
         textView.delegate = self
         updateFont()
         addSubview(textView)
@@ -112,17 +111,14 @@ final class RenderableText: Renderable {
 
     private func updateFont() {
         textView.font = font.font(size: CGFloat(size))
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            frame.size = textView.frame.size
+        }
     }
 
     override func mouseMoved(to point: CGPoint) {
         super.mouseMoved(to: point)
-        path = NSBezierPath(roundedRect: NSRect.from(start: origin,
-                                                     diagonallyOpposite: point),
-                            xRadius: 2,
-                            yRadius: 2)
-        let frame = NSRect.from(start: origin, diagonallyOpposite: point)
-        setFrameSize(frame.size)
-        setFrameOrigin(frame.origin)
     }
 
     override func translate(by distance: CGPoint) {
@@ -149,6 +145,7 @@ final class RenderableText: Renderable {
 
     @objc private func handleDoubleTapGesture(gesture: NSPanGestureRecognizer) {
         textView.isEditable = true
+        textView.isSelectable = true
         isEditing = true
         window?.makeFirstResponder(textView)
         didBeginEditing?()
@@ -159,6 +156,7 @@ extension RenderableText: NSTextViewDelegate {
     func textDidEndEditing(_ notification: Notification) {
         didEndEditing?()
         textView.isEditable = false
+        textView.isSelectable = false
         isEditing = false
     }
 
@@ -167,5 +165,10 @@ extension RenderableText: NSTextViewDelegate {
     }
 
     func textDidChange(_ notification: Notification) {
+        guard let textView = notification.object as? NSTextView else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            frame.size = textView.frame.size
+        }
     }
 }
