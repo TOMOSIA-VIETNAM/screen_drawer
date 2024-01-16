@@ -17,7 +17,10 @@ class SliderBrushView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var slider: NSSlider = NSSlider(value: Constants.brushWidth, minValue: 2, maxValue: 50, target: nil, action: nil)
+    private var slider: NSSlider = NSSlider(value: Constants.brushWidth,
+                                            minValue: Constants.minWidthBrush,
+                                            maxValue: Constants.maxWidthBrush,
+                                            target: nil, action: nil)
 
     private let smallDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false

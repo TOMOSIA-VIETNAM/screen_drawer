@@ -9,6 +9,8 @@
 import Foundation
 
 struct Constants {
+    static let minWidthBrush: CGFloat = 1
+    static let maxWidthBrush: CGFloat = 10
     static let brushWidth: CGFloat = 1
     static let defaultFontSize = 20
     static let defaultFontFamily = FontFamily.amaticSC
