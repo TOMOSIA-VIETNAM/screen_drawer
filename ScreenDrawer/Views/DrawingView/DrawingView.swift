@@ -70,7 +70,7 @@ final class DrawingView: NSView, Watcher {
         $0.isHidden = true
     }
 
-    private var screenShotAreaView: ScreenshotAreaView = create {
+    var areaDrawingView: AreaDrawingView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -78,6 +78,10 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    var drawingDetectView: NSView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
     var splitMenuView: NSView?
 
     var renderableTextFocus: RenderableText?
@@ -110,7 +114,7 @@ final class DrawingView: NSView, Watcher {
 
     private func createLayout() {
         handleAction()
-        addSubview(infoView)
+//        addSubview(infoView)
         addSubview(menuView)
         addSubview(recommendColorView)
         addSubview(brush)
@@ -132,8 +136,8 @@ final class DrawingView: NSView, Watcher {
         saveButton.action = #selector(onTapSaveButton)
 
         NSLayoutConstraint.activate(
-            infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
+//            infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
+//            infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -148,6 +152,42 @@ final class DrawingView: NSView, Watcher {
             shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
             shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
         )
+
+        menuView.isHidden = true
+        recommendColorView.isHidden = true
+        areaDrawingView.isDrawingRect += weak(Function.isDrawingsAreaView(_:))
+
+        NotificationCenter.selectAreaPressed += weak(Function.selectedArea)
+    }
+
+    func selectedArea() {
+        displayAreaDrawingView(true)
+        menuView.isHidden = true
+        recommendColorView.isHidden = true
+        drawingDetectView.isHidden = true
+        drawingDetectView.layer?.sublayers?.removeLast() // remove old dashed border
+    }
+
+    func isDrawingsAreaView(_ isDrawing: Bool) {
+        if isDrawing {
+            return
+        } else {
+            addSubview(drawingDetectView)
+            let frame = areaDrawingView.areaFrame
+            drawingDetectView.frame = frame
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self else { return }
+                self.menuView.isHidden = false
+                self.recommendColorView.isHidden = false
+                drawingDetectView.isHidden = false
+                drawingDetectView.addDashedBorder(color: .gray,
+                                                  lineWidth: 3,
+                                                  offset: .init(x: 10, y: 10))
+
+                self.displayAreaDrawingView(false)
+                areaDrawingView.reset()
+            }
+        }
     }
 
     @objc private func onTapSaveButton() {
@@ -244,13 +284,14 @@ final class DrawingView: NSView, Watcher {
         }
     }
 
-    func displayScreenShotAreaView(_ isShow: Bool) {
-        if screenShotAreaView.superview == nil {
-            addSubview(screenShotAreaView, positioned: .below, relativeTo: self)
-            screenShotAreaView.frame = .init(x: 0, y: 0,
-                                             width: bounds.width, height: bounds.height)
+    func displayAreaDrawingView(_ isShow: Bool) {
+        if areaDrawingView.superview == nil {
+            addSubview(areaDrawingView, positioned: .below, relativeTo: self)
+            NSLayoutConstraint.activate(
+                areaDrawingView.constraintsFillingSuperview()
+            )
         }
-        screenShotAreaView.isHidden = !isShow
+        areaDrawingView.isHidden = !isShow
     }
 
     func displaySliderBrushView(_ isShow: Bool) {
@@ -373,6 +414,6 @@ extension DrawingView {
     }
 
     func getFrameAreaViewScreenshot() -> CGRect {
-        return screenShotAreaView.areaView.frame
+        return areaDrawingView.areaFrame
     }
 }

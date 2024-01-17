@@ -111,6 +111,7 @@ class ScreenshotAreaView: NSView, Watcher {
     override func layout() {
         super.layout()
         let frame = resizeView.frame
+        areaFrame = frame
         areaView.frame = CGRect(x: frame.origin.x + borderWidth,
                                 y: frame.origin.y + borderWidth,
                                 width: frame.size.width - borderWidth * 2,

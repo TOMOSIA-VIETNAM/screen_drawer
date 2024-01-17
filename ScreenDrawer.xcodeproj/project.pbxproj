@@ -54,6 +54,7 @@
 		2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715A2B4BB228001B6818 /* NSImage.swift */; };
 		2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */; };
 		2B5D715F2B4D2016001B6818 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715E2B4D2016001B6818 /* Constants.swift */; };
+		2B8C30972B578E25002710FC /* AreaDrawingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C30962B578E25002710FC /* AreaDrawingView.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -165,6 +166,7 @@
 		2B5D715A2B4BB228001B6818 /* NSImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSImage.swift; sourceTree = "<group>"; };
 		2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderBrushView.swift; sourceTree = "<group>"; };
 		2B5D715E2B4D2016001B6818 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		2B8C30962B578E25002710FC /* AreaDrawingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDrawingView.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -447,6 +449,7 @@
 				0446D8A92B3D0EF50095A107 /* MenuView.swift */,
 				0446D8AB2B3D0F090095A107 /* ColorView.swift */,
 				2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */,
+				2B8C30962B578E25002710FC /* AreaDrawingView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -746,6 +749,7 @@
 				2B4AEB212B5140EB003EE1FB /* SidebarViewController.swift in Sources */,
 				5536EDF0225C107600D3D2D9 /* Storable.swift in Sources */,
 				5536EDEE225C104B00D3D2D9 /* Persistence.swift in Sources */,
+				2B8C30972B578E25002710FC /* AreaDrawingView.swift in Sources */,
 				04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */,
 				55F110EB224C8F4700D03388 /* Fonts.swift in Sources */,
 				550B421F231758C900ABC417 /* Application.swift in Sources */,

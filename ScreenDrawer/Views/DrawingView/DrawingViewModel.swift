@@ -213,7 +213,8 @@ private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
         var areaRect: CGRect?
-        if let areaFrame = view?.getFrameAreaViewScreenshot(), areaFrame.size != .zero, selectedShape == .screenshot {
+        view?.drawingDetectView.isHidden = true
+        if let areaFrame = view?.drawingDetectView.frame {
             let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
             areaRect = .init(x: areaFrame.origin.x,
                              y: convertY,
@@ -223,6 +224,7 @@ private extension DrawingViewModel {
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self else { return }
             self.clearDrawings()
+            self.view?.drawingDetectView.isHidden = false
         }
     }
 
@@ -249,7 +251,7 @@ private extension DrawingViewModel {
 
 // MARK: - Drawing Actions & Undo / Redo
 
-private extension DrawingViewModel {
+extension DrawingViewModel {
     func append(drawing: Renderable) {
         drawings.value.append(drawing)
 

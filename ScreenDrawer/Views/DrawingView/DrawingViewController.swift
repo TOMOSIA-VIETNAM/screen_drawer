@@ -46,6 +46,12 @@ final class DrawingViewController: NSViewController, Watcher {
 
         NSTrackingArea.setup(in: canvas)
         model.prepare()
+
+        NotificationCenter.selectAreaPressed += weak(Function.selectedArea)
+    }
+
+    func selectedArea() {
+        model.clearDrawings()
     }
 
     private func setupMenu() {
@@ -75,8 +81,11 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func mouseDragged(with event: NSEvent) {
         super.mouseDragged(with: event)
-        model.mouseDragged(with: event)
-        canvas.updateBrush(for: event)
+        let topView = canvas.hitTest(event.locationInWindow)
+        if topView == canvas.drawingDetectView {
+            model.mouseDragged(with: event)
+            canvas.updateBrush(for: event)
+        }
     }
 
     override func mouseMoved(with event: NSEvent) {
@@ -144,7 +153,6 @@ private extension DrawingViewController {
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
         canvas.displayTextBarView(false)
-        canvas.displayScreenShotAreaView(selectedShape == .screenshot)
         canvas.displaySliderBrushView(selectedShape == .editBrush)
         canvas.displaySplitMenuView(selectedShape == .setting)
         canvas.hideRecommendColor(selectedShape == .setting)

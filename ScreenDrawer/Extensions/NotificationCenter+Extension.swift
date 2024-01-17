@@ -9,10 +9,9 @@
 import Foundation
 
 extension NotificationCenter {
-
     // These can act like strongly-typed NSNotifications
     static let saveButtonPressed: Handler<Void> = .init()
     static let copyButtonPressed: Handler<Void> = .init()
     static let screenshotSuccessNotificationPressed: Handler<Void> = .init()
-
+    static let selectAreaPressed: Handler<Void> = .init()
 }
