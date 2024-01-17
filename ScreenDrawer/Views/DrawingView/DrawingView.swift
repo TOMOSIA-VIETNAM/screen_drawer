@@ -34,6 +34,7 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .screenshot),
         ShapeRadioButton(item: .editBrush),
         ShapeRadioButton(item: .pickerColor),
+        ShapeRadioButton(item: .setting),
     ])
 
     private var drawings: [Renderable] = []
@@ -75,6 +76,8 @@ final class DrawingView: NSView, Watcher {
     var sliderBrushView: SliderBrushView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
+
+    var splitMenuView: NSView?
 
     var renderableTextFocus: RenderableText?
 
@@ -242,6 +245,23 @@ final class DrawingView: NSView, Watcher {
             )
         }
         sliderBrushView.isHidden = !isShow
+    }
+
+    func displaySplitMenuView(_ isShow: Bool) {
+        guard let splitMenuView else { return }
+        splitMenuView.translatesAutoresizingMaskIntoConstraints = false
+        if splitMenuView.superview == nil {
+            addSubview(splitMenuView, positioned: .below, relativeTo: nil)
+            NSLayoutConstraint.activate(
+                splitMenuView.topAnchor.constraint(equalTo: menuView.topAnchor),
+                splitMenuView.bottomAnchor.constraint(equalTo: menuView.bottomAnchor),
+                splitMenuView.leftAnchor.constraint(equalTo: menuView.rightAnchor)
+            )
+        }
+        menuView.layer?.maskedCorners = isShow ?
+            [.layerMinXMinYCorner, .layerMinXMaxYCorner] :
+            [.layerMaxXMaxYCorner, .layerMaxXMinYCorner, .layerMinXMinYCorner, .layerMinXMaxYCorner]
+        splitMenuView.isHidden = !isShow
     }
 }
 

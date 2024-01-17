@@ -42,6 +42,13 @@
 		04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
 		04E70C0D2B4D2F6F000AFC0F /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */; };
+		2B4AEB202B5140EB003EE1FB /* SidebarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */; };
+		2B4AEB212B5140EB003EE1FB /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */; };
+		2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */; };
+		2B4AEB232B5140EB003EE1FB /* PremiumViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */; };
+		2B4AEB242B5140EB003EE1FB /* ShortcutsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */; };
+		2B4AEB252B5140EB003EE1FB /* ShortcutsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */; };
+		2B4AEB262B5140EB003EE1FB /* MenuSplitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1F2B5140EB003EE1FB /* MenuSplitViewController.swift */; };
 		2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71562B4BA217001B6818 /* ResizeView.swift */; };
 		2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71582B4BAAC1001B6818 /* DotView.swift */; };
 		2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715A2B4BB228001B6818 /* NSImage.swift */; };
@@ -146,6 +153,13 @@
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
 		04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
 		04F32DA92B4E7A6D003E0475 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarMenu.swift; sourceTree = "<group>"; };
+		2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
+		2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = PremiumViewController.xib; sourceTree = "<group>"; };
+		2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PremiumViewController.swift; sourceTree = "<group>"; };
+		2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutsViewController.swift; sourceTree = "<group>"; };
+		2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = ShortcutsViewController.xib; sourceTree = "<group>"; };
+		2B4AEB1F2B5140EB003EE1FB /* MenuSplitViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuSplitViewController.swift; sourceTree = "<group>"; };
 		2B5D71562B4BA217001B6818 /* ResizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResizeView.swift; sourceTree = "<group>"; };
 		2B5D71582B4BAAC1001B6818 /* DotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotView.swift; sourceTree = "<group>"; };
 		2B5D715A2B4BB228001B6818 /* NSImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSImage.swift; sourceTree = "<group>"; };
@@ -277,6 +291,52 @@
 			path = Font;
 			sourceTree = "<group>";
 		};
+		2B4AEB142B5140EB003EE1FB /* MenuSplitView */ = {
+			isa = PBXGroup;
+			children = (
+				2B4AEB152B5140EB003EE1FB /* SubViews */,
+				2B4AEB1F2B5140EB003EE1FB /* MenuSplitViewController.swift */,
+			);
+			path = MenuSplitView;
+			sourceTree = "<group>";
+		};
+		2B4AEB152B5140EB003EE1FB /* SubViews */ = {
+			isa = PBXGroup;
+			children = (
+				2B4AEB162B5140EB003EE1FB /* Sidebar */,
+				2B4AEB192B5140EB003EE1FB /* PremiumView */,
+				2B4AEB1C2B5140EB003EE1FB /* ShorcutsView */,
+			);
+			path = SubViews;
+			sourceTree = "<group>";
+		};
+		2B4AEB162B5140EB003EE1FB /* Sidebar */ = {
+			isa = PBXGroup;
+			children = (
+				2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */,
+				2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */,
+			);
+			path = Sidebar;
+			sourceTree = "<group>";
+		};
+		2B4AEB192B5140EB003EE1FB /* PremiumView */ = {
+			isa = PBXGroup;
+			children = (
+				2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */,
+				2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */,
+			);
+			path = PremiumView;
+			sourceTree = "<group>";
+		};
+		2B4AEB1C2B5140EB003EE1FB /* ShorcutsView */ = {
+			isa = PBXGroup;
+			children = (
+				2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */,
+				2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */,
+			);
+			path = ShorcutsView;
+			sourceTree = "<group>";
+		};
 		2B5D71542B4BA1EF001B6818 /* ScreenshotArea */ = {
 			isa = PBXGroup;
 			children = (
@@ -368,6 +428,7 @@
 		550F87D6223A0A9800E66E79 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				2B4AEB142B5140EB003EE1FB /* MenuSplitView */,
 				55F17E7222540EEC00F9E1D3 /* TransparentWindow.swift */,
 				550F87D7223A0AA500E66E79 /* Components */,
 				55E78606222DF99600A91D79 /* DrawingView */,
@@ -608,9 +669,11 @@
 				0446D8CF2B3D1C7A0095A107 /* Swiftfreewill.otf in Resources */,
 				55B94ED62237573200024616 /* Copy.strings in Resources */,
 				0446D8CE2B3D1C7A0095A107 /* Flash.otf in Resources */,
+				2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */,
 				0446D8CA2B3D1C7A0095A107 /* Centhana.ttf in Resources */,
 				0446D8DB2B3D2B560095A107 /* KaushanScript-Regular.ttf in Resources */,
 				554829E1224F222800AA1AB5 /* Colors.xcassets in Resources */,
+				2B4AEB252B5140EB003EE1FB /* ShortcutsViewController.xib in Resources */,
 				55E785EA222DE90F00A91D79 /* Assets.xcassets in Resources */,
 				0446D8C22B3D1C7A0095A107 /* Bruteforce.ttf in Resources */,
 				0446D8DD2B3D2B560095A107 /* BerkshireSwash-Regular.ttf in Resources */,
@@ -631,6 +694,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				046383052B45A82D00840321 /* RenderableText.swift in Sources */,
+				2B4AEB262B5140EB003EE1FB /* MenuSplitViewController.swift in Sources */,
 				04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */,
 				55E78611222E4B9900A91D79 /* RenderableLine.swift in Sources */,
 				2BE07B072B46A3D900255792 /* NSView.swift in Sources */,
@@ -652,6 +716,7 @@
 				2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */,
 				55B94EDA223772CE00024616 /* Math.swift in Sources */,
 				55F110E9224C8C2A00D03388 /* Text.swift in Sources */,
+				2B4AEB242B5140EB003EE1FB /* ShortcutsViewController.swift in Sources */,
 				550F87D22238660900E66E79 /* Point.swift in Sources */,
 				5536EDF6225C33A400D3D2D9 /* AttributedStringGenerator.swift in Sources */,
 				0445181A2B3C14A9000DE79D /* Color.swift in Sources */,
@@ -675,8 +740,10 @@
 				0446D8D32B3D1C880095A107 /* Font.swift in Sources */,
 				55A840B822489E50009093B8 /* RadioButton.swift in Sources */,
 				0445181C2B3C1501000DE79D /* NSColor.swift in Sources */,
+				2B4AEB232B5140EB003EE1FB /* PremiumViewController.swift in Sources */,
 				554F191522504C8800BB04C7 /* NotificationCenter+Extension.swift in Sources */,
 				554829DB224F1EAA00AA1AB5 /* NSEdgeInset+Extension.swift in Sources */,
+				2B4AEB212B5140EB003EE1FB /* SidebarViewController.swift in Sources */,
 				5536EDF0225C107600D3D2D9 /* Storable.swift in Sources */,
 				5536EDEE225C104B00D3D2D9 /* Persistence.swift in Sources */,
 				04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */,
@@ -702,6 +769,7 @@
 				0446D8AC2B3D0F090095A107 /* ColorView.swift in Sources */,
 				0446D8AE2B3D1AED0095A107 /* TextBarView.swift in Sources */,
 				5578F39E2249853D00DACBB3 /* NSTrackingArea+Extension.swift in Sources */,
+				2B4AEB202B5140EB003EE1FB /* SidebarMenu.swift in Sources */,
 				55E785E6222DE90D00A91D79 /* AppDelegate.swift in Sources */,
 				55F110E4224C88FF00D03388 /* ShapeRadioButton.swift in Sources */,
 			);

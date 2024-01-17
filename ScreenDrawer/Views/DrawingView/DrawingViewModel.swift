@@ -10,7 +10,7 @@ import Cocoa
 
 final class DrawingViewModel: Watcher {
     enum Shape {
-        case arrow, line, rect, circle, text, screenshot, pickerColor, editBrush
+        case arrow, line, rect, circle, text, screenshot, pickerColor, editBrush, setting
     }
 
     var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
@@ -196,7 +196,7 @@ private extension DrawingViewModel {
         case .text:
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
-        case .screenshot, .editBrush, .pickerColor:
+        case .screenshot, .editBrush, .pickerColor, .setting:
             shape = RenderableRect(origin: point)
             shape.strokeColor = nil
             shape.fillColor = nil

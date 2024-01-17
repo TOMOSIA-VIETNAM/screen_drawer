@@ -3,6 +3,7 @@
     <dependencies>
         <deployment identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="21701"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -694,12 +695,159 @@
                         </connections>
                     </window>
                     <connections>
-                        <segue destination="XfG-lQ-9wD" kind="relationship" relationship="window.shadowedContentViewController" id="cq2-FE-JQM"/>
+                        <segue destination="XfG-lQ-9wD" kind="relationship" relationship="window.shadowedContentViewController" id="t7B-Bv-ggN"/>
                     </connections>
                 </windowController>
                 <customObject id="Oky-zY-oP4" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="75" y="250"/>
+        </scene>
+        <!--Menu Split View Controller-->
+        <scene sceneID="Zi3-XT-bdF">
+            <objects>
+                <splitViewController storyboardIdentifier="menuSplitVC" id="Ef1-ce-1P6" customClass="MenuSplitViewController" customModule="Screen_Draw" customModuleProvider="target" sceneMemberID="viewController">
+                    <splitView key="splitView" dividerStyle="thin" vertical="YES" id="heY-Lj-BTb">
+                        <rect key="frame" x="0.0" y="0.0" width="450" height="300"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <connections>
+                            <outlet property="delegate" destination="Ef1-ce-1P6" id="q0L-Iq-Fil"/>
+                        </connections>
+                    </splitView>
+                    <connections>
+                        <outlet property="splitView" destination="heY-Lj-BTb" id="RHA-ft-EtA"/>
+                    </connections>
+                </splitViewController>
+                <customObject id="PBK-xQ-Kso" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="669" y="25"/>
+        </scene>
+        <!--Sidebar View Controller-->
+        <scene sceneID="3V4-Ji-WRQ">
+            <objects>
+                <viewController storyboardIdentifier="sidebar" id="GP4-1f-Qgg" customClass="SidebarViewController" customModule="Screen_Draw" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="UPr-d5-Id5">
+                        <rect key="frame" x="0.0" y="0.0" width="190" height="242"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <box boxType="custom" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="RN9-te-DDs">
+                                <rect key="frame" x="0.0" y="0.0" width="190" height="242"/>
+                                <view key="contentView" id="1ng-tr-8rF">
+                                    <rect key="frame" x="1" y="1" width="188" height="240"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                </view>
+                                <color key="fillColor" name="backgroundMenu"/>
+                            </box>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="PYm-nu-a5A">
+                                <rect key="frame" x="8" y="216" width="174" height="16"/>
+                                <textFieldCell key="cell" title="MENU" id="Hqi-PL-zMP">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="greyText"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="50" horizontalPageScroll="10" verticalLineScroll="50" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vmr-1a-Lgs">
+                                <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
+                                <clipView key="contentView" drawsBackground="NO" id="A2G-PS-hig">
+                                    <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <outlineView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="sourceList" selectionHighlightStyle="sourceList" multipleSelection="NO" autosaveColumns="NO" rowHeight="40" rowSizeStyle="automatic" viewBased="YES" indentationPerLevel="13" outlineTableColumn="CG1-iI-sRj" id="hla-6U-xJn">
+                                            <rect key="frame" x="0.0" y="0.0" width="190" height="216"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                            <size key="intercellSpacing" width="0.0" height="10"/>
+                                            <color key="backgroundColor" red="0.0" green="0.41176470590000003" blue="0.85098039219999999" alpha="0.0" colorSpace="custom" customColorSpace="sRGB"/>
+                                            <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
+                                            <tableColumns>
+                                                <tableColumn width="158" minWidth="40" maxWidth="1000" id="CG1-iI-sRj">
+                                                    <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Items">
+                                                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
+                                                    </tableHeaderCell>
+                                                    <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" title="Text Cell" id="02e-jn-Tfh">
+                                                        <font key="font" metaFont="system"/>
+                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                    </textFieldCell>
+                                                    <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
+                                                    <prototypeCellViews>
+                                                        <tableCellView identifier="ItemCell" id="inA-HH-Reo">
+                                                            <rect key="frame" x="10" y="5" width="170" height="40"/>
+                                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                            <subviews>
+                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="9IC-yS-VKr">
+                                                                    <rect key="frame" x="28" y="12" width="142" height="16"/>
+                                                                    <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Discover" drawsBackground="YES" id="2mY-gd-C7Z">
+                                                                        <font key="font" metaFont="system"/>
+                                                                        <color key="textColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                        <color key="backgroundColor" white="1" alpha="0.0" colorSpace="deviceWhite"/>
+                                                                    </textFieldCell>
+                                                                </textField>
+                                                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="bFN-dc-Xmq">
+                                                                    <rect key="frame" x="3" y="13" width="15" height="15"/>
+                                                                    <constraints>
+                                                                        <constraint firstAttribute="width" constant="15" id="TfL-K5-acO"/>
+                                                                        <constraint firstAttribute="height" constant="15" id="nyk-bP-WiN"/>
+                                                                    </constraints>
+                                                                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="iconAbout" id="C3a-60-kCW"/>
+                                                                </imageView>
+                                                            </subviews>
+                                                            <constraints>
+                                                                <constraint firstItem="9IC-yS-VKr" firstAttribute="centerY" secondItem="inA-HH-Reo" secondAttribute="centerY" id="GLc-UD-epL"/>
+                                                                <constraint firstAttribute="trailing" secondItem="9IC-yS-VKr" secondAttribute="trailing" id="I93-u3-6ZF"/>
+                                                                <constraint firstItem="bFN-dc-Xmq" firstAttribute="leading" secondItem="inA-HH-Reo" secondAttribute="leading" constant="3" id="XQd-Tl-nSh"/>
+                                                                <constraint firstItem="bFN-dc-Xmq" firstAttribute="centerY" secondItem="inA-HH-Reo" secondAttribute="centerY" id="pRd-O7-eIq"/>
+                                                                <constraint firstItem="9IC-yS-VKr" firstAttribute="leading" secondItem="bFN-dc-Xmq" secondAttribute="trailing" constant="10" id="rnd-28-k8C"/>
+                                                            </constraints>
+                                                            <connections>
+                                                                <outlet property="imageView" destination="bFN-dc-Xmq" id="wEJ-zw-Qap"/>
+                                                                <outlet property="textField" destination="9IC-yS-VKr" id="y9a-YK-boo"/>
+                                                            </connections>
+                                                        </tableCellView>
+                                                    </prototypeCellViews>
+                                                </tableColumn>
+                                            </tableColumns>
+                                            <connections>
+                                                <outlet property="dataSource" destination="GP4-1f-Qgg" id="hW2-Fe-CO2"/>
+                                                <outlet property="delegate" destination="GP4-1f-Qgg" id="VAy-pZ-1Lh"/>
+                                            </connections>
+                                        </outlineView>
+                                    </subviews>
+                                    <nil key="backgroundColor"/>
+                                </clipView>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="190" id="nRR-VZ-Elk"/>
+                                </constraints>
+                                <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="UIS-49-7SL">
+                                    <rect key="frame" x="0.0" y="245" width="190" height="16"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                                <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="cXU-cx-NXB">
+                                    <rect key="frame" x="224" y="17" width="15" height="102"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                            </scrollView>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="vmr-1a-Lgs" firstAttribute="leading" secondItem="UPr-d5-Id5" secondAttribute="leading" id="256-3Y-esj"/>
+                            <constraint firstAttribute="trailing" secondItem="vmr-1a-Lgs" secondAttribute="trailing" id="Dwz-8U-vmD"/>
+                            <constraint firstAttribute="bottom" secondItem="vmr-1a-Lgs" secondAttribute="bottom" id="JT4-fk-0pA"/>
+                            <constraint firstItem="RN9-te-DDs" firstAttribute="top" secondItem="UPr-d5-Id5" secondAttribute="top" id="Qie-6k-NVh"/>
+                            <constraint firstItem="PYm-nu-a5A" firstAttribute="top" secondItem="UPr-d5-Id5" secondAttribute="top" constant="10" id="V9Z-L7-3dE"/>
+                            <constraint firstItem="RN9-te-DDs" firstAttribute="leading" secondItem="UPr-d5-Id5" secondAttribute="leading" id="Xuw-O4-wJe"/>
+                            <constraint firstItem="PYm-nu-a5A" firstAttribute="leading" secondItem="UPr-d5-Id5" secondAttribute="leading" constant="10" id="cu6-hp-3PO"/>
+                            <constraint firstAttribute="trailing" secondItem="PYm-nu-a5A" secondAttribute="trailing" constant="10" id="kyV-Sb-Nss"/>
+                            <constraint firstItem="vmr-1a-Lgs" firstAttribute="top" secondItem="PYm-nu-a5A" secondAttribute="bottom" id="lTZ-hP-8Oy"/>
+                            <constraint firstAttribute="trailing" secondItem="RN9-te-DDs" secondAttribute="trailing" id="oaA-ul-LFv"/>
+                            <constraint firstAttribute="bottom" secondItem="RN9-te-DDs" secondAttribute="bottom" id="woE-vv-Lyj"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="sidebar" destination="hla-6U-xJn" id="rGR-ls-xXs"/>
+                    </connections>
+                </viewController>
+                <customObject id="3fO-JD-D8g" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="518" y="483"/>
         </scene>
         <!--Drawing View Controller-->
         <scene sceneID="hIz-AP-VOD">
@@ -715,4 +863,13 @@
             <point key="canvasLocation" x="75" y="655"/>
         </scene>
     </scenes>
+    <resources>
+        <image name="iconAbout" width="15" height="15"/>
+        <namedColor name="backgroundMenu">
+            <color red="0.96470588235294119" green="0.96470588235294119" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="greyText">
+            <color red="0.49019607843137253" green="0.48627450980392156" blue="0.48627450980392156" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
 </document>
