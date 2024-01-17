@@ -34,6 +34,7 @@ enum FontFamily: CaseIterable {
     case satisfy
     case sweetheart
     case swiftFreeWill
+    case sfProDisplay
 
     var fontFamily: String {
         switch self {
@@ -75,6 +76,8 @@ enum FontFamily: CaseIterable {
             return "SweetheartRegular"
         case .swiftFreeWill:
             return "Swiftfreewill"
+        case .sfProDisplay:
+            return "SFProDisplay-Regular"
         }
     }
 
@@ -118,6 +121,8 @@ enum FontFamily: CaseIterable {
             return "Sweetheart"
         case .swiftFreeWill:
             return "Swift Free Will"
+        case .sfProDisplay:
+            return "SF Pro Display"
         }
     }
 
