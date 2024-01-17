@@ -148,6 +148,7 @@ private extension DrawingViewController {
         canvas.displaySliderBrushView(selectedShape == .editBrush)
         canvas.displaySplitMenuView(selectedShape == .setting)
         canvas.hideRecommendColor(selectedShape == .setting)
+        model.enableModification.value = selectedShape == .arrow
     }
 
     func observeVisibleColorPanel() {
