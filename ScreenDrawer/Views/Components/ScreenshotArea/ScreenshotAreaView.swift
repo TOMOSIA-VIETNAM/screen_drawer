@@ -14,12 +14,16 @@ enum ResizeType {
 
 class ScreenshotAreaView: NSView, Watcher {
     private let borderWidth: CGFloat = 10
-    private let initFrame: CGRect = .init(x: 200, y: 200, width: 500, height: 500)
+    private let initFrame: CGRect = .zero // .init(x: 200, y: 200, width: 500, height: 500)
     private var currentPoint: NSPoint = .zero
-    private var resizeFrame: CGRect = .zero
-    private var areaFrame: CGRect = .zero
+    var resizeFrame: CGRect = .zero
+    var areaFrame: CGRect = .zero
 
-    var resizeType: ResizeType = .none
+    var backgroundView: NSView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    private var resizeType: ResizeType = .none
 
     var areaView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -29,36 +33,44 @@ class ScreenshotAreaView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftBottomDotView: DotView = create {
+    private var leftBottomDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftCenterDotView: DotView = create {
+    private var leftCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var leftTopDotView: DotView = create {
+    private var leftTopDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightBottomDotView: DotView = create {
+    private var rightBottomDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightCenterDotView: DotView = create {
+    private var rightCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var rightTopDotView: DotView = create {
+    private var rightTopDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var bottomCenterDotView: DotView = create {
+    private var bottomCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var topCenterDotView: DotView = create {
+    private var topCenterDotView: DotView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    let panGesture: NSPanGestureRecognizer = create {
+        $0.action = #selector(handlePanGesture(gesture:))
+    }
+
+    let resizePanGesture: NSPanGestureRecognizer = create {
+        $0.action = #selector(resizePanGesture(_:))
     }
 
     override init(frame frameRect: NSRect) {
@@ -71,27 +83,30 @@ class ScreenshotAreaView: NSView, Watcher {
     }
 
     private func setup() {
-        resizeFrame = .init(origin: initFrame.offsetBy(dx: -borderWidth, dy: -borderWidth).origin,
-                            size: .init(width: initFrame.width + borderWidth, height: initFrame.height + borderWidth))
-        areaFrame = .init(origin: initFrame.offsetBy(dx: borderWidth, dy: borderWidth).origin,
-                          size: .init(width: initFrame.width - borderWidth, height: initFrame.height - borderWidth))
+//        resizeFrame = .init(origin: initFrame.offsetBy(dx: -borderWidth, dy: -borderWidth).origin,
+//                            size: .init(width: initFrame.width + borderWidth, height: initFrame.height + borderWidth))
+//        areaFrame = .init(origin: initFrame.offsetBy(dx: borderWidth, dy: borderWidth).origin,
+//                          size: .init(width: initFrame.width - borderWidth, height: initFrame.height - borderWidth))
 
         wantsLayer = true
         layer?.masksToBounds = true
-
-        let panGesture = NSPanGestureRecognizer(target: self, action: #selector(handlePanGesture(gesture:)))
+        panGesture.target = self
         areaView.addGestureRecognizer(panGesture)
         areaView.wantsLayer = true
         areaView.layer?.masksToBounds = true
         areaView.layer?.cornerRadius = 5
         areaView.frame = areaFrame
 
-        let resizePanGesture = NSPanGestureRecognizer(target: self, action: #selector(resizePanGesture))
+        resizePanGesture.target = self
         resizeView.addGestureRecognizer(resizePanGesture)
         resizeView.wantsLayer = true
         resizeView.layer?.borderWidth = borderWidth + 1
         resizeView.layer?.borderColor = NSColor.white.withAlphaComponent(0).cgColor
         resizeView.frame = resizeFrame
+
+        backgroundView.wantsLayer = true
+        backgroundView.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.5).cgColor
+        addSubview(backgroundView)
 
         addSubview(resizeView)
         addSubview(areaView)
@@ -110,6 +125,7 @@ class ScreenshotAreaView: NSView, Watcher {
 
     override func layout() {
         super.layout()
+        backgroundView.frame = self.frame
         let frame = resizeView.frame
         areaFrame = frame
         areaView.frame = CGRect(x: frame.origin.x + borderWidth,
@@ -118,20 +134,27 @@ class ScreenshotAreaView: NSView, Watcher {
                                 height: frame.size.height - borderWidth * 2)
         updateDashBorder()
         updateDotView(frame)
+        backgroundView.addHoleView(frame: frame)
     }
 
-    func updateDashBorder() {
+    func disableGesture(_ isDisable: Bool) {
+        panGesture.isEnabled = !isDisable
+        resizePanGesture.isEnabled = !isDisable
+        resizeView.canChangeCursor = !isDisable
+    }
+
+    private func updateDashBorder() {
         resizeView.layer?.sublayers?.forEach({ layer in
             if layer as? CAShapeLayer != nil {
                 layer.removeFromSuperlayer()
             }
         })
         resizeView.addDashedBorder(color: .gray,
-                                   lineWidth: 3,
+                                   lineWidth: 1,
                                    offset: .init(x: borderWidth, y: borderWidth))
     }
 
-    func updateDotView(_ frame: CGRect) {
+    private func updateDotView(_ frame: CGRect) {
         leftCenterDotView.frame.origin = .init(x: 0, y: frame.height / 2)
         leftTopDotView.frame.origin = .init(x: 0, y: frame.height - borderWidth)
         bottomCenterDotView.frame.origin = .init(x: frame.width / 2, y: 0)
@@ -181,7 +204,7 @@ class ScreenshotAreaView: NSView, Watcher {
         }
     }
 
-    func resizeView(for type: ResizeType, with translation: CGPoint) {
+    private func resizeView(for type: ResizeType, with translation: CGPoint) {
         switch type {
         case .top:
             let newHeight = max(resizeFrame.size.height - translation.y, 50.0)

@@ -10,18 +10,16 @@ import Cocoa
 
 class AreaDrawingView: NSView {
     private let borderWidth: CGFloat = 10
-
+    private var startPoint: NSPoint?
+    private var endPoint: NSPoint?
     var areaFrame: CGRect = .zero
-    var startPoint: NSPoint?
-    var endPoint: NSPoint?
     var rectangle: NSRect = .zero
     var isDrawingRect: Watchable<Bool> = .init(true)
-
-    var areaView: NSView = create {
+    var backgroundView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var backgroundView: NSView = create {
+    var areaView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -57,16 +55,17 @@ class AreaDrawingView: NSView {
     }
 
     private func setup() {
+        NSTrackingArea.setup(in: self)
+
         wantsLayer = true
         layer?.masksToBounds = true
-
         areaView.wantsLayer = true
         areaView.layer?.masksToBounds = true
         areaView.layer?.cornerRadius = 5
         areaView.frame = areaFrame
 
         backgroundView.wantsLayer = true
-        backgroundView.layer?.backgroundColor = NSColor.darkGray.withAlphaComponent(0.1).cgColor
+        backgroundView.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.5).cgColor
         addSubview(backgroundView)
         addSubview(areaView)
 
@@ -75,19 +74,26 @@ class AreaDrawingView: NSView {
         )
     }
 
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        let image = NSImage(named: "iconLocation")!
+        image.size = .init(width: 25, height: 25)
+        NSCursor(image: image, hotSpot: .init(x: image.size.width / 2, y: image.size.height / 2)).set()
+    }
+
     override func layout() {
         super.layout()
         updateDashBorder()
     }
 
-    func updateDashBorder() {
+    private func updateDashBorder() {
         areaView.layer?.sublayers?.forEach({ layer in
             if layer as? CAShapeLayer != nil {
                 layer.removeFromSuperlayer()
             }
         })
         areaView.addDashedBorder(color: .gray,
-                                 lineWidth: 3,
+                                 lineWidth: 1,
                                  offset: .init(x: borderWidth, y: borderWidth))
     }
 

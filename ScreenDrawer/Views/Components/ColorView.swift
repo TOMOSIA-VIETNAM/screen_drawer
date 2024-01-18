@@ -25,7 +25,7 @@ class ColorView: NSView {
         layer?.masksToBounds = true
         layer?.backgroundColor = Color.recommendBarBackground.cgColor
         layer?.borderColor = Color.borderLine.cgColor
-        layer?.borderWidth = 2
+//        layer?.borderWidth = 2
         isHidden = false
     }
 }

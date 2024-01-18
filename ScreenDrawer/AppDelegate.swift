@@ -23,10 +23,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             image?.size = .init(width: 20, height: 20)
             button.image = image
 
-            let selectAreaMenuItem = NSMenuItem()
-            selectAreaMenuItem.title = "Select Area"
-            selectAreaMenuItem.target = self
-            selectAreaMenuItem.action = #selector(selectAreaPressed)
+            let showMenuItem = NSMenuItem()
+            showMenuItem.title = "Show ScreenDraw"
+            showMenuItem.target = self
+            showMenuItem.action = #selector(selectAreaPressed)
+
+            let shorcutsMenuItem = NSMenuItem()
+            shorcutsMenuItem.title = "Show Shortcuts"
+            shorcutsMenuItem.target = self
+            shorcutsMenuItem.action = #selector(shorcutsPressed)
 
             let quitMenuItem = NSMenuItem()
             quitMenuItem.title = "Quit"
@@ -34,9 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             quitMenuItem.action = #selector(quit)
 
             let mainMenu = NSMenu()
-            mainMenu.addItem(selectAreaMenuItem)
+            mainMenu.addItem(showMenuItem)
+            mainMenu.addItem(shorcutsMenuItem)
             mainMenu.addItem(quitMenuItem)
-            // 4
+            
             statusBarItem.menu = mainMenu
         }
     }
@@ -60,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func quit() {
         NSRunningApplication.current.terminate()
+    }
+
+    @objc func shorcutsPressed() {
+        NotificationCenter.shorcutsPressed.send()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

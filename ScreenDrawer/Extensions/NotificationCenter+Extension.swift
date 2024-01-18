@@ -14,4 +14,6 @@ extension NotificationCenter {
     static let copyButtonPressed: Handler<Void> = .init()
     static let screenshotSuccessNotificationPressed: Handler<Void> = .init()
     static let selectAreaPressed: Handler<Void> = .init()
+    static let shorcutsPressed: Handler<Void> = .init()
+
 }

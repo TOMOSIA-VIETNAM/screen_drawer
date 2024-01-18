@@ -16,7 +16,7 @@ final class ColorRadioButton: BaseRadioButton<NSColor> {
     }
 
     override func setup() {
-        side = 25
+        side = 20
         borderWidth = 0
         super.setup()
         layer?.backgroundColor = representedItem.cgColor

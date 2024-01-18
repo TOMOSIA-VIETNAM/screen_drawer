@@ -20,7 +20,7 @@ final class DrawingViewModel: Watcher {
     let slashKeyboardKeyHandler: Handler<Void> = .init()
     let optionSlashKeyboardKeyHandler: Handler<Void> = .init()
     let isTracking: Watchable<Bool> = .init(false)
-    let enableModification: Watchable<Bool> = .init(false)
+    let enableModification: Watchable<Bool> = .init(true)
     var enableTranslation: Bool = false
     var selectedColor: NSColor = .white
     var selectedShape: Shape = .arrow
@@ -109,7 +109,7 @@ final class DrawingViewModel: Watcher {
     }
 
     func flagsChanged(with event: NSEvent) {
-        enableModification.value = event.modifierFlags.contains(.shift)
+//        enableModification.value = event.modifierFlags.contains(.shift)
     }
 
     func canHandle(key code: UInt16) -> Bool {
@@ -187,12 +187,12 @@ private extension DrawingViewModel {
             shape = RenderableRect(origin: point)
             shape.strokeColor = selectedColor
             shape.fillColor = selectedColor.withAlphaComponent(0.2)
-            shape.lineWidth = brushWidth
+            shape.lineWidth = 1
         case .circle:
             shape = RenderableCircle(center: point)
             shape.strokeColor = selectedColor
             shape.fillColor = nil
-            shape.lineWidth = brushWidth
+            shape.lineWidth = 1
         case .text:
             shape = RenderableText(origin: point)
             shape.strokeColor = selectedColor
@@ -214,7 +214,8 @@ private extension DrawingViewModel {
         guard let screen = view?.window?.screen else { return }
         var areaRect: CGRect?
         view?.drawingDetectView.isHidden = true
-        if let areaFrame = view?.drawingDetectView.frame {
+        if let drawingAreaView = view?.drawingDetectView, drawingAreaView.areaFrame.width > 0 {
+            let areaFrame = drawingAreaView.areaView.frame
             let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
             areaRect = .init(x: areaFrame.origin.x,
                              y: convertY,
@@ -224,7 +225,8 @@ private extension DrawingViewModel {
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self else { return }
             self.clearDrawings()
-            self.view?.drawingDetectView.isHidden = false
+            self.view?.drawingDetectView.areaFrame = .zero
+            self.shapePressed(0)
         }
     }
 

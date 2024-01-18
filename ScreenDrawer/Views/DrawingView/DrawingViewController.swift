@@ -47,12 +47,8 @@ final class DrawingViewController: NSViewController, Watcher {
         NSTrackingArea.setup(in: canvas)
         model.prepare()
 
-        NotificationCenter.selectAreaPressed += weak(Function.selectedArea)
     }
 
-    func selectedArea() {
-        model.clearDrawings()
-    }
 
     private func setupMenu() {
         if let vc: MenuSplitViewController = storyboard?.instantiateController(withIdentifier: "menuSplitVC") as? MenuSplitViewController {
@@ -82,7 +78,10 @@ final class DrawingViewController: NSViewController, Watcher {
     override func mouseDragged(with event: NSEvent) {
         super.mouseDragged(with: event)
         let topView = canvas.hitTest(event.locationInWindow)
-        if topView == canvas.drawingDetectView {
+        if canvas.drawingDetectView.isHidden {
+            model.mouseDragged(with: event)
+            canvas.updateBrush(for: event)
+        } else if topView == canvas.drawingDetectView.areaView {
             model.mouseDragged(with: event)
             canvas.updateBrush(for: event)
         }
@@ -156,7 +155,11 @@ private extension DrawingViewController {
         canvas.displaySliderBrushView(selectedShape == .editBrush)
         canvas.displaySplitMenuView(selectedShape == .setting)
         canvas.hideRecommendColor(selectedShape == .setting)
+        canvas.displayAreaDrawingView(selectedShape == .screenshot)
         model.enableModification.value = selectedShape == .arrow
+        if selectedShape == .screenshot {
+            canvas.selectedArea()
+        }
     }
 
     func observeVisibleColorPanel() {
