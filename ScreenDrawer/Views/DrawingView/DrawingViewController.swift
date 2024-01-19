@@ -164,7 +164,7 @@ private extension DrawingViewController {
 
     func observeVisibleColorPanel() {
         colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
-            guard let self else { return }
+            guard let self = self else { return }
             self.canvas.hideRecommendColor(pannel.isVisible)
         })
     }

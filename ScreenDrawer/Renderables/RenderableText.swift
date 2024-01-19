@@ -112,7 +112,7 @@ final class RenderableText: Renderable {
     private func updateFont() {
         textView.font = font.font(size: CGFloat(size))
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            guard let self = self else { return }
             frame.size = textView.frame.size
         }
     }
@@ -167,8 +167,8 @@ extension RenderableText: NSTextViewDelegate {
     func textDidChange(_ notification: Notification) {
         guard let textView = notification.object as? NSTextView else { return }
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            frame.size = textView.frame.size
+            guard let self = self else { return }
+            self.frame.size = textView.frame.size
         }
     }
 }
