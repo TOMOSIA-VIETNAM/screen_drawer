@@ -151,21 +151,27 @@ private extension DrawingViewController {
         }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
-        canvas.displayTextBarView(false)
-        canvas.displaySliderBrushView(selectedShape == .editBrush)
-        canvas.displaySplitMenuView(selectedShape == .setting)
-        canvas.hideRecommendColor(selectedShape == .setting)
-        canvas.displayAreaDrawingView(selectedShape == .screenshot)
-        model.enableModification.value = selectedShape == .arrow
-        if selectedShape == .screenshot {
-            canvas.selectedArea()
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.canvas.displayTextBarView(false)
+            self.canvas.displaySliderBrushView(selectedShape == .editBrush)
+            self.canvas.displaySplitMenuView(selectedShape == .setting)
+            self.canvas.hideRecommendColor(selectedShape == .setting)
+            self.canvas.displayAreaDrawingView(selectedShape == .screenshot)
+            self.model.enableModification.value = selectedShape == .arrow
+            if selectedShape == .screenshot {
+                self.canvas.selectedArea()
+            }
         }
     }
 
     func observeVisibleColorPanel() {
         colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
             guard let self = self else { return }
-            self.canvas.hideRecommendColor(pannel.isVisible)
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.canvas.hideRecommendColor(pannel.isVisible)
+            }
         })
     }
 

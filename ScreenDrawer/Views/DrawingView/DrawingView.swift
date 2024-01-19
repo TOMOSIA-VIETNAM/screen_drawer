@@ -35,7 +35,7 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .screenshot),
         ShapeRadioButton(item: .editBrush),
         ShapeRadioButton(item: .pickerColor),
-        ShapeRadioButton(item: .setting),
+//        ShapeRadioButton(item: .setting),
     ])
 
     private var drawings: [Renderable] = []

@@ -113,13 +113,10 @@ final class RenderableText: Renderable {
         textView.font = font.font(size: CGFloat(size))
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            frame.size = textView.frame.size
+            self.frame.size = self.textView.frame.size
         }
     }
 
-    override func mouseMoved(to point: CGPoint) {
-        super.mouseMoved(to: point)
-    }
 
     override func translate(by distance: CGPoint) {
         super.translate(by: distance)

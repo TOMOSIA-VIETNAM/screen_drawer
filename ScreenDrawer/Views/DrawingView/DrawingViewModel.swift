@@ -122,9 +122,9 @@ final class DrawingViewModel: Watcher {
             colorPressed(oldValue)
         }
 
-        if let oldValue = Persistence.lastSelectedShapeIndex.value {
-            shapePressed(oldValue)
-        }
+//        if let oldValue = Persistence.lastSelectedShapeIndex.value {
+        shapePressed(0)
+//        }
     }
 }
 
@@ -137,7 +137,7 @@ private extension DrawingViewModel {
     }
 
     func shapePressed(_ index: Int) {
-        Persistence.lastSelectedShapeIndex.value = index
+//        Persistence.lastSelectedShapeIndex.value = index
         shapeKeyboardKeyHandler.send(index)
     }
 
