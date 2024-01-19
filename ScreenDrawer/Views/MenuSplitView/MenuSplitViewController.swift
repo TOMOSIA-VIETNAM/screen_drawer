@@ -32,7 +32,7 @@ class MenuSplitViewController: NSSplitViewController {
     private func updateContent(_ value: SidebarMenu) {
         let runningApplication = NSRunningApplication.current
         let splitItem: NSSplitViewItem? = { [weak self] in
-            guard let self else { return nil }
+            guard let self = self else { return nil }
             switch value {
             case .premium:
                 return NSSplitViewItem(viewController: self.premiumVC)

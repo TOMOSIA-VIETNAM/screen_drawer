@@ -223,7 +223,7 @@ private extension DrawingViewModel {
                              height: areaFrame.height)
         }
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
-            guard let self else { return }
+            guard let self = self else { return }
             self.clearDrawings()
             self.view?.drawingDetectView.areaFrame = .zero
             self.shapePressed(0)
