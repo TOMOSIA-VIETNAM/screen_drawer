@@ -145,7 +145,7 @@ final class DrawingView: NSView, Watcher {
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant:  5),
+            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant: 5),
             recommendColorView.centerYAnchor.constraint(equalTo: menuView.centerYAnchor),
             colorsRadioGroup.topAnchor.constraint(equalTo: recommendColorView.topAnchor, constant: 10),
             colorsRadioGroup.leftAnchor.constraint(equalTo: recommendColorView.leftAnchor, constant: 10),
@@ -175,16 +175,17 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
-        if isDrawing { return }
-        addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
-        drawingDetectView.frame = frame
-        drawingDetectView.resizeView.frame = areaDrawingView.areaFrame
-        drawingDetectView.resizeFrame = areaDrawingView.areaFrame
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self else { return }
-            self.displayAreaDrawingView(false)
-            self.drawingDetectView.isHidden = false
-            self.areaDrawingView.reset()
+        if !isDrawing && areaDrawingView.firstDisplay {
+            drawingDetectView.frame = frame
+            drawingDetectView.resizeView.frame = areaDrawingView.areaFrame
+            drawingDetectView.resizeFrame = areaDrawingView.areaFrame
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                guard let self = self else { return }
+                addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
+                self.displayAreaDrawingView(false)
+                self.drawingDetectView.isHidden = false
+                self.areaDrawingView.reset()
+            }
         }
     }
 
@@ -288,6 +289,7 @@ final class DrawingView: NSView, Watcher {
             NSLayoutConstraint.activate(
                 areaDrawingView.constraintsFillingSuperview()
             )
+            areaDrawingView.firstDisplay = true
         }
         areaDrawingView.isHidden = !isShow
     }

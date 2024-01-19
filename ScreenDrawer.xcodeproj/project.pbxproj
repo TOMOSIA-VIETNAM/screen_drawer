@@ -55,6 +55,9 @@
 		2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */; };
 		2B5D715F2B4D2016001B6818 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D715E2B4D2016001B6818 /* Constants.swift */; };
 		2B8C30972B578E25002710FC /* AreaDrawingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C30962B578E25002710FC /* AreaDrawingView.swift */; };
+		2B8C309A2B591889002710FC /* HighlightWindowViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C30992B591889002710FC /* HighlightWindowViewController.swift */; };
+		2B8C309C2B5926CA002710FC /* NSRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309B2B5926CA002710FC /* NSRect.swift */; };
+		2B8C309F2B592704002710FC /* WindowList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309E2B592704002710FC /* WindowList.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -167,6 +170,9 @@
 		2B5D715C2B4D0173001B6818 /* SliderBrushView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderBrushView.swift; sourceTree = "<group>"; };
 		2B5D715E2B4D2016001B6818 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2B8C30962B578E25002710FC /* AreaDrawingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDrawingView.swift; sourceTree = "<group>"; };
+		2B8C30992B591889002710FC /* HighlightWindowViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightWindowViewController.swift; sourceTree = "<group>"; };
+		2B8C309B2B5926CA002710FC /* NSRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSRect.swift; sourceTree = "<group>"; };
+		2B8C309E2B592704002710FC /* WindowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowList.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -357,6 +363,22 @@
 			path = SubViews;
 			sourceTree = "<group>";
 		};
+		2B8C30982B591871002710FC /* HighlighView */ = {
+			isa = PBXGroup;
+			children = (
+				2B8C30992B591889002710FC /* HighlightWindowViewController.swift */,
+			);
+			path = HighlighView;
+			sourceTree = "<group>";
+		};
+		2B8C309D2B5926F8002710FC /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				2B8C309E2B592704002710FC /* WindowList.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		5501899A2234DD57000E4EC1 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -412,6 +434,7 @@
 				04D619A62B440290006727CC /* CGPoint.swift */,
 				2BE07B062B46A3D900255792 /* NSView.swift */,
 				2B5D715A2B4BB228001B6818 /* NSImage.swift */,
+				2B8C309B2B5926CA002710FC /* NSRect.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -442,6 +465,7 @@
 		550F87D7223A0AA500E66E79 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				2B8C30982B591871002710FC /* HighlighView */,
 				2B5D71542B4BA1EF001B6818 /* ScreenshotArea */,
 				04CBC7D12B3EA568002C10D4 /* Font */,
 				55A840B922489F95009093B8 /* RadioButton */,
@@ -531,6 +555,7 @@
 		55E785E4222DE90D00A91D79 /* ScreenDrawer */ = {
 			isa = PBXGroup;
 			children = (
+				2B8C309D2B5926F8002710FC /* Models */,
 				55E785F7222DF92600A91D79 /* Dependencies */,
 				550B421E231758C900ABC417 /* Application.swift */,
 				55E785E5222DE90D00A91D79 /* AppDelegate.swift */,
@@ -709,6 +734,7 @@
 				55E7860F222E407400A91D79 /* ColorRadioButton.swift in Sources */,
 				554F19192250B8D400BB04C7 /* NotificationDelegate.swift in Sources */,
 				04CBC7D32B3EA594002C10D4 /* SizeListView.swift in Sources */,
+				2B8C309F2B592704002710FC /* WindowList.swift in Sources */,
 				0446D8E32B3D2E6B0095A107 /* TextSelectedView.swift in Sources */,
 				55E78601222DF98600A91D79 /* General.swift in Sources */,
 				556CE775223613B800EE15CE /* Rect.swift in Sources */,
@@ -716,6 +742,7 @@
 				55E785FF222DF98600A91D79 /* Synchronicity.swift in Sources */,
 				55E78600222DF98600A91D79 /* Watchable.swift in Sources */,
 				55E7860B222DFBEF00A91D79 /* Renderable.swift in Sources */,
+				2B8C309C2B5926CA002710FC /* NSRect.swift in Sources */,
 				2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */,
 				55B94EDA223772CE00024616 /* Math.swift in Sources */,
 				55F110E9224C8C2A00D03388 /* Text.swift in Sources */,
@@ -753,6 +780,7 @@
 				04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */,
 				55F110EB224C8F4700D03388 /* Fonts.swift in Sources */,
 				550B421F231758C900ABC417 /* Application.swift in Sources */,
+				2B8C309A2B591889002710FC /* HighlightWindowViewController.swift in Sources */,
 				5536EDF4225C223A00D3D2D9 /* URL+Extensions.swift in Sources */,
 				55E78608222DF9A200A91D79 /* DrawingViewModel.swift in Sources */,
 				5584963B224DD2F300387F02 /* InteractionDisabledView.swift in Sources */,

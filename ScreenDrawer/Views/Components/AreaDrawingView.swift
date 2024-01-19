@@ -13,14 +13,42 @@ class AreaDrawingView: NSView {
     private var startPoint: NSPoint?
     private var endPoint: NSPoint?
     var areaFrame: CGRect = .zero
-    var rectangle: NSRect = .zero
-    var isDrawingRect: Watchable<Bool> = .init(true)
+    var rectangle: CGRect = .zero
+    var isDrawingRect: Watchable<Bool> = .init(false)
+    var firstDisplay: Bool = false
     var backgroundView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
     var areaView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    private var highlightWindowController: HighlightWindowController?
+    private var mouseLocation: NSPoint = NSEvent.mouseLocation {
+        didSet {
+            if let window = WindowList.window(at: mouseLocation),
+               superview != nil, !isHidden, !isDrawingRect.value, firstDisplay {
+                highlight(window: window)
+            } else {
+                removeHighlight()
+            }
+        }
+    }
+
+    private func removeHighlight() {
+        highlightWindowController?.close()
+        highlightWindowController = nil
+    }
+
+    private func highlight(window: Window) {
+        removeHighlight()
+        highlightWindowController = HighlightWindowController()
+        highlightWindowController?.highlight(frame: window.frame, animate: false)
+        highlightWindowController?.showWindow(nil)
+        highlightWindowController?.window?.order(.above, relativeTo: window.windowNumber)
+        highlightWindowController?.windownNumber = window.windowNumber
+        backgroundView.addHoleView(frame: self.window?.convertFromScreen(window.frame) ?? .zero)
     }
 
     override init(frame frameRect: NSRect) {
@@ -42,6 +70,18 @@ class AreaDrawingView: NSView {
             areaView.frame = rect
             areaFrame = rect
             backgroundView.addHoleView(frame: rect)
+        }
+    }
+
+    private func registerMouseEvents() {
+        NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) {
+            if self.isDrawingRect.value { return $0 }
+            self.mouseLocation = NSEvent.mouseLocation
+            return $0
+        }
+        NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
+            if self.isDrawingRect.value { return }
+            self.mouseLocation = NSEvent.mouseLocation
         }
     }
 
@@ -72,6 +112,8 @@ class AreaDrawingView: NSView {
         NSLayoutConstraint.activate(
             backgroundView.constraintsFillingSuperview()
         )
+
+        registerMouseEvents()
     }
 
     override func mouseMoved(with event: NSEvent) {
@@ -84,6 +126,11 @@ class AreaDrawingView: NSView {
     override func layout() {
         super.layout()
         updateDashBorder()
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        removeHighlight()
     }
 
     private func updateDashBorder() {
@@ -99,31 +146,45 @@ class AreaDrawingView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         isDrawingRect.value = true
-        if rectangle != .zero { return }
         startPoint = convert(event.locationInWindow, from: nil)
         endPoint = startPoint
         setNeedsDisplay(bounds)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if rectangle != .zero { return }
         endPoint = convert(event.locationInWindow, from: nil)
         setNeedsDisplay(bounds)
     }
 
     override func mouseUp(with event: NSEvent) {
-        isDrawingRect.value = false
-        if rectangle != .zero { return }
+        if areaFrame.width < 10 && areaFrame.height < 10 {
+            let rect = WindowList
+                .all()
+                .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame ?? .zero
+
+            let convertRect = window?.convertFromScreen(rect) ?? .zero
+
+            areaView.frame = convertRect
+            areaFrame = convertRect
+            backgroundView.addHoleView(frame: convertRect)
+
+            setNeedsDisplay(bounds)
+            isDrawingRect.value = false
+            return
+        }
+
         if let startPoint = startPoint, let endPoint = endPoint {
             let rect = NSRect(x: min(startPoint.x, endPoint.x),
                               y: min(startPoint.y, endPoint.y),
                               width: abs(startPoint.x - endPoint.x),
                               height: abs(startPoint.y - endPoint.y))
             rectangle = rect
+            areaFrame = rect
         }
 
         startPoint = nil
         endPoint = nil
         setNeedsDisplay(bounds)
+        isDrawingRect.value = false
     }
 }
