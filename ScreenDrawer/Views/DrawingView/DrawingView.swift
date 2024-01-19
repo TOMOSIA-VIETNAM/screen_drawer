@@ -181,7 +181,7 @@ final class DrawingView: NSView, Watcher {
             drawingDetectView.resizeFrame = areaDrawingView.areaFrame
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 guard let self = self else { return }
-                addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
+                self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
                 self.displayAreaDrawingView(false)
                 self.drawingDetectView.isHidden = false
                 self.areaDrawingView.reset()

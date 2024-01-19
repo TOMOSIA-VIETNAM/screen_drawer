@@ -14,9 +14,9 @@ final class RenderableText: Renderable {
         $0.textColor = NSColor.black
         $0.isEditable = false
         $0.string = "Text"
-        $0.isHidden = false
         $0.backgroundColor = .clear
         $0.wantsLayer = true
+        $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
     var font: FontFamily = Constants.defaultFontFamily {
@@ -94,7 +94,8 @@ final class RenderableText: Renderable {
     func setupUI() {
         setFrameSize(.init(width: 1000, height: 100))
         wantsLayer = true
-        path = NSBezierPath(roundedRect: .init(origin: origin, size: frame.size), xRadius: 0, yRadius: 0)
+        path = NSBezierPath(roundedRect: .init(origin: origin, size: frame.size),
+                            xRadius: 0, yRadius: 0)
         textView.frame = .init(origin: .zero, size: .init(width: 1000, height: 100))
         textView.delegate = self
         updateFont()
@@ -116,7 +117,6 @@ final class RenderableText: Renderable {
             self.frame.size = self.textView.frame.size
         }
     }
-
 
     override func translate(by distance: CGPoint) {
         super.translate(by: distance)
