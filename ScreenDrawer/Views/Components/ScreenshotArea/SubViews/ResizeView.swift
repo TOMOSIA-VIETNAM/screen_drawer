@@ -9,6 +9,8 @@
 import Cocoa
 
 class ResizeView: NSView {
+    var canChangeCursor: Bool = true
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
     }
@@ -28,8 +30,10 @@ class ResizeView: NSView {
 
     override func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
-        let position = event.locationInWindow
-        cursorCornerPosition(position)
+        if canChangeCursor {
+            let position = event.locationInWindow
+            cursorCornerPosition(position)
+        }
     }
 
     override func mouseExited(with event: NSEvent) {

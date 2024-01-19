@@ -1,16 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "iconText.png",
+      "filename" : "icons8-t-24(@1×).png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "iconText@2x.png",
+      "filename" : "icons8-t-48(@2×).png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "icons8-t-72(@3×).png",
       "idiom" : "universal",
       "scale" : "3x"
     }

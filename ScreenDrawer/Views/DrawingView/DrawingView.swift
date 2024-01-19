@@ -27,12 +27,12 @@ final class DrawingView: NSView, Watcher {
     ])
 
     let shapesRadioGroup = RadioButtonGroup<DrawingViewModel.Shape, ShapeRadioButton>(options: [
-        ShapeRadioButton(item: .line),
         ShapeRadioButton(item: .arrow),
+        ShapeRadioButton(item: .line),
         ShapeRadioButton(item: .rect),
         ShapeRadioButton(item: .circle),
         ShapeRadioButton(item: .text),
-//        ShapeRadioButton(item: .screenshot),
+        ShapeRadioButton(item: .screenshot),
         ShapeRadioButton(item: .editBrush),
         ShapeRadioButton(item: .pickerColor),
         ShapeRadioButton(item: .setting),
@@ -70,11 +70,15 @@ final class DrawingView: NSView, Watcher {
         $0.isHidden = true
     }
 
-    private var screenShotAreaView: ScreenshotAreaView = create {
+    var areaDrawingView: AreaDrawingView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
     var sliderBrushView: SliderBrushView = create {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    var drawingDetectView: ScreenshotAreaView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -94,8 +98,12 @@ final class DrawingView: NSView, Watcher {
 
     private func setup() {
         wantsLayer = true
+        infoView.isHidden = true
+        shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
+        NotificationCenter.selectAreaPressed += weak(Function.selectedArea)
+        NotificationCenter.shorcutsPressed += weak(Function.showInfo)
         createLayout()
 
         if Persistence.infoMessageHidden.value == true {
@@ -137,17 +145,47 @@ final class DrawingView: NSView, Watcher {
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor),
+            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant:  5),
             recommendColorView.centerYAnchor.constraint(equalTo: menuView.centerYAnchor),
             colorsRadioGroup.topAnchor.constraint(equalTo: recommendColorView.topAnchor, constant: 10),
-            colorsRadioGroup.leftAnchor.constraint(equalTo: recommendColorView.leftAnchor, constant: 5),
+            colorsRadioGroup.leftAnchor.constraint(equalTo: recommendColorView.leftAnchor, constant: 10),
             colorsRadioGroup.bottomAnchor.constraint(equalTo: recommendColorView.bottomAnchor, constant: -10),
-            colorsRadioGroup.rightAnchor.constraint(equalTo: recommendColorView.rightAnchor, constant: -5),
+            colorsRadioGroup.rightAnchor.constraint(equalTo: recommendColorView.rightAnchor, constant: -10),
             shapesRadioGroup.topAnchor.constraint(equalTo: menuView.topAnchor, constant: 10),
             shapesRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
             shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
             shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
         )
+
+        menuView.isHidden = true
+        recommendColorView.isHidden = true
+        areaDrawingView.isDrawingRect += weak(Function.isDrawingsAreaView(_:))
+    }
+
+    private func showInfo() {
+        infoView.isHidden = false
+    }
+
+    func selectedArea() {
+//        displayAreaDrawingView(true)
+        menuView.isHidden = false
+        recommendColorView.isHidden = false
+        drawingDetectView.isHidden = true
+        drawingDetectView.disableGesture(false)
+    }
+
+    private func isDrawingsAreaView(_ isDrawing: Bool) {
+        if isDrawing { return }
+        addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
+        drawingDetectView.frame = frame
+        drawingDetectView.resizeView.frame = areaDrawingView.areaFrame
+        drawingDetectView.resizeFrame = areaDrawingView.areaFrame
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self else { return }
+            self.displayAreaDrawingView(false)
+            drawingDetectView.isHidden = false
+            areaDrawingView.reset()
+        }
     }
 
     @objc private func onTapSaveButton() {
@@ -244,13 +282,14 @@ final class DrawingView: NSView, Watcher {
         }
     }
 
-    func displayScreenShotAreaView(_ isShow: Bool) {
-        if screenShotAreaView.superview == nil {
-            addSubview(screenShotAreaView, positioned: .below, relativeTo: self)
-            screenShotAreaView.frame = .init(x: 0, y: 0,
-                                             width: bounds.width, height: bounds.height)
+    func displayAreaDrawingView(_ isShow: Bool) {
+        if areaDrawingView.superview == nil {
+            addSubview(areaDrawingView, positioned: .below, relativeTo: self)
+            NSLayoutConstraint.activate(
+                areaDrawingView.constraintsFillingSuperview()
+            )
         }
-        screenShotAreaView.isHidden = !isShow
+        areaDrawingView.isHidden = !isShow
     }
 
     func displaySliderBrushView(_ isShow: Bool) {
@@ -334,6 +373,10 @@ extension DrawingView {
         sliderBrushView.updateColor(selectedColor)
     }
 
+    func update(selectedShape: DrawingViewModel.Shape) {
+        drawingDetectView.disableGesture(true)
+    }
+
     func set(modified: Bool) {
         shapesRadioGroup.buttons.forEach({ $0.modified = modified })
     }
@@ -373,6 +416,6 @@ extension DrawingView {
     }
 
     func getFrameAreaViewScreenshot() -> CGRect {
-        return screenShotAreaView.areaView.frame
+        return areaDrawingView.areaFrame
     }
 }

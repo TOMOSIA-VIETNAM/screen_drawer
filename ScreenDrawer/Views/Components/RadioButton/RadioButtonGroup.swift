@@ -26,7 +26,7 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
 
         super.init(frame: .zero)
 
-        options[0].radioState = .selected
+        options[0].radioState = .normal
         setup()
     }
 

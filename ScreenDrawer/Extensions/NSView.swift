@@ -24,4 +24,19 @@ extension NSView {
         shapeLayer.path = NSBezierPath(roundedRect: shapeRect, xRadius: 5, yRadius: 5).cgPath
         layer?.insertSublayer(shapeLayer, below: nil)
     }
+
+    func addHoleView(frame: CGRect) {
+        // Create the initial layer from the view bounds.
+        let maskLayer = CAShapeLayer()
+        maskLayer.frame = bounds
+        maskLayer.fillColor = NSColor.black.cgColor
+
+        let path = NSBezierPath(rect: bounds)
+        maskLayer.fillRule = CAShapeLayerFillRule.evenOdd
+
+        path.append(NSBezierPath(rect: frame))
+        maskLayer.path = path.cgPath
+        maskLayer.cornerRadius = 5
+        layer?.mask = maskLayer
+    }
 }
