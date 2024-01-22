@@ -46,9 +46,7 @@ final class DrawingViewController: NSViewController, Watcher {
 
         NSTrackingArea.setup(in: canvas)
         model.prepare()
-
     }
-
 
     private func setupMenu() {
         if let vc: MenuSplitViewController = storyboard?.instantiateController(withIdentifier: "menuSplitVC") as? MenuSplitViewController {
@@ -148,6 +146,7 @@ private extension DrawingViewController {
         if colorPanel.isVisible { colorPanel.close() }
         if selectedShape == .pickerColor {
             showPickerColor()
+            return
         }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
@@ -171,6 +170,7 @@ private extension DrawingViewController {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.canvas.hideRecommendColor(pannel.isVisible)
+                if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
             }
         })
     }
@@ -199,7 +199,7 @@ private extension DrawingViewController {
         colorPanel.styleMask.remove(.miniaturizable)
         colorPanel.styleMask.remove(.resizable)
         colorPanel.styleMask.remove(.fullScreen)
-        colorPanel.styleMask.remove(.closable)
+//        colorPanel.styleMask.remove(.closable)
         colorPanel.setContentSize(.init(width: height * 0.7, height: height))
 
         if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {

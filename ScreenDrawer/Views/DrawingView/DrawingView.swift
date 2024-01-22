@@ -176,14 +176,17 @@ final class DrawingView: NSView, Watcher {
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
         if !isDrawing && areaDrawingView.firstDisplay {
-            drawingDetectView.frame = frame
-            drawingDetectView.resizeView.frame = areaDrawingView.areaFrame
-            drawingDetectView.resizeFrame = areaDrawingView.areaFrame
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 guard let self = self else { return }
-                self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
                 self.displayAreaDrawingView(false)
+
+                self.drawingDetectView.frame = self.frame
+                self.drawingDetectView.resizeView.frame = self.areaDrawingView.areaFrame
+                self.drawingDetectView.resizeFrame = self.areaDrawingView.areaFrame
+
                 self.drawingDetectView.isHidden = false
+                self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
+
                 self.areaDrawingView.reset()
             }
         }

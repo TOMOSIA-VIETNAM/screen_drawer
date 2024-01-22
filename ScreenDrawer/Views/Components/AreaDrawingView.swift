@@ -154,10 +154,13 @@ class AreaDrawingView: NSView {
     override func mouseDragged(with event: NSEvent) {
         endPoint = convert(event.locationInWindow, from: nil)
         setNeedsDisplay(bounds)
+        removeHighlight()
     }
 
     override func mouseUp(with event: NSEvent) {
-        if areaFrame.width < 10 && areaFrame.height < 10 {
+        isDrawingRect.value = false
+
+        if areaFrame.width < 20 && areaFrame.height < 20 {
             let rect = WindowList
                 .all()
                 .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame ?? .zero
@@ -167,12 +170,8 @@ class AreaDrawingView: NSView {
             areaView.frame = convertRect
             areaFrame = convertRect
             backgroundView.addHoleView(frame: convertRect)
-
-            setNeedsDisplay(bounds)
-            isDrawingRect.value = false
             return
         }
-
         if let startPoint = startPoint, let endPoint = endPoint {
             let rect = NSRect(x: min(startPoint.x, endPoint.x),
                               y: min(startPoint.y, endPoint.y),
@@ -185,6 +184,5 @@ class AreaDrawingView: NSView {
         startPoint = nil
         endPoint = nil
         setNeedsDisplay(bounds)
-        isDrawingRect.value = false
     }
 }
