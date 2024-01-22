@@ -16,7 +16,6 @@ final class RenderableText: Renderable {
         $0.string = "Text"
         $0.backgroundColor = .clear
         $0.wantsLayer = true
-        $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
     var font: FontFamily = Constants.defaultFontFamily {
@@ -83,23 +82,16 @@ final class RenderableText: Renderable {
         NSColorPanel.shared.close()
     }
 
-    override func render() {
-        super.render()
-    }
-
-    override func layout() {
-        super.layout()
-    }
-
     func setupUI() {
-        setFrameSize(.init(width: 1000, height: 100))
         wantsLayer = true
-        path = NSBezierPath(roundedRect: .init(origin: origin, size: frame.size),
+        let size = NSSize(width: 1000, height: 100)
+        setFrameSize(size)
+        path = NSBezierPath(roundedRect: .init(origin: origin, size: size),
                             xRadius: 0, yRadius: 0)
-        textView.frame = .init(origin: .zero, size: .init(width: 1000, height: 100))
+        textView.frame = NSRect(origin: .zero, size: size)
         textView.delegate = self
-        updateFont()
         addSubview(textView)
+        updateFont()
         let panGesture = NSPanGestureRecognizer(target: self,
                                                 action: #selector(handlePanGesture(gesture:)))
         textView.addGestureRecognizer(panGesture)
@@ -112,16 +104,9 @@ final class RenderableText: Renderable {
 
     private func updateFont() {
         textView.font = font.font(size: CGFloat(size))
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            self.frame.size = self.textView.frame.size
-        }
-    }
-
-    override func translate(by distance: CGPoint) {
-        super.translate(by: distance)
-        origin.x += distance.x
-        origin.y += distance.y
+        textView.sizeToFit()
+        textView.setFrameOrigin(.zero)
+        setFrameSize(textView.frame.size)
     }
 
     @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
@@ -163,9 +148,7 @@ extension RenderableText: NSTextViewDelegate {
 
     func textDidChange(_ notification: Notification) {
         guard let textView = notification.object as? NSTextView else { return }
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            self.frame.size = textView.frame.size
-        }
+        self.textView.setFrameOrigin(.zero)
+        setFrameSize(textView.frame.size)
     }
 }
