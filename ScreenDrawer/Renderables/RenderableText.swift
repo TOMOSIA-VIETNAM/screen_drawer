@@ -147,10 +147,12 @@ final class RenderableText: Renderable {
 
 extension RenderableText: NSTextViewDelegate {
     func textDidEndEditing(_ notification: Notification) {
-        didEndEditing?()
         textView.isEditable = false
         textView.isSelectable = false
         isEditing = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: .init(block: {
+            self.didEndEditing?()
+        }))
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {

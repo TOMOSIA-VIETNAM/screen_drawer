@@ -83,10 +83,9 @@ final class DrawingView: NSView, Watcher {
     }
 
     var splitMenuView: NSView?
-
     var renderableTextFocus: RenderableText?
-
     var saveButton: ShapeRadioButton = ShapeRadioButton(item: .save)
+    var isEditingText = false
 
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
@@ -241,6 +240,7 @@ final class DrawingView: NSView, Watcher {
                 let renderText = ($0 as? RenderableText)
                 renderText?.didBeginEditing = { [weak self] in
                     guard let self = self else { return }
+                    self.isEditingText = true
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(true)
                     self.textBarView.font = self.renderableTextFocus?.font ?? FontFamily.amaticSC
@@ -250,6 +250,7 @@ final class DrawingView: NSView, Watcher {
 
                 renderText?.didEndEditing = { [weak self] in
                     guard let self = self else { return }
+                    self.isEditingText = false
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(false)
                 }

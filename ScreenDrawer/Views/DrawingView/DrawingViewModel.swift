@@ -194,8 +194,10 @@ private extension DrawingViewModel {
             shape?.fillColor = nil
             shape?.lineWidth = 1
         case .text:
-            shape = RenderableText(origin: point)
-            shape?.strokeColor = selectedColor
+            if view?.isEditingText == false {
+                shape = RenderableText(origin: point)
+                shape?.strokeColor = selectedColor
+            }
         case .screenshot, .editBrush, .pickerColor, .save, .setting:
             break
         }
