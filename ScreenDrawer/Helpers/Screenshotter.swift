@@ -21,7 +21,7 @@ final class Screenshotter: Watcher {
     func capture(screen: NSScreen, rect: CGRect? = nil, completion: @escaping () -> Void) {
         NSUserNotificationCenter.default.removeAllDeliveredNotifications()
 
-        let filename = "Quick Draw \(Date().as(.screenshot))"
+        let filename = "ScreenDraw \(Date().as(.screenshot))"
 
         var screenshotDirectory = self.screenshotDirectory
         var waitTime: TimeInterval = 0.1
