@@ -123,6 +123,14 @@ class ScreenshotAreaView: NSView, Watcher {
         resizeView.addSubview(rightBottomDotView)
     }
 
+    func updateNewFrame(_ frame: CGRect) {
+        resizeFrame = .init(origin: frame.offsetBy(dx: -borderWidth / 2,
+                                                   dy: -borderWidth / 2).origin,
+                            size: .init(width: frame.width + borderWidth,
+                                        height: frame.height + borderWidth))
+        resizeView.frame = resizeFrame
+    }
+
     override func layout() {
         super.layout()
         backgroundView.frame = self.frame

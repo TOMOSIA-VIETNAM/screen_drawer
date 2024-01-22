@@ -156,7 +156,6 @@
 		04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontRowView.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
 		04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
-		04F32DA92B4E7A6D003E0475 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarMenu.swift; sourceTree = "<group>"; };
 		2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
 		2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = PremiumViewController.xib; sourceTree = "<group>"; };
@@ -250,14 +249,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0419F0F32B4EAC3600CF283D /* Recovered References */ = {
-			isa = PBXGroup;
-			children = (
-				04F32DA92B4E7A6D003E0475 /* Constants.swift */,
-			);
-			name = "Recovered References";
-			sourceTree = "<group>";
-		};
 		0446D8AF2B3D1C7A0095A107 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -540,7 +531,6 @@
 				55316C7D2259A56F00596BEA /* README.md */,
 				55E785E4222DE90D00A91D79 /* ScreenDrawer */,
 				55E785E3222DE90D00A91D79 /* Products */,
-				0419F0F32B4EAC3600CF283D /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -943,10 +933,11 @@
 				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 7;
-				DEVELOPMENT_TEAM = P3NCHL3A68;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = P3NCHL3A68;
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -955,9 +946,10 @@
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MARKETING_VERSION = 1.3.0;
 				OTHER_SWIFT_FLAGS = "-DDEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDrawer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;
 				PRODUCT_NAME = "Screen Draw";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = screen_draw_macos_develop;
 				SWIFT_VERSION = 4.2;
 			};
 			name = Debug;
@@ -969,10 +961,10 @@
 				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 7;
-				DEVELOPMENT_TEAM = P3NCHL3A68;
+				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

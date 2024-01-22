@@ -72,6 +72,7 @@ final class DrawingView: NSView, Watcher {
 
     var areaDrawingView: AreaDrawingView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.isHidden = true
     }
 
     var sliderBrushView: SliderBrushView = create {
@@ -175,14 +176,11 @@ final class DrawingView: NSView, Watcher {
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
         if !isDrawing && areaDrawingView.firstDisplay {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.displayAreaDrawingView(false)
-
                 self.drawingDetectView.frame = self.frame
-                self.drawingDetectView.resizeView.frame = self.areaDrawingView.areaFrame
-                self.drawingDetectView.resizeFrame = self.areaDrawingView.areaFrame
-
+                self.drawingDetectView.updateNewFrame(self.areaDrawingView.areaFrame)
                 self.drawingDetectView.isHidden = false
                 self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
 

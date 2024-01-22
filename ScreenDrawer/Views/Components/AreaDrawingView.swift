@@ -8,7 +8,7 @@
 
 import Cocoa
 
-class AreaDrawingView: NSView {
+class AreaDrawingView: NSView, Watcher {
     private let borderWidth: CGFloat = 10
     private var startPoint: NSPoint?
     private var endPoint: NSPoint?
@@ -16,6 +16,7 @@ class AreaDrawingView: NSView {
     var rectangle: CGRect = .zero
     var isDrawingRect: Watchable<Bool> = .init(false)
     var firstDisplay: Bool = false
+    var isDragging: Watchable<Bool> = .init(false)
     var backgroundView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
@@ -27,8 +28,9 @@ class AreaDrawingView: NSView {
     private var highlightWindowController: HighlightWindowController?
     private var mouseLocation: NSPoint = NSEvent.mouseLocation {
         didSet {
+            if isHidden { return }
             if let window = WindowList.window(at: mouseLocation),
-               superview != nil, !isHidden, !isDrawingRect.value, firstDisplay {
+               superview != nil, !isDrawingRect.value, firstDisplay {
                 highlight(window: window)
             } else {
                 removeHighlight()
@@ -114,6 +116,11 @@ class AreaDrawingView: NSView {
         )
 
         registerMouseEvents()
+        isDragging += weak(Function.isDragging(_:))
+    }
+
+    func isDragging(_ isDragging: Bool) {
+        highlightWindowController?.window?.setIsVisible(!isDragging)
     }
 
     override func mouseMoved(with event: NSEvent) {
@@ -152,26 +159,26 @@ class AreaDrawingView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        isDragging.value = true
         endPoint = convert(event.locationInWindow, from: nil)
         setNeedsDisplay(bounds)
-        removeHighlight()
     }
 
     override func mouseUp(with event: NSEvent) {
-        isDrawingRect.value = false
-
-        if areaFrame.width < 20 && areaFrame.height < 20 {
+        if areaFrame.width < 20 || areaFrame.height < 20 {
             let rect = WindowList
                 .all()
-                .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame ?? .zero
-
-            let convertRect = window?.convertFromScreen(rect) ?? .zero
-
+                .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame
+            guard let rect = rect, let convertRect = window?.convertFromScreen(rect) else { return }
+            isDragging.value = false
+            isDrawingRect.value = false
             areaView.frame = convertRect
             areaFrame = convertRect
             backgroundView.addHoleView(frame: convertRect)
             return
         }
+        isDragging.value = false
+        isDrawingRect.value = false
         if let startPoint = startPoint, let endPoint = endPoint {
             let rect = NSRect(x: min(startPoint.x, endPoint.x),
                               y: min(startPoint.y, endPoint.y),
