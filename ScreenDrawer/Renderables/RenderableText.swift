@@ -84,13 +84,21 @@ final class RenderableText: Renderable {
 
     func setupUI() {
         wantsLayer = true
-        let size = NSSize(width: 1000, height: 100)
+        let size = NSSize(width: 50, height: 50)
         setFrameSize(size)
         path = NSBezierPath(roundedRect: .init(origin: origin, size: size),
                             xRadius: 0, yRadius: 0)
-        textView.frame = NSRect(origin: .zero, size: size)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = true
+        textView.textContainer?.widthTracksTextView = false
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.size.width = 10000.0
+        textView.maxSize = NSSize(width: 10000.0, height: 10000.0)
+        textView.isRichText = false
         textView.delegate = self
         addSubview(textView)
+        setFrameSize(textView.frame.size)
+
         updateFont()
         let panGesture = NSPanGestureRecognizer(target: self,
                                                 action: #selector(handlePanGesture(gesture:)))
@@ -106,7 +114,10 @@ final class RenderableText: Renderable {
         textView.font = font.font(size: CGFloat(size))
         textView.sizeToFit()
         textView.setFrameOrigin(.zero)
-        setFrameSize(textView.frame.size)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.setFrameSize(self.textView.frame.size)
+        }
     }
 
     @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
@@ -149,6 +160,8 @@ extension RenderableText: NSTextViewDelegate {
     func textDidChange(_ notification: Notification) {
         guard let textView = notification.object as? NSTextView else { return }
         self.textView.setFrameOrigin(.zero)
-        setFrameSize(textView.frame.size)
+        DispatchQueue.main.async { [weak self] in
+            self?.setFrameSize(textView.frame.size)
+        }
     }
 }
