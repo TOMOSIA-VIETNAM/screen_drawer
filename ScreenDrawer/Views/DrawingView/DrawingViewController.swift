@@ -46,9 +46,7 @@ final class DrawingViewController: NSViewController, Watcher {
 
         NSTrackingArea.setup(in: canvas)
         model.prepare()
-
     }
-
 
     private func setupMenu() {
         if let vc: MenuSplitViewController = storyboard?.instantiateController(withIdentifier: "menuSplitVC") as? MenuSplitViewController {
@@ -148,24 +146,32 @@ private extension DrawingViewController {
         if colorPanel.isVisible { colorPanel.close() }
         if selectedShape == .pickerColor {
             showPickerColor()
+            return
         }
         model.selectedShape = selectedShape
         guard isDidAppear else { return }
-        canvas.displayTextBarView(false)
-        canvas.displaySliderBrushView(selectedShape == .editBrush)
-        canvas.displaySplitMenuView(selectedShape == .setting)
-        canvas.hideRecommendColor(selectedShape == .setting)
-        canvas.displayAreaDrawingView(selectedShape == .screenshot)
-        model.enableModification.value = selectedShape == .arrow
-        if selectedShape == .screenshot {
-            canvas.selectedArea()
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.canvas.displayTextBarView(false)
+            self.canvas.displaySliderBrushView(selectedShape == .editBrush)
+            self.canvas.displaySplitMenuView(selectedShape == .setting)
+            self.canvas.hideRecommendColor(selectedShape == .setting)
+            self.canvas.displayAreaDrawingView(selectedShape == .screenshot)
+            self.model.enableModification.value = selectedShape == .arrow
+            if selectedShape == .screenshot {
+                self.canvas.selectedArea()
+            }
         }
     }
 
     func observeVisibleColorPanel() {
         colorPanelObservation = colorPanel.observe(\.isVisible, changeHandler: { [weak self] pannel, _ in
             guard let self = self else { return }
-            self.canvas.hideRecommendColor(pannel.isVisible)
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.canvas.hideRecommendColor(pannel.isVisible)
+                if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
+            }
         })
     }
 
@@ -193,7 +199,7 @@ private extension DrawingViewController {
         colorPanel.styleMask.remove(.miniaturizable)
         colorPanel.styleMask.remove(.resizable)
         colorPanel.styleMask.remove(.fullScreen)
-        colorPanel.styleMask.remove(.closable)
+//        colorPanel.styleMask.remove(.closable)
         colorPanel.setContentSize(.init(width: height * 0.7, height: height))
 
         if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {

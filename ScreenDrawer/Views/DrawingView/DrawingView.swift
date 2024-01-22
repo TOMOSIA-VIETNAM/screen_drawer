@@ -35,7 +35,7 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .screenshot),
         ShapeRadioButton(item: .editBrush),
         ShapeRadioButton(item: .pickerColor),
-        ShapeRadioButton(item: .setting),
+//        ShapeRadioButton(item: .setting),
     ])
 
     private var drawings: [Renderable] = []
@@ -72,6 +72,7 @@ final class DrawingView: NSView, Watcher {
 
     var areaDrawingView: AreaDrawingView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.isHidden = true
     }
 
     var sliderBrushView: SliderBrushView = create {
@@ -83,10 +84,9 @@ final class DrawingView: NSView, Watcher {
     }
 
     var splitMenuView: NSView?
-
     var renderableTextFocus: RenderableText?
-
     var saveButton: ShapeRadioButton = ShapeRadioButton(item: .save)
+    var isEditingText = false
 
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
@@ -145,7 +145,7 @@ final class DrawingView: NSView, Watcher {
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant:  5),
+            recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant: 5),
             recommendColorView.centerYAnchor.constraint(equalTo: menuView.centerYAnchor),
             colorsRadioGroup.topAnchor.constraint(equalTo: recommendColorView.topAnchor, constant: 10),
             colorsRadioGroup.leftAnchor.constraint(equalTo: recommendColorView.leftAnchor, constant: 10),
@@ -175,16 +175,17 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
-        if isDrawing { return }
-        addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
-        drawingDetectView.frame = frame
-        drawingDetectView.resizeView.frame = areaDrawingView.areaFrame
-        drawingDetectView.resizeFrame = areaDrawingView.areaFrame
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self else { return }
-            self.displayAreaDrawingView(false)
-            self.drawingDetectView.isHidden = false
-            self.areaDrawingView.reset()
+        if !isDrawing && areaDrawingView.firstDisplay {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.displayAreaDrawingView(false)
+                self.drawingDetectView.frame = self.frame
+                self.drawingDetectView.updateNewFrame(self.areaDrawingView.areaFrame)
+                self.drawingDetectView.isHidden = false
+                self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
+
+                self.areaDrawingView.reset()
+            }
         }
     }
 
@@ -237,6 +238,7 @@ final class DrawingView: NSView, Watcher {
                 let renderText = ($0 as? RenderableText)
                 renderText?.didBeginEditing = { [weak self] in
                     guard let self = self else { return }
+                    self.isEditingText = true
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(true)
                     self.textBarView.font = self.renderableTextFocus?.font ?? FontFamily.amaticSC
@@ -246,6 +248,7 @@ final class DrawingView: NSView, Watcher {
 
                 renderText?.didEndEditing = { [weak self] in
                     guard let self = self else { return }
+                    self.isEditingText = false
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(false)
                 }
@@ -288,6 +291,7 @@ final class DrawingView: NSView, Watcher {
             NSLayoutConstraint.activate(
                 areaDrawingView.constraintsFillingSuperview()
             )
+            areaDrawingView.firstDisplay = true
         }
         areaDrawingView.isHidden = !isShow
     }

@@ -122,9 +122,9 @@ final class DrawingViewModel: Watcher {
             colorPressed(oldValue)
         }
 
-        if let oldValue = Persistence.lastSelectedShapeIndex.value {
-            shapePressed(oldValue)
-        }
+//        if let oldValue = Persistence.lastSelectedShapeIndex.value {
+        shapePressed(0)
+//        }
     }
 }
 
@@ -137,7 +137,7 @@ private extension DrawingViewModel {
     }
 
     func shapePressed(_ index: Int) {
-        Persistence.lastSelectedShapeIndex.value = index
+//        Persistence.lastSelectedShapeIndex.value = index
         shapeKeyboardKeyHandler.send(index)
     }
 
@@ -170,40 +170,41 @@ private extension DrawingViewModel {
     }
 
     func createNewPath(startingAt point: CGPoint) {
-        let shape: Renderable
+        var shape: Renderable?
 
         switch selectedShape {
         case .line:
             shape = RenderableLine(origin: point, isArrow: false)
-            shape.fillColor = selectedColor
-            shape.strokeColor = selectedColor
-            shape.lineWidth = brushWidth
+            shape?.fillColor = selectedColor
+            shape?.strokeColor = selectedColor
+            shape?.lineWidth = brushWidth
         case .arrow:
             shape = RenderableLine(origin: point, isArrow: true)
-            shape.fillColor = selectedColor
-            shape.strokeColor = selectedColor
-            shape.lineWidth = brushWidth
+            shape?.fillColor = selectedColor
+            shape?.strokeColor = selectedColor
+            shape?.lineWidth = brushWidth
         case .rect:
             shape = RenderableRect(origin: point)
-            shape.strokeColor = selectedColor
-            shape.fillColor = selectedColor.withAlphaComponent(0.2)
-            shape.lineWidth = 1
+            shape?.strokeColor = selectedColor
+            shape?.fillColor = selectedColor.withAlphaComponent(0.2)
+            shape?.lineWidth = 1
         case .circle:
             shape = RenderableCircle(center: point)
-            shape.strokeColor = selectedColor
-            shape.fillColor = nil
-            shape.lineWidth = 1
+            shape?.strokeColor = selectedColor
+            shape?.fillColor = nil
+            shape?.lineWidth = 1
         case .text:
-            shape = RenderableText(origin: point)
-            shape.strokeColor = selectedColor
+            if view?.isEditingText == false {
+                shape = RenderableText(origin: point)
+                shape?.strokeColor = selectedColor
+            }
         case .screenshot, .editBrush, .pickerColor, .save, .setting:
-            shape = RenderableRect(origin: point)
-            shape.strokeColor = nil
-            shape.fillColor = nil
-            shape.lineWidth = brushWidth
+            break
         }
 
-        append(drawing: shape)
+        if let shape = shape {
+            append(drawing: shape)
+        }
     }
 }
 

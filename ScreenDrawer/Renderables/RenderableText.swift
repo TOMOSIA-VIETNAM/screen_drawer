@@ -14,7 +14,6 @@ final class RenderableText: Renderable {
         $0.textColor = NSColor.black
         $0.isEditable = false
         $0.string = "Text"
-        $0.isHidden = false
         $0.backgroundColor = .clear
         $0.wantsLayer = true
     }
@@ -83,22 +82,24 @@ final class RenderableText: Renderable {
         NSColorPanel.shared.close()
     }
 
-    override func render() {
-        super.render()
-    }
-
-    override func layout() {
-        super.layout()
-    }
-
     func setupUI() {
-        setFrameSize(.init(width: 1000, height: 100))
         wantsLayer = true
-        path = NSBezierPath(roundedRect: .init(origin: origin, size: frame.size), xRadius: 0, yRadius: 0)
-        textView.frame = .init(origin: .zero, size: .init(width: 1000, height: 100))
+        let size = NSSize(width: 50, height: 50)
+        setFrameSize(size)
+        path = NSBezierPath(roundedRect: .init(origin: origin, size: size),
+                            xRadius: 0, yRadius: 0)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = true
+        textView.textContainer?.widthTracksTextView = false
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.size.width = 10000.0
+        textView.maxSize = NSSize(width: 10000.0, height: 10000.0)
+        textView.isRichText = false
         textView.delegate = self
-        updateFont()
         addSubview(textView)
+        setFrameSize(textView.frame.size)
+
+        updateFont()
         let panGesture = NSPanGestureRecognizer(target: self,
                                                 action: #selector(handlePanGesture(gesture:)))
         textView.addGestureRecognizer(panGesture)
@@ -111,20 +112,12 @@ final class RenderableText: Renderable {
 
     private func updateFont() {
         textView.font = font.font(size: CGFloat(size))
+        textView.sizeToFit()
+        textView.setFrameOrigin(.zero)
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            frame.size = textView.frame.size
+            self.setFrameSize(self.textView.frame.size)
         }
-    }
-
-    override func mouseMoved(to point: CGPoint) {
-        super.mouseMoved(to: point)
-    }
-
-    override func translate(by distance: CGPoint) {
-        super.translate(by: distance)
-        origin.x += distance.x
-        origin.y += distance.y
     }
 
     @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
@@ -154,10 +147,12 @@ final class RenderableText: Renderable {
 
 extension RenderableText: NSTextViewDelegate {
     func textDidEndEditing(_ notification: Notification) {
-        didEndEditing?()
         textView.isEditable = false
         textView.isSelectable = false
         isEditing = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: .init(block: {
+            self.didEndEditing?()
+        }))
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -166,9 +161,9 @@ extension RenderableText: NSTextViewDelegate {
 
     func textDidChange(_ notification: Notification) {
         guard let textView = notification.object as? NSTextView else { return }
+        self.textView.setFrameOrigin(.zero)
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            self.frame.size = textView.frame.size
+            self?.setFrameSize(textView.frame.size)
         }
     }
 }
