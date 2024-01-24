@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppDelegate.shared.onClickShowSreenDraw()
         }
         configStatusBarMenu()
+        configIAP()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -144,5 +145,13 @@ extension AppDelegate {
 
     @objc func onClickQuit() {
         NSApplication.shared.terminate(nil)
+    }
+
+    func configIAP() {
+        // Check and handle in-app purchase status.
+        InAppPurchaseManager.shared.getSubscriptionStatus()
+
+        // Complete any pending in-app purchase transactions.
+        InAppPurchaseManager.shared.completedTransactions()
     }
 }

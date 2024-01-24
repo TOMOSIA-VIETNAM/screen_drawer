@@ -15,5 +15,5 @@ enum Persistence {
     static var lowerToolbarHidden: Storable<Bool> = "qd.lowerToolbarHidden"
     static var lastSelectedColorIndex: Storable<Int> = "qd.lastSelectedColorIndex"
     static var lastSelectedShapeIndex: Storable<Int> = "qd.lastSelectedShapeIndex"
-
+    static var productId: Storable<String>  = "qd.productId"
 }

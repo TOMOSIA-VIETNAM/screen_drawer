@@ -61,6 +61,10 @@
 		2B8C309C2B5926CA002710FC /* NSRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309B2B5926CA002710FC /* NSRect.swift */; };
 		2B8C309F2B592704002710FC /* WindowList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309E2B592704002710FC /* WindowList.swift */; };
 		2B8F256F2B69E07100A641FF /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8F256E2B69E07100A641FF /* MainWindowController.swift */; };
+		2BAEB48A2B6A24A200804777 /* SwiftyStoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2BAEB4892B6A24A200804777 /* SwiftyStoreKit */; };
+		2BCD0D4E2B60AB5000413AC5 /* PremiumModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BCD0D4D2B60AB5000413AC5 /* PremiumModel.swift */; };
+		2BCD0D502B60AB7800413AC5 /* InAppPurchaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BCD0D4F2B60AB7800413AC5 /* InAppPurchaseManager.swift */; };
+		2BCD0D522B60BD4F00413AC5 /* PremiumViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BCD0D512B60BD4F00413AC5 /* PremiumViewModel.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -177,6 +181,9 @@
 		2B8C309B2B5926CA002710FC /* NSRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSRect.swift; sourceTree = "<group>"; };
 		2B8C309E2B592704002710FC /* WindowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowList.swift; sourceTree = "<group>"; };
 		2B8F256E2B69E07100A641FF /* MainWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
+		2BCD0D4D2B60AB5000413AC5 /* PremiumModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumModel.swift; sourceTree = "<group>"; };
+		2BCD0D4F2B60AB7800413AC5 /* InAppPurchaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppPurchaseManager.swift; sourceTree = "<group>"; };
+		2BCD0D512B60BD4F00413AC5 /* PremiumViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumViewModel.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -249,6 +256,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				043AF0062B69022E009A9421 /* HotKey in Frameworks */,
+				2BAEB48A2B6A24A200804777 /* SwiftyStoreKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -305,6 +313,20 @@
 			path = Font;
 			sourceTree = "<group>";
 		};
+		06C699699B7BC18A6E7ED3BC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		21F49E501679568101C8CF1E /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		2B4AEB142B5140EB003EE1FB /* MenuSplitView */ = {
 			isa = PBXGroup;
 			children = (
@@ -338,6 +360,7 @@
 			children = (
 				2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */,
 				2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */,
+				2BCD0D512B60BD4F00413AC5 /* PremiumViewModel.swift */,
 			);
 			path = PremiumView;
 			sourceTree = "<group>";
@@ -372,6 +395,7 @@
 			isa = PBXGroup;
 			children = (
 				2B8C309E2B592704002710FC /* WindowList.swift */,
+				2BCD0D4D2B60AB5000413AC5 /* PremiumModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -511,6 +535,7 @@
 				554F19182250B8D400BB04C7 /* NotificationDelegate.swift */,
 				55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */,
 				55F17E76225436D400F9E1D3 /* Cache.swift */,
+				2BCD0D4F2B60AB7800413AC5 /* InAppPurchaseManager.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -539,6 +564,8 @@
 				55316C7D2259A56F00596BEA /* README.md */,
 				55E785E4222DE90D00A91D79 /* ScreenDrawer */,
 				55E785E3222DE90D00A91D79 /* Products */,
+				21F49E501679568101C8CF1E /* Pods */,
+				06C699699B7BC18A6E7ED3BC /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -636,6 +663,7 @@
 			name = ScreenDrawer;
 			packageProductDependencies = (
 				043AF0052B69022E009A9421 /* HotKey */,
+				2BAEB4892B6A24A200804777 /* SwiftyStoreKit */,
 			);
 			productName = QuickDraw;
 			productReference = 55E785E2222DE90D00A91D79 /* Screen Draw.app */;
@@ -673,6 +701,7 @@
 			mainGroup = 55E785D9222DE90D00A91D79;
 			packageReferences = (
 				043AF0042B69022E009A9421 /* XCRemoteSwiftPackageReference "HotKey" */,
+				2BAEB4882B6A24A200804777 /* XCRemoteSwiftPackageReference "SwiftyStoreKit" */,
 			);
 			productRefGroup = 55E785E3222DE90D00A91D79 /* Products */;
 			projectDirPath = "";
@@ -759,8 +788,10 @@
 				04D619A72B440290006727CC /* CGPoint.swift in Sources */,
 				55E785F6222DF20400A91D79 /* DrawingView.swift in Sources */,
 				55E785E8222DE90D00A91D79 /* DrawingViewController.swift in Sources */,
+				2BCD0D522B60BD4F00413AC5 /* PremiumViewModel.swift in Sources */,
 				554F191722504F9F00BB04C7 /* NSDateFormatter+Extension.swift in Sources */,
 				0446D8AA2B3D0EF50095A107 /* MenuView.swift in Sources */,
+				2BCD0D502B60AB7800413AC5 /* InAppPurchaseManager.swift in Sources */,
 				55F2DD712251D55B009ADE14 /* ScreenDaemon.swift in Sources */,
 				554F1913225049D100BB04C7 /* Screenshotter.swift in Sources */,
 				55F17E77225436D400F9E1D3 /* Cache.swift in Sources */,
@@ -793,6 +824,7 @@
 				55E7860D222E239F00A91D79 /* KeyCodes.swift in Sources */,
 				2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */,
 				04E285BC2B6382CF00963310 /* ActionRadioButton.swift in Sources */,
+				2BCD0D4E2B60AB5000413AC5 /* PremiumModel.swift in Sources */,
 				55B94ED822376E0800024616 /* RenderableCircle.swift in Sources */,
 				55B94ED42237564000024616 /* Copy.swift in Sources */,
 				5578F3A022498D4200DACBB3 /* Numbers+Extension.swift in Sources */,
@@ -966,7 +998,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MARKETING_VERSION = 1.2.0;
 				OTHER_SWIFT_FLAGS = "-DDEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;
@@ -983,23 +1015,26 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
+				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = P3NCHL3A68;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = P3NCHL3A68;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MARKETING_VERSION = 1.2.0;
 				OTHER_SWIFT_FLAGS = "-DRELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;
 				PRODUCT_NAME = "Screen Draw";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = screen_draw_macos_develop;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -1036,6 +1071,14 @@
 				kind = branch;
 			};
 		};
+		2BAEB4882B6A24A200804777 /* XCRemoteSwiftPackageReference "SwiftyStoreKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bizz84/SwiftyStoreKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.16.4;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1043,6 +1086,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 043AF0042B69022E009A9421 /* XCRemoteSwiftPackageReference "HotKey" */;
 			productName = HotKey;
+		};
+		2BAEB4892B6A24A200804777 /* SwiftyStoreKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2BAEB4882B6A24A200804777 /* XCRemoteSwiftPackageReference "SwiftyStoreKit" */;
+			productName = SwiftyStoreKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

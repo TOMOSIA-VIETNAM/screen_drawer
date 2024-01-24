@@ -8,6 +8,15 @@
         "branch" : "main",
         "revision" : "4d02d80de143d69b7eeb5962729591a157a57ede"
       }
+    },
+    {
+      "identity" : "swiftystorekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bizz84/SwiftyStoreKit.git",
+      "state" : {
+        "revision" : "9ce911639680113dac9b554d6243e406a9758ebe",
+        "version" : "0.16.4"
+      }
     }
   ],
   "version" : 2
