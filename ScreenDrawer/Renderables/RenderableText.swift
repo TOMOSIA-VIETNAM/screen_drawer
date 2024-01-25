@@ -88,6 +88,10 @@ final class RenderableText: Renderable {
         setFrameSize(size)
         path = NSBezierPath(roundedRect: .init(origin: origin, size: size),
                             xRadius: 0, yRadius: 0)
+        textView.becomeFirstResponder()
+        textView.layer?.borderColor = strokeColor?.cgColor
+        textView.layer?.cornerRadius = 5
+        textView.textContainerInset = NSSize(width: 4, height: 4)
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = true
         textView.textContainer?.widthTracksTextView = false
@@ -137,6 +141,7 @@ final class RenderableText: Renderable {
     }
 
     @objc private func handleDoubleTapGesture(gesture: NSPanGestureRecognizer) {
+        textView.layer?.borderWidth = 2
         textView.isEditable = true
         textView.isSelectable = true
         isEditing = true
@@ -147,6 +152,7 @@ final class RenderableText: Renderable {
 
 extension RenderableText: NSTextViewDelegate {
     func textDidEndEditing(_ notification: Notification) {
+        textView.layer?.borderWidth = 0
         textView.isEditable = false
         textView.isSelectable = false
         isEditing = false
@@ -164,6 +170,7 @@ extension RenderableText: NSTextViewDelegate {
         self.textView.setFrameOrigin(.zero)
         DispatchQueue.main.async { [weak self] in
             self?.setFrameSize(textView.frame.size)
+            self?.layoutSubtreeIfNeeded()
         }
     }
 }
