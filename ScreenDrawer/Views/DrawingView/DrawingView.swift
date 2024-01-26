@@ -159,6 +159,7 @@ final class DrawingView: NSView, Watcher {
 
         menuView.isHidden = true
         recommendColorView.isHidden = true
+        drawingDetectView.isHidden = true
         areaDrawingView.isDrawingRect += weak(Function.isDrawingsAreaView(_:))
     }
 
@@ -167,10 +168,8 @@ final class DrawingView: NSView, Watcher {
     }
 
     func selectedArea() {
-//        displayAreaDrawingView(true)
         menuView.isHidden = false
         recommendColorView.isHidden = false
-        drawingDetectView.isHidden = true
         drawingDetectView.disableGesture(false)
     }
 
@@ -257,7 +256,6 @@ final class DrawingView: NSView, Watcher {
                     addSubview($0)
                     renderText?.handleDoubleTapGesture(gesture: nil)
                     $0.setFrameOrigin(currentMouseLocation)
-                    
                 }
             }
         }
