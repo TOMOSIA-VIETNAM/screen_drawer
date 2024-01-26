@@ -46,9 +46,6 @@ final class InfoView: NSVisualEffectView, Watcher {
     }
 
     private func addText() {
-        let footnote = Text(copy: "info.footnote.1").font(.small).color(.lightText) +
-            Text(copy: "info.footnote.2").font(.small).color(.lightText).link(Links.github.rawValue)
-
         add(centered: Text(copy: "info.title").font(.title).color(.lightText), customSpace: 30)
         add(shortcutStyle(Copy("info.shortcut.numbers")), descriptionStyle(Copy("info.shortcut.numbers.info")))
         add(shortcutStyle(Copy("info.shortcut.letters")), descriptionStyle(Copy("info.shortcut.letters.info")))
@@ -59,7 +56,6 @@ final class InfoView: NSVisualEffectView, Watcher {
         add(shortcutStyle(Copy("info.shortcut.screenshot.clipboard")), descriptionStyle(Copy("info.shortcut.screenshot.clipboard.info")))
         let screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1
         add(shortcutStyle(Copy("info.shortcut.esc")), descriptionStyle(Copy("info.shortcut.esc.info")), customSpace: 30)
-        add(centered: footnote)
 
         Screenshotter.shared.screenshotLocationChangedHandler.value(self) { [weak self] in
             guard let self = self else { return }

@@ -7,7 +7,7 @@
 "info.shortcut.letters" = "LARC";
 "info.shortcut.letters.info" = "Select Line, Arrow, Rectangle or Circle\nHold Space to move while drawing\nHold Shift while drawing for more";
 "info.shortcut.backspace" = "⌫";
-"info.shortcut.backspace.info" = "Backspace to delete all drawings\nbelow the mouse";
+"info.shortcut.backspace.info" = "Backspace to delete before drawing";
 "info.shortcut.slash" = "/";
 "info.shortcut.slash.info" = "Toggle this message (persisted)";
 "info.shortcut.opt_slash" = "⌥/";
@@ -19,8 +19,6 @@
 "info.shortcut.screenshot" = "⌘S";
 "info.shortcut.screenshot.info" = "Save a screenshot to ";
 "info.shortcut.screenshot.info.select" = ". . .";
-"info.footnote.1" = "Screen Draw is an Open Source project, hosted on ";
-"info.footnote.2" = "GitHub";
 
 "drawing.undo.drawAction" = "Draw %@ on %@";
 "drawing.undo.clearAction" = "Clear all drawings on %@";
