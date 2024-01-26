@@ -92,6 +92,7 @@ final class DrawingViewModel: Watcher {
         case KeyCodes.charA: shapePressed(1)
         case KeyCodes.charR: shapePressed(2)
         case KeyCodes.charC: shapePressed(3)
+        case KeyCodes.charT: shapePressed(4)
         case KeyCodes.escape: escapePressed()
         case KeyCodes.backspace: backspacePressed()
         case KeyCodes.space: spacePressed(isPressed: true)
