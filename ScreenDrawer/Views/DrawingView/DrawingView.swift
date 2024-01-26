@@ -118,12 +118,12 @@ final class DrawingView: NSView, Watcher {
 
     private func createLayout() {
         handleAction()
-        addSubview(infoView)
         addSubview(menuView)
         addSubview(recommendColorView)
         addSubview(brush)
         addSubview(fontListView, positioned: .above, relativeTo: self)
         addSubview(sizeListView, positioned: .above, relativeTo: self)
+        addSubview(infoView, positioned: .above, relativeTo: self)
 
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         colorsRadioGroup.stack.spacing = 5
@@ -253,7 +253,7 @@ final class DrawingView: NSView, Watcher {
                 }
 
                 if renderText?.superview == nil {
-                    addSubview($0)
+                    addSubview($0, positioned: .below, relativeTo: infoView)
                     renderText?.handleDoubleTapGesture(gesture: nil)
                     $0.setFrameOrigin(currentMouseLocation)
                 }
