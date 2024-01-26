@@ -32,10 +32,13 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .rect),
         ShapeRadioButton(item: .circle),
         ShapeRadioButton(item: .text),
-        ShapeRadioButton(item: .screenshot),
-        ShapeRadioButton(item: .editBrush),
-        ShapeRadioButton(item: .pickerColor),
-//        ShapeRadioButton(item: .setting),
+    ])
+
+    let actionsRadioGroup = RadioButtonGroup<DrawingViewModel.Action, ActionRadioButton>(options: [
+        ActionRadioButton(item: .screenshot),
+        ActionRadioButton(item: .editBrush),
+        ActionRadioButton(item: .pickerColor),
+        
     ])
 
     private var drawings: [Renderable] = []
@@ -85,7 +88,7 @@ final class DrawingView: NSView, Watcher {
 
     var splitMenuView: NSView?
     var renderableTextFocus: RenderableText?
-    var saveButton: ShapeRadioButton = ShapeRadioButton(item: .save)
+    var saveButton: ActionRadioButton = ActionRadioButton(item: .save)
     var isEditingText = false
 
     override var mouseDownCanMoveWindow: Bool { return false }
@@ -131,10 +134,14 @@ final class DrawingView: NSView, Watcher {
 
         shapesRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         menuView.addSubview(shapesRadioGroup)
+
+        actionsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
+        menuView.addSubview(actionsRadioGroup)
+
         fontListView.tableView.reloadData()
 
         saveButton.tintColor = .clear
-        shapesRadioGroup.stack.addArrangedSubview(saveButton)
+        actionsRadioGroup.stack.addArrangedSubview(saveButton)
         saveButton.layer?.backgroundColor = NSColor.lightGray.cgColor
         saveButton.target = self
         saveButton.action = #selector(onTapSaveButton)
@@ -153,8 +160,12 @@ final class DrawingView: NSView, Watcher {
             colorsRadioGroup.rightAnchor.constraint(equalTo: recommendColorView.rightAnchor, constant: -10),
             shapesRadioGroup.topAnchor.constraint(equalTo: menuView.topAnchor, constant: 10),
             shapesRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
-            shapesRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
-            shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
+            shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0),
+
+            actionsRadioGroup.topAnchor.constraint(equalTo: shapesRadioGroup.bottomAnchor, constant: 10),
+            actionsRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
+            actionsRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
+            actionsRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
         )
 
         menuView.isHidden = true
@@ -374,6 +385,7 @@ extension DrawingView {
     func update(selectedColor: NSColor) {
         brush.layer?.backgroundColor = selectedColor.cgColor
         shapesRadioGroup.buttons.forEach({ $0.tintColor = selectedColor })
+        actionsRadioGroup.buttons.forEach({ $0.tintColor = selectedColor })
         sliderBrushView.updateColor(selectedColor)
     }
 

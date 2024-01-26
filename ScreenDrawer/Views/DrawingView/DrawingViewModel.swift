@@ -9,8 +9,12 @@
 import Cocoa
 
 final class DrawingViewModel: Watcher {
+    enum Action {
+        case none, editBrush, pickerColor, screenshot, setting, save
+    }
+
     enum Shape {
-        case arrow, line, rect, circle, text, screenshot, pickerColor, editBrush, setting, save
+        case arrow, line, rect, circle, text
     }
 
     var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
@@ -24,6 +28,7 @@ final class DrawingViewModel: Watcher {
     var enableTranslation: Bool = false
     var selectedColor: NSColor = .white
     var selectedShape: Shape = .arrow
+    var selectedAction: Action = .none
     var brushWidth: CGFloat = Constants.brushWidth
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
@@ -41,6 +46,7 @@ final class DrawingViewModel: Watcher {
 
     func mouseDown(with event: NSEvent) {
         guard let view = view else { return }
+        print("mouseDown")
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         isTracking.value = true
         createNewPath(startingAt: currentMouseLocation)
@@ -48,15 +54,18 @@ final class DrawingViewModel: Watcher {
 
     func mouseDragged(with event: NSEvent) {
         guard let view = view else { return }
+        print("mouseDragged")
         let previousLocation = currentMouseLocation
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         guard isTracking.value else { return }
 
         if enableTranslation {
+            print("mouse enableTranslation: true")
             let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
             drawings.value.last?.translate(by: delta)
         } else {
             // Add a waypoint to the new path
+            print("mouse enableTranslation: false")
             drawings.value.last?.mouseMoved(to: currentMouseLocation)
         }
 
@@ -65,6 +74,7 @@ final class DrawingViewModel: Watcher {
     }
 
     func mouseUp(with event: NSEvent) {
+        print("mouseUp")
         isTracking.value = false
 
         // If the last item was tiny, just undo drawing it.
@@ -110,7 +120,6 @@ final class DrawingViewModel: Watcher {
     }
 
     func flagsChanged(with event: NSEvent) {
-//        enableModification.value = event.modifierFlags.contains(.shift)
     }
 
     func canHandle(key code: UInt16) -> Bool {
@@ -122,10 +131,7 @@ final class DrawingViewModel: Watcher {
         if let oldValue = Persistence.lastSelectedColorIndex.value {
             colorPressed(oldValue)
         }
-
-//        if let oldValue = Persistence.lastSelectedShapeIndex.value {
         shapePressed(0)
-//        }
     }
 }
 
@@ -138,7 +144,6 @@ private extension DrawingViewModel {
     }
 
     func shapePressed(_ index: Int) {
-//        Persistence.lastSelectedShapeIndex.value = index
         shapeKeyboardKeyHandler.send(index)
     }
 
@@ -199,8 +204,6 @@ private extension DrawingViewModel {
                 shape = RenderableText(origin: point)
                 shape?.strokeColor = selectedColor
             }
-        case .screenshot, .editBrush, .pickerColor, .save, .setting:
-            break
         }
 
         if let shape = shape {
