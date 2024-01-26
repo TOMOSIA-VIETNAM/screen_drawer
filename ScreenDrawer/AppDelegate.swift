@@ -14,62 +14,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var statusBar: NSStatusBar!
     var statusBarItem: NSStatusItem!
 
+    let showMenuItem = NSMenuItem()
+    let shorcutsMenuItem = NSMenuItem()
+    let quitMenuItem = NSMenuItem()
+
+    var isShowApp: Bool = false
+
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSUserNotificationCenter.default.delegate = notificationDelegate
-        statusBar = NSStatusBar()
-        statusBarItem = statusBar.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = statusBarItem.button {
-            let image = NSImage(named: "AppIcon")
-            image?.size = .init(width: 20, height: 20)
-            button.image = image
-
-            let showMenuItem = NSMenuItem()
-            showMenuItem.title = "Show ScreenDraw"
-            showMenuItem.target = self
-            showMenuItem.action = #selector(selectAreaPressed)
-
-            let shorcutsMenuItem = NSMenuItem()
-            shorcutsMenuItem.title = "Show Shortcuts"
-            shorcutsMenuItem.target = self
-            shorcutsMenuItem.action = #selector(shorcutsPressed)
-
-            let quitMenuItem = NSMenuItem()
-            quitMenuItem.title = "Quit"
-            quitMenuItem.target = self
-            quitMenuItem.action = #selector(quit)
-
-            let mainMenu = NSMenu()
-            mainMenu.addItem(showMenuItem)
-            mainMenu.addItem(shorcutsMenuItem)
-            mainMenu.addItem(quitMenuItem)
-            
-            statusBarItem.menu = mainMenu
-        }
-    }
-
-    func listInstalledFonts() {
-        let fontFamilies = NSFontManager.shared.availableFontFamilies.sorted()
-        for family in fontFamilies {
-            print(family)
-            let familyFonts = NSFontManager.shared.availableMembers(ofFontFamily: family)
-            if let fonts = familyFonts {
-                for font in fonts {
-                    print("\t\(font)")
-                }
-            }
-        }
-    }
-
-    @objc func selectAreaPressed() {
-        NotificationCenter.selectAreaPressed.send()
-    }
-
-    @objc func quit() {
-        NSRunningApplication.current.terminate()
-    }
-
-    @objc func shorcutsPressed() {
-        NotificationCenter.shorcutsPressed.send()
+        NSRunningApplication.current.hide()
+        configStatusBarMenu()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -95,5 +49,68 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func helpPressed(_ sender: NSMenuItem) {
 //        NSWorkspace.shared.open(URL(string: "https://github.com/Jugale/quickdraw/issues")!)
+    }
+}
+
+extension AppDelegate {
+    func listInstalledFonts() {
+        let fontFamilies = NSFontManager.shared.availableFontFamilies.sorted()
+        for family in fontFamilies {
+            print(family)
+            let familyFonts = NSFontManager.shared.availableMembers(ofFontFamily: family)
+            if let fonts = familyFonts {
+                for font in fonts {
+                    print("\t\(font)")
+                }
+            }
+        }
+    }
+
+    func configStatusBarMenu() {
+        statusBar = NSStatusBar()
+        statusBarItem = statusBar.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = statusBarItem.button {
+            let image = NSImage(named: "AppIcon")
+            image?.size = .init(width: 20, height: 20)
+            button.image = image
+
+            showMenuItem.title = "Show ScreenDraw"
+            showMenuItem.target = self
+            showMenuItem.action = #selector(selectAreaPressed)
+
+            shorcutsMenuItem.title = "Show Shortcuts"
+            shorcutsMenuItem.target = self
+            shorcutsMenuItem.action = #selector(shorcutsPressed)
+
+            quitMenuItem.title = "Quit"
+            quitMenuItem.target = self
+            quitMenuItem.action = #selector(quit)
+
+            let mainMenu = NSMenu()
+            mainMenu.addItem(showMenuItem)
+            mainMenu.addItem(shorcutsMenuItem)
+            mainMenu.addItem(quitMenuItem)
+            
+            statusBarItem.menu = mainMenu
+        }
+    }
+
+    @objc func selectAreaPressed() {
+        if isShowApp {
+            NSRunningApplication.current.hide()
+        } else {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+            NotificationCenter.selectAreaPressed.send()
+        }
+        isShowApp.toggle()
+        showMenuItem.title = isShowApp ? "Hide ScreenDraw" : "Show ScreenDraw"
+    }
+
+    @objc func quit() {
+        NSRunningApplication.current.terminate()
+    }
+
+    @objc func shorcutsPressed() {
+        NotificationCenter.shorcutsPressed.send()
     }
 }
