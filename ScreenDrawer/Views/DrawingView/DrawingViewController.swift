@@ -28,6 +28,7 @@ final class DrawingViewController: NSViewController, Watcher {
         setupMenu()
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
+        canvas.actionsRadioGroup.selectedItem += weak(Function.selectAction(action:))
         canvas.fontListView.selectedItem += weak(Function.update(selectFont:))
         canvas.sizeListView.selectedItem += weak(Function.update(selectSize:))
         canvas.textBarView.textAlignmentRadioGroup.selectedItem += weak(Function.update(selectTextAlignment:))
@@ -144,21 +145,35 @@ private extension DrawingViewController {
 
     func update(selectedShape: DrawingViewModel.Shape) {
         if colorPanel.isVisible { colorPanel.close() }
-        if selectedShape == .pickerColor {
-            showPickerColor()
-            return
-        }
         model.selectedShape = selectedShape
+        model.selectedAction = .none
+        canvas.actionsRadioGroup.deselectAll(item: .none)
         guard isDidAppear else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.canvas.displayTextBarView(false)
-            self.canvas.displaySliderBrushView(selectedShape == .editBrush)
-            self.canvas.displaySplitMenuView(selectedShape == .setting)
-            self.canvas.hideRecommendColor(selectedShape == .setting)
-            self.canvas.displayAreaDrawingView(selectedShape == .screenshot)
+            self.canvas.displaySliderBrushView(false)
+            self.canvas.displaySplitMenuView(false)
+            self.canvas.displayAreaDrawingView(false)
             self.model.enableModification.value = selectedShape == .arrow
-            if selectedShape == .screenshot {
+        }
+    }
+
+    func selectAction(action: DrawingViewModel.Action) {
+        if colorPanel.isVisible { colorPanel.close() }
+        if action == .pickerColor {
+            showPickerColor()
+        }
+        model.selectedAction = action
+        guard isDidAppear else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.canvas.displayTextBarView(false)
+            self.canvas.displaySliderBrushView(action == .editBrush)
+            self.canvas.displaySplitMenuView(action == .setting)
+            self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
+            self.canvas.displayAreaDrawingView(action == .screenshot)
+            if action == .screenshot {
                 self.canvas.selectedArea()
             }
         }
@@ -169,7 +184,6 @@ private extension DrawingViewController {
             guard let self = self else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
-                self.canvas.hideRecommendColor(pannel.isVisible)
                 if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
             }
         })

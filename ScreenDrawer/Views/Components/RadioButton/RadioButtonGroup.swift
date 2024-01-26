@@ -56,6 +56,13 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
         pressed(button: buttons[index])
     }
 
+    func deselectAll(item: Item) {
+        selectedItem.value = item
+        buttons.forEach({
+            $0.radioState = .normal
+        })
+    }
+
     func select(_ item: Item) {
         let index = buttons.map({ button in
             button.representedItem
