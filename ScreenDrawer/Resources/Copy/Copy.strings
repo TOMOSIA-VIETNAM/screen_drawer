@@ -4,8 +4,8 @@
 "info.shortcut.esc.info" = "Clear all drawings\nPress while clear to hide Screen Draw";
 "info.shortcut.numbers" = "1 … 5";
 "info.shortcut.numbers.info" = "Select colours 1 to 5";
-"info.shortcut.letters" = "LARC";
-"info.shortcut.letters.info" = "Select Line, Arrow, Rectangle or Circle\nHold Space to move while drawing\nHold Shift while drawing for more";
+"info.shortcut.letters" = "LARCT";
+"info.shortcut.letters.info" = "Select Line, Arrow, Rectangle, Circle or Text\nHold Space to move while drawing\nHold Shift while drawing for more";
 "info.shortcut.backspace" = "⌫";
 "info.shortcut.backspace.info" = "Backspace to delete before drawing";
 "info.shortcut.slash" = "/";
