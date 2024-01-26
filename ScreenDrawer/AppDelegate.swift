@@ -97,7 +97,7 @@ extension AppDelegate {
 
     @objc func selectAreaPressed() {
         if isShowApp {
-            NSRunningApplication.current.hide()
+            NSApplication.shared.hide(self)
         } else {
             NSApplication.shared.activate(ignoringOtherApps: true)
             NotificationCenter.selectAreaPressed.send()
