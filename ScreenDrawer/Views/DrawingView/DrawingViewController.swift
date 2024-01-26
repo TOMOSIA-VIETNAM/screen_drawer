@@ -171,7 +171,7 @@ private extension DrawingViewController {
             self.canvas.displayTextBarView(false)
             self.canvas.displaySliderBrushView(action == .editBrush)
             self.canvas.displaySplitMenuView(action == .setting)
-            self.canvas.hideRecommendColor(action == .setting)
+            self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
             self.canvas.displayAreaDrawingView(action == .screenshot)
             if action == .screenshot {
                 self.canvas.selectedArea()
@@ -184,7 +184,6 @@ private extension DrawingViewController {
             guard let self = self else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
-                self.canvas.hideRecommendColor(pannel.isVisible)
                 if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
             }
         })
