@@ -16,9 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let showMenuItem = NSMenuItem()
     let shorcutsMenuItem = NSMenuItem()
+    let changeSaveMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
 
     var isShowApp: Bool = false
+
+    class var shared: AppDelegate {
+        return NSApplication.shared.delegate as! AppDelegate
+    }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSUserNotificationCenter.default.delegate = notificationDelegate
@@ -82,6 +87,10 @@ extension AppDelegate {
             shorcutsMenuItem.target = self
             shorcutsMenuItem.action = #selector(shorcutsPressed)
 
+            changeSaveMenuItem.title = "Change Save Folder"
+            changeSaveMenuItem.target = self
+            changeSaveMenuItem.action = #selector(changeSavedFolder)
+
             quitMenuItem.title = "Quit"
             quitMenuItem.target = self
             quitMenuItem.action = #selector(quit)
@@ -89,16 +98,19 @@ extension AppDelegate {
             let mainMenu = NSMenu()
             mainMenu.addItem(showMenuItem)
             mainMenu.addItem(shorcutsMenuItem)
+            mainMenu.addItem(changeSaveMenuItem)
             mainMenu.addItem(quitMenuItem)
-            
+
             statusBarItem.menu = mainMenu
         }
     }
 
     @objc func selectAreaPressed() {
         if isShowApp {
+            print("HIDE APP")
             NSApplication.shared.hide(self)
         } else {
+            print("SHOW APP")
             NSApplication.shared.activate(ignoringOtherApps: true)
             NotificationCenter.selectAreaPressed.send()
         }
@@ -112,5 +124,9 @@ extension AppDelegate {
 
     @objc func shorcutsPressed() {
         NotificationCenter.shorcutsPressed.send()
+    }
+
+    @objc func changeSavedFolder() {
+        Screenshotter.shared.showLocationPicker()
     }
 }
