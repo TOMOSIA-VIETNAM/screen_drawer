@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0410C1492B68A76C008C7C9D /* SettingViewController.xib */; };
+		0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0410C14A2B68A76C008C7C9D /* SettingViewController.swift */; };
 		0445181A2B3C14A9000DE79D /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044518192B3C14A9000DE79D /* Color.swift */; };
 		0445181C2B3C1501000DE79D /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0445181B2B3C1501000DE79D /* NSColor.swift */; };
 		0446D8AA2B3D0EF50095A107 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8A92B3D0EF50095A107 /* MenuView.swift */; };
@@ -47,8 +49,6 @@
 		2B4AEB212B5140EB003EE1FB /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */; };
 		2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */; };
 		2B4AEB232B5140EB003EE1FB /* PremiumViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */; };
-		2B4AEB242B5140EB003EE1FB /* ShortcutsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */; };
-		2B4AEB252B5140EB003EE1FB /* ShortcutsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */; };
 		2B4AEB262B5140EB003EE1FB /* MenuSplitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1F2B5140EB003EE1FB /* MenuSplitViewController.swift */; };
 		2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71562B4BA217001B6818 /* ResizeView.swift */; };
 		2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5D71582B4BAAC1001B6818 /* DotView.swift */; };
@@ -122,6 +122,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0410C1492B68A76C008C7C9D /* SettingViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = SettingViewController.xib; sourceTree = "<group>"; };
+		0410C14A2B68A76C008C7C9D /* SettingViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingViewController.swift; sourceTree = "<group>"; };
 		044518192B3C14A9000DE79D /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		0445181B2B3C1501000DE79D /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSColor.swift; sourceTree = "<group>"; };
 		0446D8A92B3D0EF50095A107 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
@@ -162,8 +164,6 @@
 		2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
 		2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = PremiumViewController.xib; sourceTree = "<group>"; };
 		2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PremiumViewController.swift; sourceTree = "<group>"; };
-		2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutsViewController.swift; sourceTree = "<group>"; };
-		2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = ShortcutsViewController.xib; sourceTree = "<group>"; };
 		2B4AEB1F2B5140EB003EE1FB /* MenuSplitViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuSplitViewController.swift; sourceTree = "<group>"; };
 		2B5D71562B4BA217001B6818 /* ResizeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResizeView.swift; sourceTree = "<group>"; };
 		2B5D71582B4BAAC1001B6818 /* DotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotView.swift; sourceTree = "<group>"; };
@@ -251,6 +251,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0410C1482B68A76C008C7C9D /* SettingView */ = {
+			isa = PBXGroup;
+			children = (
+				0410C1492B68A76C008C7C9D /* SettingViewController.xib */,
+				0410C14A2B68A76C008C7C9D /* SettingViewController.swift */,
+			);
+			path = SettingView;
+			sourceTree = "<group>";
+		};
 		0446D8AF2B3D1C7A0095A107 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -304,9 +313,9 @@
 		2B4AEB152B5140EB003EE1FB /* SubViews */ = {
 			isa = PBXGroup;
 			children = (
+				0410C1482B68A76C008C7C9D /* SettingView */,
 				2B4AEB162B5140EB003EE1FB /* Sidebar */,
 				2B4AEB192B5140EB003EE1FB /* PremiumView */,
-				2B4AEB1C2B5140EB003EE1FB /* ShorcutsView */,
 			);
 			path = SubViews;
 			sourceTree = "<group>";
@@ -327,15 +336,6 @@
 				2B4AEB1B2B5140EB003EE1FB /* PremiumViewController.swift */,
 			);
 			path = PremiumView;
-			sourceTree = "<group>";
-		};
-		2B4AEB1C2B5140EB003EE1FB /* ShorcutsView */ = {
-			isa = PBXGroup;
-			children = (
-				2B4AEB1D2B5140EB003EE1FB /* ShortcutsViewController.swift */,
-				2B4AEB1E2B5140EB003EE1FB /* ShortcutsViewController.xib */,
-			);
-			path = ShorcutsView;
 			sourceTree = "<group>";
 		};
 		2B5D71542B4BA1EF001B6818 /* ScreenshotArea */ = {
@@ -640,11 +640,12 @@
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1010;
-				LastUpgradeCheck = 1010;
+				LastUpgradeCheck = 1420;
 				ORGANIZATIONNAME = "Max Chuquimia";
 				TargetAttributes = {
 					55E785E1222DE90D00A91D79 = {
 						CreatedOnToolsVersion = 10.1;
+						LastSwiftMigration = "";
 						SystemCapabilities = {
 							com.apple.Sandbox = {
 								enabled = 1;
@@ -692,9 +693,9 @@
 				0446D8CE2B3D1C7A0095A107 /* Flash.otf in Resources */,
 				2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */,
 				0446D8CA2B3D1C7A0095A107 /* Centhana.ttf in Resources */,
+				0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */,
 				0446D8DB2B3D2B560095A107 /* KaushanScript-Regular.ttf in Resources */,
 				554829E1224F222800AA1AB5 /* Colors.xcassets in Resources */,
-				2B4AEB252B5140EB003EE1FB /* ShortcutsViewController.xib in Resources */,
 				55E785EA222DE90F00A91D79 /* Assets.xcassets in Resources */,
 				0446D8C22B3D1C7A0095A107 /* Bruteforce.ttf in Resources */,
 				0446D8DD2B3D2B560095A107 /* BerkshireSwash-Regular.ttf in Resources */,
@@ -738,8 +739,8 @@
 				2B8C309C2B5926CA002710FC /* NSRect.swift in Sources */,
 				2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */,
 				55B94EDA223772CE00024616 /* Math.swift in Sources */,
+				0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */,
 				55F110E9224C8C2A00D03388 /* Text.swift in Sources */,
-				2B4AEB242B5140EB003EE1FB /* ShortcutsViewController.swift in Sources */,
 				550F87D22238660900E66E79 /* Point.swift in Sources */,
 				5536EDF6225C33A400D3D2D9 /* AttributedStringGenerator.swift in Sources */,
 				0445181A2B3C14A9000DE79D /* Color.swift in Sources */,
@@ -841,6 +842,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -849,6 +851,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -902,6 +905,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -910,6 +914,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -940,21 +945,23 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = P3NCHL3A68;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.2.0;
 				OTHER_SWIFT_FLAGS = "-DDEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;
 				PRODUCT_NAME = "Screen Draw";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = screen_draw_macos_develop;
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
@@ -967,19 +974,21 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = P3NCHL3A68;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.2.0;
 				OTHER_SWIFT_FLAGS = "-DRELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomosia.ScreenDraw;
 				PRODUCT_NAME = "Screen Draw";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};

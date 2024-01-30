@@ -18,7 +18,7 @@ final class CustomApplication: NSApplication {
                     // Not sure why Command+S doesn't need this...
                     NotificationCenter.copyButtonPressed.send()
                 } else if event.charactersIgnoringModifiers == "h" {
-                    AppDelegate.shared.selectAreaPressed()
+                    AppDelegate.shared.onClickShowSreenDraw()
                 }
             }
         }

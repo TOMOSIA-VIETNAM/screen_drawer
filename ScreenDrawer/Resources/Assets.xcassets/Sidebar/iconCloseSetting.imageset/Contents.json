@@ -1,16 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "iconMove.png",
+      "filename" : "iconCloseSettins.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "iconMove@2x.png",
+      "filename" : "iconCloseSetting@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "iconCloseSetting@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

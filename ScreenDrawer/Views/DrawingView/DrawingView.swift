@@ -38,7 +38,6 @@ final class DrawingView: NSView, Watcher {
         ActionRadioButton(item: .screenshot),
         ActionRadioButton(item: .editBrush),
         ActionRadioButton(item: .pickerColor),
-        
     ])
 
     private var drawings: [Renderable] = []
@@ -49,7 +48,7 @@ final class DrawingView: NSView, Watcher {
         $0.layer?.cornerRadius = $0.frame.size.height / 2.0
     }
 
-    private let infoView: InfoView = create {
+    private let shortcutView: InfoView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -88,9 +87,16 @@ final class DrawingView: NSView, Watcher {
 
     var splitMenuView: NSView?
     var renderableTextFocus: RenderableText?
-    var saveButton: ActionRadioButton = ActionRadioButton(item: .save)
-    var isEditingText = false
+    lazy var saveButton: ActionRadioButton = {
+        let button = ActionRadioButton(item: .save)
+        button.tintColor = .clear
+        button.layer?.backgroundColor = NSColor.lightGray.cgColor
+        button.target = self
+        button.action = #selector(onTapSaveButton)
+        return button
+    }()
 
+    var isEditingText = false
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
 
@@ -101,16 +107,17 @@ final class DrawingView: NSView, Watcher {
 
     private func setup() {
         wantsLayer = true
-        infoView.isHidden = true
+        shortcutView.isHidden = true
         shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
-        NotificationCenter.selectAreaPressed += weak(Function.selectedArea)
-        NotificationCenter.shorcutsPressed += weak(Function.showInfo)
+        NotificationCenter.selectScreenDrawNotification += weak(Function.showScreenDraw)
+        NotificationCenter.selectShorcutsNotification += weak(Function.showShortcut)
+        NotificationCenter.selectPrefercentsNotification += weak(Function.showPreferences)
         createLayout()
 
         if Persistence.infoMessageHidden.value == true {
-            infoView.isHidden = true
+            shortcutView.isHidden = true
         }
 
         if Persistence.lowerToolbarHidden.value == true {
@@ -126,7 +133,7 @@ final class DrawingView: NSView, Watcher {
         addSubview(brush)
         addSubview(fontListView, positioned: .above, relativeTo: self)
         addSubview(sizeListView, positioned: .above, relativeTo: self)
-        addSubview(infoView, positioned: .above, relativeTo: self)
+        addSubview(shortcutView, positioned: .above, relativeTo: self)
 
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         colorsRadioGroup.stack.spacing = 5
@@ -140,15 +147,11 @@ final class DrawingView: NSView, Watcher {
 
         fontListView.tableView.reloadData()
 
-        saveButton.tintColor = .clear
         actionsRadioGroup.stack.addArrangedSubview(saveButton)
-        saveButton.layer?.backgroundColor = NSColor.lightGray.cgColor
-        saveButton.target = self
-        saveButton.action = #selector(onTapSaveButton)
 
         NSLayoutConstraint.activate(
-            infoView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            infoView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            shortcutView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            shortcutView.centerYAnchor.constraint(equalTo: centerYAnchor),
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -174,14 +177,18 @@ final class DrawingView: NSView, Watcher {
         areaDrawingView.isDrawingRect += weak(Function.isDrawingsAreaView(_:))
     }
 
-    private func showInfo() {
-        infoView.isHidden = false
-    }
-
-    func selectedArea() {
+    func showScreenDraw() {
         menuView.isHidden = false
         recommendColorView.isHidden = false
         drawingDetectView.disableGesture(false)
+    }
+
+    private func showShortcut() {
+        shortcutView.isHidden = false
+    }
+
+    func showPreferences() {
+        displaySplitMenuView(true)
     }
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
@@ -193,7 +200,6 @@ final class DrawingView: NSView, Watcher {
                 self.drawingDetectView.updateNewFrame(self.areaDrawingView.areaFrame)
                 self.drawingDetectView.isHidden = false
                 self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
-
                 self.areaDrawingView.reset()
             }
         }
@@ -201,6 +207,10 @@ final class DrawingView: NSView, Watcher {
 
     @objc private func onTapSaveButton() {
         NotificationCenter.saveButtonPressed.send()
+    }
+
+    @objc private func onTapSettingButton() {
+        displaySplitMenuView(true)
     }
 
     private func handleAction() {
@@ -264,7 +274,7 @@ final class DrawingView: NSView, Watcher {
                 }
 
                 if renderText?.superview == nil {
-                    addSubview($0, positioned: .below, relativeTo: infoView)
+                    addSubview($0, positioned: .below, relativeTo: shortcutView)
                     renderText?.handleDoubleTapGesture(gesture: nil)
                     $0.setFrameOrigin(currentMouseLocation)
                 }
@@ -324,11 +334,10 @@ final class DrawingView: NSView, Watcher {
         guard let splitMenuView else { return }
         splitMenuView.translatesAutoresizingMaskIntoConstraints = false
         if splitMenuView.superview == nil {
-            addSubview(splitMenuView, positioned: .below, relativeTo: nil)
+            addSubview(splitMenuView, positioned: .above, relativeTo: self)
             NSLayoutConstraint.activate(
-                splitMenuView.topAnchor.constraint(equalTo: menuView.topAnchor),
-                splitMenuView.bottomAnchor.constraint(equalTo: menuView.bottomAnchor),
-                splitMenuView.leftAnchor.constraint(equalTo: menuView.rightAnchor)
+                splitMenuView.centerXAnchor.constraint(equalTo: centerXAnchor),
+                splitMenuView.centerYAnchor.constraint(equalTo: centerYAnchor)
             )
         }
         menuView.layer?.maskedCorners = isShow ?
@@ -350,14 +359,14 @@ extension DrawingView {
         brush.isHidden = isTracking
         needsDisplay = true
 
-        if isTracking && !infoView.isHidden {
-            infoView.isHidden = true
+        if isTracking && !shortcutView.isHidden {
+            shortcutView.isHidden = true
         }
     }
 
     func keyboardPressedSlash() {
-        infoView.isHidden = !infoView.isHidden
-        Persistence.infoMessageHidden.value = infoView.isHidden
+        shortcutView.isHidden = !shortcutView.isHidden
+        Persistence.infoMessageHidden.value = shortcutView.isHidden
     }
 
     func keyboardPressedOptionSlash() {
@@ -416,7 +425,8 @@ extension DrawingView {
 
 extension DrawingView {
     func updateBrush(for event: NSEvent) {
-        let location = event.locationInWindow.offset(x: -brush.frame.width / 2, y: -brush.frame.width / 2)
+        let location = event.locationInWindow.offset(x: -brush.frame.width / 2,
+                                                     y: -brush.frame.width / 2)
         brush.setFrameOrigin(location)
     }
 

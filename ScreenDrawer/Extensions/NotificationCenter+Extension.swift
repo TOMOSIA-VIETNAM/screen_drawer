@@ -13,7 +13,8 @@ extension NotificationCenter {
     static let saveButtonPressed: Handler<Void> = .init()
     static let copyButtonPressed: Handler<Void> = .init()
     static let screenshotSuccessNotificationPressed: Handler<Void> = .init()
-    static let selectAreaPressed: Handler<Void> = .init()
-    static let shorcutsPressed: Handler<Void> = .init()
+    static let selectScreenDrawNotification: Handler<Void> = .init()
+    static let selectShorcutsNotification: Handler<Void> = .init()
+    static let selectPrefercentsNotification: Handler<Void> = .init()
 
 }

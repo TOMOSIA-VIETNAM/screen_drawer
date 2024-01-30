@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let showMenuItem = NSMenuItem()
     let shorcutsMenuItem = NSMenuItem()
     let changeSaveMenuItem = NSMenuItem()
+    let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
 
     var isShowApp: Bool = false
@@ -81,52 +82,58 @@ extension AppDelegate {
 
             showMenuItem.title = "Show ScreenDraw"
             showMenuItem.target = self
-            showMenuItem.action = #selector(selectAreaPressed)
+            showMenuItem.action = #selector(onClickShowSreenDraw)
 
             shorcutsMenuItem.title = "Show Shortcuts"
             shorcutsMenuItem.target = self
-            shorcutsMenuItem.action = #selector(shorcutsPressed)
+            shorcutsMenuItem.action = #selector(onClickShortcut)
 
             changeSaveMenuItem.title = "Change Save Folder"
             changeSaveMenuItem.target = self
-            changeSaveMenuItem.action = #selector(changeSavedFolder)
+            changeSaveMenuItem.action = #selector(onClickChangeSaveFolder)
+
+            preferencesMenuItem.title = "Preferences"
+            preferencesMenuItem.target = self
+            preferencesMenuItem.action = #selector(onClickPreferences)
 
             quitMenuItem.title = "Quit"
             quitMenuItem.target = self
-            quitMenuItem.action = #selector(quit)
+            quitMenuItem.action = #selector(onClickQuit)
 
             let mainMenu = NSMenu()
             mainMenu.addItem(showMenuItem)
             mainMenu.addItem(shorcutsMenuItem)
-            mainMenu.addItem(changeSaveMenuItem)
+            mainMenu.addItem(preferencesMenuItem)
             mainMenu.addItem(quitMenuItem)
 
             statusBarItem.menu = mainMenu
         }
     }
 
-    @objc func selectAreaPressed() {
+    @objc func onClickShowSreenDraw() {
         if isShowApp {
-            print("HIDE APP")
             NSApplication.shared.hide(self)
         } else {
-            print("SHOW APP")
             NSApplication.shared.activate(ignoringOtherApps: true)
-            NotificationCenter.selectAreaPressed.send()
+            NotificationCenter.selectScreenDrawNotification.send()
         }
         isShowApp.toggle()
         showMenuItem.title = isShowApp ? "Hide ScreenDraw" : "Show ScreenDraw"
     }
 
-    @objc func quit() {
-        NSRunningApplication.current.terminate()
+    @objc func onClickShortcut() {
+        NotificationCenter.selectShorcutsNotification.send()
     }
 
-    @objc func shorcutsPressed() {
-        NotificationCenter.shorcutsPressed.send()
-    }
-
-    @objc func changeSavedFolder() {
+    @objc func onClickChangeSaveFolder() {
         Screenshotter.shared.showLocationPicker()
+    }
+
+    @objc func onClickPreferences() {
+        NotificationCenter.selectPrefercentsNotification.send()
+    }
+
+    @objc func onClickQuit() {
+        NSRunningApplication.current.terminate()
     }
 }

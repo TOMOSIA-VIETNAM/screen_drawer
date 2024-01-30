@@ -10,7 +10,9 @@ import Cocoa
 
 class MenuSplitViewController: NSSplitViewController {
     private let premiumVC = PremiumViewController()
-    private let shortcutsVC = ShortcutsViewController()
+    private let settingVC = SettingViewController()
+    private var sideBarVC: SidebarViewController!
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setup()
@@ -18,10 +20,9 @@ class MenuSplitViewController: NSSplitViewController {
 
     private func setup() {
         view.wantsLayer = true
-        view.layer?.cornerRadius = 15
-        view.layer?.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
         splitView.setValue(NSColor.backgroundMenu, forKey: "dividerColor")
-        if let sideBarVC = storyboard!.instantiateController(withIdentifier: "sidebar") as? SidebarViewController {
+        if let vc = storyboard!.instantiateController(withIdentifier: "SidebarViewController") as? SidebarViewController {
+            sideBarVC = vc
             sideBarVC.delegate = self
             let sidebarItem = NSSplitViewItem(viewController: sideBarVC)
             addSplitViewItem(sidebarItem)
@@ -30,35 +31,28 @@ class MenuSplitViewController: NSSplitViewController {
     }
 
     private func updateContent(_ value: SidebarMenu) {
-        let runningApplication = NSRunningApplication.current
         let splitItem: NSSplitViewItem? = { [weak self] in
             guard let self = self else { return nil }
             switch value {
             case .premium:
                 return NSSplitViewItem(viewController: self.premiumVC)
-            case .shortscut:
-                return NSSplitViewItem(viewController: self.shortcutsVC)
             case .settings:
-                return NSSplitViewItem(viewController: self.premiumVC)
-            case .feedback:
-                return NSSplitViewItem(viewController: self.premiumVC)
-            case .about:
-                return NSSplitViewItem(viewController: self.premiumVC)
-            case .hide:
-                runningApplication.hide()
-                return nil
-            case .quit:
-                runningApplication.terminate()
+                return NSSplitViewItem(viewController: self.settingVC)
+            case .close:
+                updateContent(.premium)
+                self.sideBarVC.sidebar.selectRowIndexes(.init(integer: 0),
+                                                        byExtendingSelection: false)
+                self.view.isHidden = true
                 return nil
             }
         }()
         guard let splitItem = splitItem else { return }
         splitItem.viewController.view.translatesAutoresizingMaskIntoConstraints = false
         if splitViewItems.count > 1 { splitViewItems.removeLast() }
-
-        NSLayoutConstraint.activate(
-            splitItem.viewController.view.widthAnchor.constraint(equalToConstant: 270)
-        )
+        NSLayoutConstraint.activate([
+            splitItem.viewController.view.widthAnchor.constraint(equalToConstant: 350),
+            splitItem.viewController.view.heightAnchor.constraint(equalToConstant: 500)
+        ])
         splitItem.viewController.updateViewConstraints()
         addSplitViewItem(splitItem)
     }

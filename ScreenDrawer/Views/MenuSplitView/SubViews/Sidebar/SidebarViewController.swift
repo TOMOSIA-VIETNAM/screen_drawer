@@ -14,7 +14,7 @@ protocol SidebarViewControllerDelegate: AnyObject {
 
 class SidebarViewController: NSViewController {
     @IBOutlet var sidebar: NSOutlineView!
-    var rowBackgroundColor: NSColor = .white
+    var rowBackgroundColor: NSColor = .lightGray
     weak var delegate: SidebarViewControllerDelegate?
 
     override func viewDidLoad() {
@@ -24,8 +24,16 @@ class SidebarViewController: NSViewController {
 
     private func setup() {
         // Setup notification for window losing and gaining focus
-        NotificationCenter.default.addObserver(self, selector: #selector(windowLostFocus), name: NSApplication.willResignActiveNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(windowGainedFocus), name: NSApplication.willBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowLostFocus),
+            name: NSApplication.willResignActiveNotification,
+            object: nil)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowGainedFocus),
+            name: NSApplication.willBecomeActiveNotification,
+            object: nil)
     }
 }
 
@@ -66,7 +74,7 @@ extension SidebarViewController: NSOutlineViewDataSource {
             delegate?.onChangeSidebar(item)
         }
     }
-    
+
     func setRowColour(_ outlineView: NSOutlineView, _ windowFocused: Bool) {
         let rows = IndexSet(integersIn: 0 ..< outlineView.numberOfRows)
         let rowViews = rows.compactMap { outlineView.rowView(atRow: $0, makeIfNecessary: false) }
@@ -100,14 +108,12 @@ extension SidebarViewController: NSOutlineViewDelegate {
     // Populate outlineView
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
         var view: NSTableCellView?
-
         if let menuItem = item as? SidebarMenu {
             view = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(rawValue: "ItemCell"), owner: self) as? NSTableCellView
-            // Menu item title
             if let textField = view?.textField {
                 textField.stringValue = menuItem.rawValue
+                textField.textColor = .black
             }
-            // Menu item icon image
             if let imageView = view?.imageView {
                 imageView.image = menuItem.icon
             }
