@@ -14,7 +14,7 @@ enum ResizeType {
 
 class ScreenshotAreaView: NSView, Watcher {
     private let borderWidth: CGFloat = 10
-    private let initFrame: CGRect = .zero // .init(x: 200, y: 200, width: 500, height: 500)
+    private let initFrame: CGRect = .zero
     private var currentPoint: NSPoint = .zero
     var resizeFrame: CGRect = .zero
     var areaFrame: CGRect = .zero
@@ -83,11 +83,6 @@ class ScreenshotAreaView: NSView, Watcher {
     }
 
     private func setup() {
-//        resizeFrame = .init(origin: initFrame.offsetBy(dx: -borderWidth, dy: -borderWidth).origin,
-//                            size: .init(width: initFrame.width + borderWidth, height: initFrame.height + borderWidth))
-//        areaFrame = .init(origin: initFrame.offsetBy(dx: borderWidth, dy: borderWidth).origin,
-//                          size: .init(width: initFrame.width - borderWidth, height: initFrame.height - borderWidth))
-
         wantsLayer = true
         layer?.masksToBounds = true
         panGesture.target = self
@@ -142,7 +137,10 @@ class ScreenshotAreaView: NSView, Watcher {
                                 height: frame.size.height - borderWidth * 2)
         updateDashBorder()
         updateDotView(frame)
-        backgroundView.addHoleView(frame: frame)
+        backgroundView.addHoleView(frame: CGRect(x: frame.origin.x + borderWidth / 2,
+                                                 y: frame.origin.y + borderWidth / 2,
+                                                 width: frame.size.width - borderWidth,
+                                                 height: frame.size.height - borderWidth))
     }
 
     func disableGesture(_ isDisable: Bool) {
@@ -194,6 +192,11 @@ class ScreenshotAreaView: NSView, Watcher {
         default:
             break
         }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        window?.makeFirstResponder(self)
     }
 
     @objc private func resizePanGesture(_ sender: NSPanGestureRecognizer) {

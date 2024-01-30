@@ -46,7 +46,6 @@ final class DrawingViewModel: Watcher {
 
     func mouseDown(with event: NSEvent) {
         guard let view = view else { return }
-        print("mouseDown")
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         isTracking.value = true
         createNewPath(startingAt: currentMouseLocation)
@@ -54,18 +53,15 @@ final class DrawingViewModel: Watcher {
 
     func mouseDragged(with event: NSEvent) {
         guard let view = view else { return }
-        print("mouseDragged")
         let previousLocation = currentMouseLocation
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         guard isTracking.value else { return }
 
         if enableTranslation {
-            print("mouse enableTranslation: true")
             let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
             drawings.value.last?.translate(by: delta)
         } else {
             // Add a waypoint to the new path
-            print("mouse enableTranslation: false")
             drawings.value.last?.mouseMoved(to: currentMouseLocation)
         }
 
@@ -74,7 +70,6 @@ final class DrawingViewModel: Watcher {
     }
 
     func mouseUp(with event: NSEvent) {
-        print("mouseUp")
         isTracking.value = false
 
         // If the last item was tiny, just undo drawing it.
@@ -91,7 +86,6 @@ final class DrawingViewModel: Watcher {
 
     func keyDown(with event: NSEvent) {
         guard !event.isARepeat else { return }
-
         switch Int(event.keyCode) {
         case KeyCodes.color1: colorPressed(0)
         case KeyCodes.color2: colorPressed(1)
@@ -149,8 +143,6 @@ private extension DrawingViewModel {
 
     func escapePressed() {
         if drawings.value.isEmpty {
-            // Hide the window
-            NSApplication.shared.hide(nil)
             clearUndoHistory()
         } else {
             // Clear the drawings
