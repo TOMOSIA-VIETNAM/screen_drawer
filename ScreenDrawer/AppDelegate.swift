@@ -143,6 +143,6 @@ extension AppDelegate {
     }
 
     @objc func onClickQuit() {
-        NSRunningApplication.current.terminate()
+        NSApplication.shared.terminate(nil)
     }
 }
