@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="21507" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="21507"/>
+        <capability name="Image references" minToolsVersion="12.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="SettingViewController" customModule="Screen_Draw" customModuleProvider="target">
+            <connections>
+                <outlet property="saveFolderLabel" destination="lLK-Ro-ct5" id="duO-jn-u9o"/>
+                <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customView id="Hz6-mo-xeY">
+            <rect key="frame" x="0.0" y="0.0" width="350" height="500"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <box boxType="custom" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="F9l-63-5oS">
+                    <rect key="frame" x="0.0" y="0.0" width="350" height="500"/>
+                    <view key="contentView" id="WcL-jc-wVT">
+                        <rect key="frame" x="1" y="1" width="348" height="498"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView distribution="fill" orientation="vertical" alignment="leading" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Jbu-2P-idS">
+                                <rect key="frame" x="15" y="440" width="318" height="43"/>
+                                <subviews>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="XvI-L8-uDm">
+                                        <rect key="frame" x="0.0" y="0.0" width="318" height="43"/>
+                                        <subviews>
+                                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="afX-yW-JfQ">
+                                                <rect key="frame" x="-2" y="26" width="322" height="17"/>
+                                                <textFieldCell key="cell" lineBreakMode="clipping" title="Save Folder: " id="gbl-x2-gde">
+                                                    <font key="font" metaFont="systemSemibold" size="14"/>
+                                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                </textFieldCell>
+                                            </textField>
+                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="10" horizontalStackHuggingPriority="750" verticalStackHuggingPriority="750" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="e09-lv-7J9">
+                                                <rect key="frame" x="0.0" y="5" width="318" height="16"/>
+                                                <subviews>
+                                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="lLK-Ro-ct5">
+                                                        <rect key="frame" x="-2" y="0.0" width="296" height="16"/>
+                                                        <textFieldCell key="cell" lineBreakMode="truncatingHead" alignment="left" id="HeJ-qR-AvG">
+                                                            <font key="font" metaFont="system"/>
+                                                            <color key="textColor" red="0.70588235294117641" green="0.70588235294117641" blue="0.70588235294117641" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                        </textFieldCell>
+                                                    </textField>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="N8n-1Y-BwH">
+                                                        <rect key="frame" x="302" y="-5" width="16" height="27"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="16" id="BG1-xT-C3P"/>
+                                                            <constraint firstAttribute="height" constant="16" id="Tma-PU-iBb"/>
+                                                        </constraints>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="fGi-hm-C42">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                            <imageReference key="image" image="arrow.right.circle.fill" catalog="system" symbolScale="large"/>
+                                                        </buttonCell>
+                                                        <connections>
+                                                            <action selector="didClickChangeFolderWithSender:" target="-2" id="dCR-bP-3gE"/>
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                                <visibilityPriorities>
+                                                    <integer value="1000"/>
+                                                    <integer value="1000"/>
+                                                </visibilityPriorities>
+                                                <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                </customSpacing>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="e09-lv-7J9" firstAttribute="leading" secondItem="XvI-L8-uDm" secondAttribute="leading" id="ANx-3l-MXv"/>
+                                            <constraint firstItem="afX-yW-JfQ" firstAttribute="leading" secondItem="XvI-L8-uDm" secondAttribute="leading" id="Hk1-gT-o6Y"/>
+                                            <constraint firstAttribute="trailing" secondItem="e09-lv-7J9" secondAttribute="trailing" id="QBJ-j7-uIl"/>
+                                            <constraint firstAttribute="trailing" secondItem="afX-yW-JfQ" secondAttribute="trailing" id="SlN-QO-KLR"/>
+                                            <constraint firstItem="afX-yW-JfQ" firstAttribute="top" secondItem="XvI-L8-uDm" secondAttribute="top" id="UIq-hK-s4z"/>
+                                            <constraint firstItem="e09-lv-7J9" firstAttribute="top" secondItem="afX-yW-JfQ" secondAttribute="bottom" constant="5" id="aUp-hC-M68"/>
+                                            <constraint firstAttribute="bottom" secondItem="e09-lv-7J9" secondAttribute="bottom" constant="5" id="fKd-ic-Qm9"/>
+                                        </constraints>
+                                    </customView>
+                                </subviews>
+                                <visibilityPriorities>
+                                    <integer value="1000"/>
+                                </visibilityPriorities>
+                                <customSpacing>
+                                    <real value="3.4028234663852886e+38"/>
+                                </customSpacing>
+                            </stackView>
+                        </subviews>
+                        <constraints>
+                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="Jbu-2P-idS" secondAttribute="bottom" constant="15" id="Eoa-R2-Bh6"/>
+                            <constraint firstAttribute="trailing" secondItem="Jbu-2P-idS" secondAttribute="trailing" constant="15" id="FrI-nR-1w6"/>
+                            <constraint firstItem="Jbu-2P-idS" firstAttribute="top" secondItem="WcL-jc-wVT" secondAttribute="top" constant="15" id="f8S-Hs-d9g"/>
+                            <constraint firstItem="Jbu-2P-idS" firstAttribute="leading" secondItem="WcL-jc-wVT" secondAttribute="leading" constant="15" id="kLc-8O-a38"/>
+                        </constraints>
+                    </view>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="350" id="a5x-4N-JlD"/>
+                        <constraint firstAttribute="height" constant="500" id="i4C-OO-zco"/>
+                    </constraints>
+                    <color key="borderColor" name="gridColor" catalog="System" colorSpace="catalog"/>
+                    <color key="fillColor" red="0.95686274510000002" green="0.93725490199999995" blue="0.94901960780000005" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </box>
+            </subviews>
+            <constraints>
+                <constraint firstAttribute="trailing" secondItem="F9l-63-5oS" secondAttribute="trailing" id="2hq-u5-5Wo"/>
+                <constraint firstItem="F9l-63-5oS" firstAttribute="leading" secondItem="Hz6-mo-xeY" secondAttribute="leading" id="7TV-ZT-Vvb"/>
+                <constraint firstItem="F9l-63-5oS" firstAttribute="top" secondItem="Hz6-mo-xeY" secondAttribute="top" id="ToA-N5-2dQ"/>
+                <constraint firstAttribute="bottom" secondItem="F9l-63-5oS" secondAttribute="bottom" id="yST-Gv-ZQL"/>
+            </constraints>
+            <point key="canvasLocation" x="-19" y="-17.5"/>
+        </customView>
+    </objects>
+    <resources>
+        <image name="arrow.right.circle.fill" catalog="system" width="20" height="20"/>
+    </resources>
+</document>

@@ -174,7 +174,7 @@ private extension DrawingViewController {
             self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
             self.canvas.displayAreaDrawingView(action == .screenshot)
             if action == .screenshot {
-                self.canvas.selectedArea()
+                self.canvas.showScreenDraw()
             }
         }
     }
@@ -213,7 +213,6 @@ private extension DrawingViewController {
         colorPanel.styleMask.remove(.miniaturizable)
         colorPanel.styleMask.remove(.resizable)
         colorPanel.styleMask.remove(.fullScreen)
-//        colorPanel.styleMask.remove(.closable)
         colorPanel.setContentSize(.init(width: height * 0.7, height: height))
 
         if let appTitle = Bundle.main.infoDictionary?["CFBundleName"] as? String {

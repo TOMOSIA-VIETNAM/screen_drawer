@@ -11,13 +11,9 @@ import Cocoa
 enum SidebarMenu: String, CaseIterable {
     // MARK: Item Title
 
-    case premium = "Painter Premium"
-    case shortscut = "Shortcuts"
+    case premium = "Premium"
     case settings = "Settings"
-    case feedback = "Feedback"
-    case about = "About TMS Painter"
-    case hide = "Hide TMS Painter"
-    case quit = "Quit TMS Painter"
+    case close = "Close"
 
     // MARK: Item Image
 
@@ -25,18 +21,10 @@ enum SidebarMenu: String, CaseIterable {
         switch self {
         case .premium:
             return NSImage(named: "iconLock")!
-        case .shortscut:
-            return NSImage(named: "iconShortcuts")!
         case .settings:
             return NSImage(named: "iconSettings")!
-        case .feedback:
-            return NSImage(named: "iconFeedback")!
-        case .about:
-            return NSImage(named: "iconAbout")!
-        case .hide:
-            return NSImage(named: "iconHide")!
-        case .quit:
-            return NSImage(named: "iconQuit")!
+        case .close:
+            return NSImage(named: "iconCloseSetting")!
         }
     }
 }

@@ -7,6 +7,8 @@
 //
 
 import Cocoa
+import HotKey
+import SwiftUI
 
 @NSApplicationMain
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -17,7 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let showMenuItem = NSMenuItem()
     let shorcutsMenuItem = NSMenuItem()
     let changeSaveMenuItem = NSMenuItem()
+    let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
+    var hotKey: HotKey?
 
     var isShowApp: Bool = false
 
@@ -28,6 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSUserNotificationCenter.default.delegate = notificationDelegate
         NSRunningApplication.current.hide()
+        hotKey = HotKey(key: .tab, modifiers: [.option])
+        hotKey?.keyDownHandler = {
+            AppDelegate.shared.onClickShowSreenDraw()
+        }
         configStatusBarMenu()
     }
 
@@ -50,10 +58,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // For some reason this doesn't work with the keyboard shortcut... responder chain issue?
     @IBAction func copyButtonPressed(_ sender: NSMenuItem) {
         NotificationCenter.copyButtonPressed.send()
-    }
-
-    @IBAction func helpPressed(_ sender: NSMenuItem) {
-//        NSWorkspace.shared.open(URL(string: "https://github.com/Jugale/quickdraw/issues")!)
     }
 }
 
@@ -81,52 +85,64 @@ extension AppDelegate {
 
             showMenuItem.title = "Show ScreenDraw"
             showMenuItem.target = self
-            showMenuItem.action = #selector(selectAreaPressed)
+            showMenuItem.keyEquivalent = "⇥"
+            showMenuItem.keyEquivalentModifierMask = .option
+            showMenuItem.action = #selector(onClickShowSreenDraw)
 
             shorcutsMenuItem.title = "Show Shortcuts"
             shorcutsMenuItem.target = self
-            shorcutsMenuItem.action = #selector(shorcutsPressed)
+            shorcutsMenuItem.action = #selector(onClickShortcut)
 
             changeSaveMenuItem.title = "Change Save Folder"
             changeSaveMenuItem.target = self
-            changeSaveMenuItem.action = #selector(changeSavedFolder)
+            changeSaveMenuItem.action = #selector(onClickChangeSaveFolder)
 
-            quitMenuItem.title = "Quit"
+            preferencesMenuItem.title = "Preferences"
+            preferencesMenuItem.target = self
+            preferencesMenuItem.keyEquivalent = ","
+            preferencesMenuItem.keyEquivalentModifierMask = .command
+            preferencesMenuItem.action = #selector(onClickPreferences)
+
+            quitMenuItem.title = "Quit Screen Draw"
+            quitMenuItem.keyEquivalent = "q"
+            quitMenuItem.keyEquivalentModifierMask = .command
             quitMenuItem.target = self
-            quitMenuItem.action = #selector(quit)
+            quitMenuItem.action = #selector(onClickQuit)
 
             let mainMenu = NSMenu()
             mainMenu.addItem(showMenuItem)
             mainMenu.addItem(shorcutsMenuItem)
-            mainMenu.addItem(changeSaveMenuItem)
+            mainMenu.addItem(preferencesMenuItem)
             mainMenu.addItem(quitMenuItem)
 
             statusBarItem.menu = mainMenu
         }
     }
 
-    @objc func selectAreaPressed() {
+    @objc func onClickShowSreenDraw() {
         if isShowApp {
-            print("HIDE APP")
             NSApplication.shared.hide(self)
         } else {
-            print("SHOW APP")
             NSApplication.shared.activate(ignoringOtherApps: true)
-            NotificationCenter.selectAreaPressed.send()
+            NotificationCenter.selectScreenDrawNotification.send()
         }
         isShowApp.toggle()
         showMenuItem.title = isShowApp ? "Hide ScreenDraw" : "Show ScreenDraw"
     }
 
-    @objc func quit() {
-        NSRunningApplication.current.terminate()
+    @objc func onClickShortcut() {
+        NotificationCenter.selectShorcutsNotification.send()
     }
 
-    @objc func shorcutsPressed() {
-        NotificationCenter.shorcutsPressed.send()
-    }
-
-    @objc func changeSavedFolder() {
+    @objc func onClickChangeSaveFolder() {
         Screenshotter.shared.showLocationPicker()
+    }
+
+    @objc func onClickPreferences() {
+        NotificationCenter.selectPrefercentsNotification.send()
+    }
+
+    @objc func onClickQuit() {
+        NSApplication.shared.terminate(nil)
     }
 }

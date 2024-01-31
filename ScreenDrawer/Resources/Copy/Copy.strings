@@ -12,8 +12,10 @@
 "info.shortcut.slash.info" = "Toggle this message (persisted)";
 "info.shortcut.opt_slash" = "⌥/";
 "info.shortcut.opt_slash.info" = "Toggle toolbar visibility (persisted)";
-"info.shortcut.hide" = "⌘H";
-"info.shortcut.hide.info" = "Hide Screen Draw";
+"info.shortcut.hide" = "⌥⇥";
+"info.shortcut.hide.info" = "Show/Hide Screen Draw";
+"info.shortcut.quit" = "⌘Q";
+"info.shortcut.quit.info" = "Quit Screen Draw";
 "info.shortcut.screenshot.clipboard" = "⌘C";
 "info.shortcut.screenshot.clipboard.info" = "Copy screenshot to clipboard ";
 "info.shortcut.screenshot" = "⌘S";

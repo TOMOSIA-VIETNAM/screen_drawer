@@ -20,7 +20,7 @@ extension DispatchQueue {
     }
 }
 
-protocol AsyncFunctions: class { }
+protocol AsyncFunctions: AnyObject { }
 
 extension AsyncFunctions {
 

@@ -14,11 +14,13 @@ final class CustomApplication: NSApplication {
         if event.type == .keyDown {
             if event.modifierFlags.contains(.command) {
                 if event.charactersIgnoringModifiers == "c" {
-                    // Always responds to a Command+C to copy
-                    // Not sure why Command+S doesn't need this...
                     NotificationCenter.copyButtonPressed.send()
                 } else if event.charactersIgnoringModifiers == "h" {
-                    AppDelegate.shared.selectAreaPressed()
+                    AppDelegate.shared.onClickShowSreenDraw()
+                } else if event.charactersIgnoringModifiers == "q" {
+                    AppDelegate.shared.onClickQuit()
+                } else if event.charactersIgnoringModifiers == "," {
+                    AppDelegate.shared.onClickPreferences()
                 }
             }
         }

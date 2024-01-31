@@ -16,7 +16,7 @@ class PremiumViewController: NSViewController {
     }
 
     private func setup() {
-        purchaseButton.title = "vnd 500.000"
+        purchaseButton.title = "120.000 VND"
     }
 
     @IBAction func onTapResotre(_ sender: Any) {
