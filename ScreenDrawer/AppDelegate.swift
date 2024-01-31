@@ -7,6 +7,8 @@
 //
 
 import Cocoa
+import HotKey
+import SwiftUI
 
 @NSApplicationMain
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -19,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let changeSaveMenuItem = NSMenuItem()
     let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
+    var hotKey: HotKey?
 
     var isShowApp: Bool = false
 
@@ -29,6 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSUserNotificationCenter.default.delegate = notificationDelegate
         NSRunningApplication.current.hide()
+        hotKey = HotKey(key: .tab, modifiers: [.option])
+        hotKey?.keyDownHandler = {
+            AppDelegate.shared.onClickShowSreenDraw()
+        }
         configStatusBarMenu()
     }
 
@@ -51,10 +58,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // For some reason this doesn't work with the keyboard shortcut... responder chain issue?
     @IBAction func copyButtonPressed(_ sender: NSMenuItem) {
         NotificationCenter.copyButtonPressed.send()
-    }
-
-    @IBAction func helpPressed(_ sender: NSMenuItem) {
-//        NSWorkspace.shared.open(URL(string: "https://github.com/Jugale/quickdraw/issues")!)
     }
 }
 
@@ -82,6 +85,8 @@ extension AppDelegate {
 
             showMenuItem.title = "Show ScreenDraw"
             showMenuItem.target = self
+            showMenuItem.keyEquivalent = "⇥"
+            showMenuItem.keyEquivalentModifierMask = .option
             showMenuItem.action = #selector(onClickShowSreenDraw)
 
             shorcutsMenuItem.title = "Show Shortcuts"
@@ -94,9 +99,13 @@ extension AppDelegate {
 
             preferencesMenuItem.title = "Preferences"
             preferencesMenuItem.target = self
+            preferencesMenuItem.keyEquivalent = ","
+            preferencesMenuItem.keyEquivalentModifierMask = .command
             preferencesMenuItem.action = #selector(onClickPreferences)
 
-            quitMenuItem.title = "Quit"
+            quitMenuItem.title = "Quit Screen Draw"
+            quitMenuItem.keyEquivalent = "q"
+            quitMenuItem.keyEquivalentModifierMask = .command
             quitMenuItem.target = self
             quitMenuItem.action = #selector(onClickQuit)
 

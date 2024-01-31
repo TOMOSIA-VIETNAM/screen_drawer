@@ -21,6 +21,7 @@ enum KeyCodes {
     static let slash = kVK_ANSI_Slash
     static let backspace = kVK_Delete // The key above the backslash key
     static let space = kVK_Space
+    static let tab = kVK_Tab
 
     static let charL = kVK_ANSI_L
     static let charA = kVK_ANSI_A

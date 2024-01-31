@@ -3,12 +3,13 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 52;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0410C1492B68A76C008C7C9D /* SettingViewController.xib */; };
 		0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0410C14A2B68A76C008C7C9D /* SettingViewController.swift */; };
+		043AF0062B69022E009A9421 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 043AF0052B69022E009A9421 /* HotKey */; };
 		0445181A2B3C14A9000DE79D /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044518192B3C14A9000DE79D /* Color.swift */; };
 		0445181C2B3C1501000DE79D /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0445181B2B3C1501000DE79D /* NSColor.swift */; };
 		0446D8AA2B3D0EF50095A107 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8A92B3D0EF50095A107 /* MenuView.swift */; };
@@ -245,6 +246,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				043AF0062B69022E009A9421 /* HotKey in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -629,6 +631,9 @@
 			dependencies = (
 			);
 			name = ScreenDrawer;
+			packageProductDependencies = (
+				043AF0052B69022E009A9421 /* HotKey */,
+			);
 			productName = QuickDraw;
 			productReference = 55E785E2222DE90D00A91D79 /* Screen Draw.app */;
 			productType = "com.apple.product-type.application";
@@ -663,6 +668,9 @@
 				Base,
 			);
 			mainGroup = 55E785D9222DE90D00A91D79;
+			packageReferences = (
+				043AF0042B69022E009A9421 /* XCRemoteSwiftPackageReference "HotKey" */,
+			);
 			productRefGroup = 55E785E3222DE90D00A91D79 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -1014,6 +1022,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		043AF0042B69022E009A9421 /* XCRemoteSwiftPackageReference "HotKey" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/soffes/HotKey";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		043AF0052B69022E009A9421 /* HotKey */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 043AF0042B69022E009A9421 /* XCRemoteSwiftPackageReference "HotKey" */;
+			productName = HotKey;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 55E785DA222DE90D00A91D79 /* Project object */;
 }
