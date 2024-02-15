@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSUserNotificationCenter.default.delegate = notificationDelegate
-        NSRunningApplication.current.hide()
+        NSApplication.shared.hide(self)
         hotKey = HotKey(key: .tab, modifiers: [.option])
         hotKey?.keyDownHandler = {
             AppDelegate.shared.onClickShowSreenDraw()
