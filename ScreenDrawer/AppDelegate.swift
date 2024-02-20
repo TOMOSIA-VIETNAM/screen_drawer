@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
     var hotKey: HotKey?
-
+    var recordingHotKey: HotKey?
     var isShowApp: Bool = false
 
     class var shared: AppDelegate {
@@ -36,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotKey?.keyDownHandler = {
             AppDelegate.shared.onClickShowSreenDraw()
         }
+
+        recordingHotKey = HotKey(key: .r, modifiers: [.command])
+        recordingHotKey?.keyDownHandler = {
+            NotificationCenter.recordButtonPressed.send()
+        }
+        
         configStatusBarMenu()
     }
 

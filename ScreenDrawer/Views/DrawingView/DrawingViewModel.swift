@@ -221,24 +221,18 @@ private extension DrawingViewModel {
         guard let screen = view?.window?.screen else { return }
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        var areaRect: CGRect?
+        var areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
 
-        if let areaFrame = view?.drawingDetectView.areaView.frame {
-            areaRect = view?.window?.convertFromBacking(areaFrame)
-                .offsetBy(dx: 0,
-                          dy: -(NSApplication.shared.mainMenu?.menuBarHeight ?? 0))
-        }
-
-        if screenRecorder.isRecording.value {
-            screenRecorder.stop()
-            view?.drawingDetectView.isHidden = true
-            view?.drawingDetectView.areaFrame = .zero
-            clearDrawings()
-        } else {
-            DispatchQueue.global(qos: .background).async { [weak self] in
+        if !screenRecorder.isRecording.value {
+            DispatchQueue.global(qos: .default).async { [weak self] in
                 guard let self = self else { return }
                 screenRecorder.record(rect: areaRect, displayId: displayId)
             }
+        } else {
+            screenRecorder.stop()
+            view?.drawingDetectView.areaFrame = .zero
+            view?.drawingDetectView.isHidden = true
+            clearDrawings()
         }
     }
 

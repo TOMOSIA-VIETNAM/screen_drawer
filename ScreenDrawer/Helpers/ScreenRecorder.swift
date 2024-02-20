@@ -33,14 +33,16 @@ final class ScreenRecorder: NSObject {
             Log("ScreenRecorder cannot create AVCaptureScreenInput")
             return
         }
-        
+
         self.input = input
         input.scaleFactor = 1.0
         input.capturesCursor = true
         input.capturesMouseClicks = true
+        
         if let rect = rect {
             input.cropRect = rect
         }
+        
         session.sessionPreset = .high
         if session.canAddInput(input) {
             session.addInput(input)
@@ -49,12 +51,19 @@ final class ScreenRecorder: NSObject {
             session.addOutput(output)
         }
 
-        guard let originPath = Screenshotter.shared.screenshotDirectory else {
+        var screenshotDirectory = Screenshotter.shared.screenshotDirectory
+
+        if screenshotDirectory == nil {
+            DispatchQueue.main.async {
+                screenshotDirectory = Screenshotter.shared.showLocationPicker()
+            }
+        }
+        guard let directory = screenshotDirectory else {
             LogError("Not Find path")
             return
         }
 
-        let videoUrl = originPath
+        let videoUrl = directory
             .appendingPathComponent("ScreenDraw Recording \(Date().as(.screenshot))")
             .appendingPathExtension("mov")
 
