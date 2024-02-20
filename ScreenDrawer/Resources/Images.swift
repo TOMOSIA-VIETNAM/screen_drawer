@@ -9,7 +9,6 @@
 import Cocoa
 
 enum Image {
-
     enum Shape {
         static let line = #imageLiteral(resourceName: "iconLine")
         static let arrow = #imageLiteral(resourceName: "iconArrow")
@@ -23,5 +22,7 @@ enum Image {
         static let editBrush = #imageLiteral(resourceName: "iconEditBrush")
         static let setting = #imageLiteral(resourceName: "iconSetting")
         static let save = #imageLiteral(resourceName: "iconSave")
+        static let record = #imageLiteral(resourceName: "iconRecord")
+        static let stopRecord = #imageLiteral(resourceName: "iconStopRecord")
     }
 }

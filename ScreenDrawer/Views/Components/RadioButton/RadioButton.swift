@@ -32,7 +32,7 @@ class RadioButton<Item>: NSButton {
     required init?(coder: NSCoder) { die() }
 
     func reloadStyle() {
-        Log(self, radioState, highlighted: radioState != .normal)
+//        Log(self, radioState, highlighted: radioState != .normal)
 
         switch radioState {
         case .normal: styleNormal()

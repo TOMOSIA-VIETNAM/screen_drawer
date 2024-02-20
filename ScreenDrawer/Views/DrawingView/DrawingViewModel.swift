@@ -10,7 +10,7 @@ import Cocoa
 
 final class DrawingViewModel: Watcher {
     enum Action {
-        case none, editBrush, pickerColor, screenshot, setting, save
+        case none, editBrush, pickerColor, screenshot, setting, save, record
     }
 
     enum Shape {
@@ -34,6 +34,7 @@ final class DrawingViewModel: Watcher {
     var undoManager: UndoManager
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
+    private let screenRecorder = ScreenRecorder()
 
     init(undoManager: UndoManager = .init(), cache: Cache<NSScreen, [Renderable]> = .init()) {
         self.undoManager = undoManager
@@ -41,7 +42,9 @@ final class DrawingViewModel: Watcher {
 
         NotificationCenter.saveButtonPressed += weak(Function.screenshotRequested)
         NotificationCenter.copyButtonPressed += weak(Function.copyScreenshotRequested)
+        NotificationCenter.recordButtonPressed += weak(Function.recordScreenRequested)
         ScreenDaemon.shared.screenChanged += weak(Function.screenChanged(screens:))
+        screenRecorder.isRecording += weak(Function.onChangeRecording(_:))
     }
 
     func mouseDown(with event: NSEvent) {
@@ -142,6 +145,9 @@ private extension DrawingViewModel {
     }
 
     func escapePressed() {
+        view?.drawingDetectView.isHidden = true
+        view?.drawingDetectView.areaFrame = .zero
+
         if drawings.value.isEmpty {
             clearUndoHistory()
         } else {
@@ -207,18 +213,52 @@ private extension DrawingViewModel {
 // MARK: - Bindings
 
 private extension DrawingViewModel {
+    func onChangeRecording(_ isRecording: Bool) {
+        view?.recordButton.imageView.image = isRecording ? Image.Shape.stopRecord : Image.Shape.record
+    }
+
+    func recordScreenRequested() {
+        guard let screen = view?.window?.screen else { return }
+        guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return }
+        let displayId = CGDirectDisplayID(identifier.int32Value)
+        var areaRect: CGRect?
+
+        if let areaFrame = view?.drawingDetectView.areaView.frame {
+            areaRect = view?.window?.convertFromBacking(areaFrame)
+                .offsetBy(dx: 0,
+                          dy: -(NSApplication.shared.mainMenu?.menuBarHeight ?? 0))
+        }
+
+        if screenRecorder.isRecording.value {
+            screenRecorder.stop()
+            view?.drawingDetectView.isHidden = true
+            view?.drawingDetectView.areaFrame = .zero
+            clearDrawings()
+        } else {
+            DispatchQueue.global(qos: .background).async { [weak self] in
+                guard let self = self else { return }
+                screenRecorder.record(rect: areaRect, displayId: displayId)
+            }
+        }
+    }
+
+    func getAreaRectScreenShot(_ screen: NSScreen) -> CGRect? {
+        guard let drawingAreaView = view?.drawingDetectView,
+              drawingAreaView.areaFrame.width > 0 else {
+            return nil
+        }
+        let areaFrame = drawingAreaView.areaView.frame
+        let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
+        return .init(x: areaFrame.origin.x,
+                     y: convertY,
+                     width: areaFrame.width,
+                     height: areaFrame.height)
+    }
+
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        var areaRect: CGRect?
+        let areaRect: CGRect? = getAreaRectScreenShot(screen)
         view?.drawingDetectView.isHidden = true
-        if let drawingAreaView = view?.drawingDetectView, drawingAreaView.areaFrame.width > 0 {
-            let areaFrame = drawingAreaView.areaView.frame
-            let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
-            areaRect = .init(x: areaFrame.origin.x,
-                             y: convertY,
-                             width: areaFrame.width,
-                             height: areaFrame.height)
-        }
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self = self else { return }
             self.clearDrawings()

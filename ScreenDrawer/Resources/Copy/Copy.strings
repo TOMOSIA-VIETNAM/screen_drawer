@@ -35,5 +35,6 @@
 "screenshot.notification.success.clipboard" = "Screenshot copied to clipboard";
 "screenshot.notification.error" = "Unable to save screenshot";
 "screenshot.locationPicker.title" = "Select a folder to save Screenshots in";
+"recording.notification.success" = "Recording saved to %@";
 
 "error.unknownScreenName" = "Screen";

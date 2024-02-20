@@ -21,7 +21,7 @@ final class ActionRadioButton: BaseRadioButton<DrawingViewModel.Action> {
         didSet { reloadStyle() }
     }
 
-    private let imageView: NSImageView = create {
+    let imageView: NSImageView = create {
         $0.imageAlignment = .alignCenter
         $0.imageScaling = .scaleProportionallyDown
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -56,6 +56,7 @@ final class ActionRadioButton: BaseRadioButton<DrawingViewModel.Action> {
             case .editBrush: imageView.image = Image.Shape.editBrush
             case .setting: imageView.image = Image.Shape.setting
             case .save: imageView.image = Image.Shape.save
+            case .record: imageView.image = Image.Shape.record
             case .none: imageView.image = nil
             }
         } else {
@@ -65,6 +66,7 @@ final class ActionRadioButton: BaseRadioButton<DrawingViewModel.Action> {
             case .editBrush: imageView.image = Image.Shape.editBrush
             case .setting: imageView.image = Image.Shape.setting
             case .save: imageView.image = Image.Shape.save
+            case .record: imageView.image = Image.Shape.record
             case .none: imageView.image = nil
             }
         }
