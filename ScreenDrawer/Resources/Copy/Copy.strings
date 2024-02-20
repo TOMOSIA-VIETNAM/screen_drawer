@@ -22,7 +22,7 @@
 "info.shortcut.screenshot.info" = "Save a screenshot to ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
-"info.shortcut.recording" = "⌘R";
+"info.shortcut.recording" = "⌥R";
 "info.shortcut.recording.info" = "Record screen to ";
 
 "drawing.undo.drawAction" = "Draw %@ on %@";

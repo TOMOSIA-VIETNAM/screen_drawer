@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppDelegate.shared.onClickShowSreenDraw()
         }
 
-        recordingHotKey = HotKey(key: .r, modifiers: [.command])
+        recordingHotKey = HotKey(key: .r, modifiers: [.option])
         recordingHotKey?.keyDownHandler = {
             NotificationCenter.recordButtonPressed.send()
         }
