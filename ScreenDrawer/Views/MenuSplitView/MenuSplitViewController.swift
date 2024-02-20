@@ -26,7 +26,7 @@ class MenuSplitViewController: NSSplitViewController {
             sideBarVC.delegate = self
             let sidebarItem = NSSplitViewItem(viewController: sideBarVC)
             addSplitViewItem(sidebarItem)
-            updateContent(.premium)
+            updateContent(.settings)
         }
     }
 
@@ -34,12 +34,12 @@ class MenuSplitViewController: NSSplitViewController {
         let splitItem: NSSplitViewItem? = { [weak self] in
             guard let self = self else { return nil }
             switch value {
-            case .premium:
-                return NSSplitViewItem(viewController: self.premiumVC)
+//            case .premium:
+//                return NSSplitViewItem(viewController: self.premiumVC)
             case .settings:
                 return NSSplitViewItem(viewController: self.settingVC)
             case .close:
-                updateContent(.premium)
+                updateContent(.settings)
                 self.sideBarVC.sidebar.selectRowIndexes(.init(integer: 0),
                                                         byExtendingSelection: false)
                 self.view.isHidden = true
