@@ -36,7 +36,10 @@ class Renderable: NSView {
 
     func render() {
         let path = pathToRender()
-
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+        path.miterLimit = -10
+        path.flatness = 0.3
         fillColor?.setFill()
         strokeColor?.setStroke()
 
