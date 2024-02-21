@@ -17,7 +17,6 @@ final class DrawingViewModel: Watcher {
         case arrow, line, rect, circle, text
     }
 
-    var drawingCapture: Watchable<RenderableRect> = .init(RenderableRect(origin: .zero))
     let drawings: Watchable<[Renderable]> = .init([])
     let colorKeyboardKeyHandler: Handler<Int> = .init()
     let shapeKeyboardKeyHandler: Handler<Int> = .init()
@@ -32,6 +31,7 @@ final class DrawingViewModel: Watcher {
     var brushWidth: CGFloat = Constants.brushWidth
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
+    var drawingTranslating: Watchable<Renderable?> = .init(nil)
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
 
@@ -48,7 +48,13 @@ final class DrawingViewModel: Watcher {
         guard let view = view else { return }
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         isTracking.value = true
-        createNewPath(startingAt: currentMouseLocation)
+        drawingTranslating.value = drawings.value.first {
+            $0.path.contains(currentMouseLocation)
+        }
+
+        if drawingTranslating.value == nil {
+            createNewPath(startingAt: currentMouseLocation)
+        }
     }
 
     func mouseDragged(with event: NSEvent) {
@@ -57,21 +63,21 @@ final class DrawingViewModel: Watcher {
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         guard isTracking.value else { return }
 
-        if enableTranslation {
-            let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
-            drawings.value.last?.translate(by: delta)
+        let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
+
+        if let drawingTranslating = drawingTranslating.value {
+            drawingTranslating.translate(by: delta)
         } else {
             // Add a waypoint to the new path
             drawings.value.last?.mouseMoved(to: currentMouseLocation)
+            drawings.value.last?.isModified = enableModification.value
         }
 
-        drawings.value.last?.isModified = enableModification.value
         drawings.update()
     }
 
     func mouseUp(with event: NSEvent) {
         isTracking.value = false
-
         // If the last item was tiny, just undo drawing it.
         // This stops random clicks from appearing in the Undo stack
         if let count = drawings.value.last?.path.elementCount, count < 2 {
