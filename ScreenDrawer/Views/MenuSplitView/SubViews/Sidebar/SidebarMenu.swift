@@ -11,7 +11,7 @@ import Cocoa
 enum SidebarMenu: String, CaseIterable {
     // MARK: Item Title
 
-    case premium = "Premium"
+//    case premium = "Premium"
     case settings = "Settings"
     case close = "Close"
 
@@ -19,8 +19,8 @@ enum SidebarMenu: String, CaseIterable {
 
     var icon: NSImage {
         switch self {
-        case .premium:
-            return NSImage(named: "iconLock")!
+//        case .premium:
+//            return NSImage(named: "iconLock")!
         case .settings:
             return NSImage(named: "iconSettings")!
         case .close:

@@ -53,15 +53,20 @@ final class InfoView: NSVisualEffectView, Watcher {
         add(shortcutStyle(Copy("info.shortcut.slash")), descriptionStyle(Copy("info.shortcut.slash.info")))
         add(shortcutStyle(Copy("info.shortcut.opt_slash")), descriptionStyle(Copy("info.shortcut.opt_slash.info")))
         add(shortcutStyle(Copy("info.shortcut.hide")), descriptionStyle(Copy("info.shortcut.hide.info")))
+        let recordingLabel = add(shortcutStyle(Copy("info.shortcut.recording")), recordingDescription()).1
         add(shortcutStyle(Copy("info.shortcut.quit")), descriptionStyle(Copy("info.shortcut.quit.info")))
         add(shortcutStyle(Copy("info.shortcut.screenshot.clipboard")), descriptionStyle(Copy("info.shortcut.screenshot.clipboard.info")))
         let screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1
+
+
         add(shortcutStyle(Copy("info.shortcut.esc")), descriptionStyle(Copy("info.shortcut.esc.info")), customSpace: 30)
 
         Screenshotter.shared.screenshotLocationChangedHandler.value(self) { [weak self] in
             guard let self = self else { return }
             screenshotLabel.textStorage?.setAttributedString(self.screenshotDescription().attributedString)
+            recordingLabel.textStorage?.setAttributedString(self.recordingDescription().attributedString)
             screenshotLabel.invalidateIntrinsicContentSize()
+            recordingLabel.invalidateIntrinsicContentSize()
         }
 
         addSubview(mainStack)
@@ -80,6 +85,13 @@ final class InfoView: NSVisualEffectView, Watcher {
         let screenshotDescriptionPrefix = descriptionStyle(Copy("info.shortcut.screenshot.info", screenshotLocation))
         let finalString = screenshotDescriptionPrefix + linkStyle(screenshotLocation, Links.saveLocation.rawValue)
         Log("Screenshot URL updated:", finalString.attributedString.string)
+        return finalString
+    }
+
+    private func recordingDescription() -> AttributedStringGenerator {
+        let screenshotLocation = Screenshotter.shared.screenshotDirectory?.pathByAddingTildeIfPossible ?? Copy("info.shortcut.screenshot.info.select")
+        let screenshotDescriptionPrefix = descriptionStyle(Copy("info.shortcut.recording.info", screenshotLocation))
+        let finalString = screenshotDescriptionPrefix + linkStyle(screenshotLocation, Links.saveLocation.rawValue)
         return finalString
     }
 

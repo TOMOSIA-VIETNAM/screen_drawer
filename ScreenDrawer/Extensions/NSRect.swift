@@ -13,7 +13,13 @@ extension NSRect {
         let screenHeight = NSScreen.screens.first?.frame.maxY ?? 0
         var flippedBounds = self
         flippedBounds.origin.y = screenHeight - maxY
+        return flippedBounds
+    }
 
+    var flippedWitoutMenuScreenBounds: NSRect {
+        let screenHeight = NSScreen.screens.first?.frame.maxY ?? 0
+        var flippedBounds = self
+        flippedBounds.origin.y = screenHeight - maxY + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
         return flippedBounds
     }
 }

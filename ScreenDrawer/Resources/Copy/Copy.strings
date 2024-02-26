@@ -22,6 +22,9 @@
 "info.shortcut.screenshot.info" = "Save a screenshot to ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
+"info.shortcut.recording" = "⌥R";
+"info.shortcut.recording.info" = "Record screen to ";
+
 "drawing.undo.drawAction" = "Draw %@ on %@";
 "drawing.undo.clearAction" = "Clear all drawings on %@";
 
@@ -35,5 +38,6 @@
 "screenshot.notification.success.clipboard" = "Screenshot copied to clipboard";
 "screenshot.notification.error" = "Unable to save screenshot";
 "screenshot.locationPicker.title" = "Select a folder to save Screenshots in";
+"recording.notification.success" = "Recording saved to %@";
 
 "error.unknownScreenName" = "Screen";

@@ -96,6 +96,15 @@ final class DrawingView: NSView, Watcher {
         return button
     }()
 
+    lazy var recordButton: ActionRadioButton = {
+        let button = ActionRadioButton(item: .record)
+        button.tintColor = .clear
+        button.layer?.backgroundColor = NSColor.lightGray.cgColor
+        button.target = self
+        button.action = #selector(onTapRecordButton)
+        return button
+    }()
+
     var isEditingText = false
     override var mouseDownCanMoveWindow: Bool { return false }
     override var acceptsFirstResponder: Bool { return true }
@@ -148,6 +157,7 @@ final class DrawingView: NSView, Watcher {
         fontListView.tableView.reloadData()
 
         actionsRadioGroup.stack.addArrangedSubview(saveButton)
+        actionsRadioGroup.stack.addArrangedSubview(recordButton)
 
         NSLayoutConstraint.activate(
             shortcutView.centerXAnchor.constraint(equalTo: centerXAnchor),
@@ -207,6 +217,10 @@ final class DrawingView: NSView, Watcher {
 
     @objc private func onTapSaveButton() {
         NotificationCenter.saveButtonPressed.send()
+    }
+
+    @objc func onTapRecordButton() {
+        NotificationCenter.recordButtonPressed.send()
     }
 
     @objc private func onTapSettingButton() {

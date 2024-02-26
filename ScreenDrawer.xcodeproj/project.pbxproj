@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 52;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -61,6 +61,7 @@
 		2B8C309C2B5926CA002710FC /* NSRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309B2B5926CA002710FC /* NSRect.swift */; };
 		2B8C309F2B592704002710FC /* WindowList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309E2B592704002710FC /* WindowList.swift */; };
 		2B8F256F2B69E07100A641FF /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8F256E2B69E07100A641FF /* MainWindowController.swift */; };
+		2BAC38FA2B833DF8008EC93E /* ScreenRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -177,6 +178,8 @@
 		2B8C309B2B5926CA002710FC /* NSRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSRect.swift; sourceTree = "<group>"; };
 		2B8C309E2B592704002710FC /* WindowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowList.swift; sourceTree = "<group>"; };
 		2B8F256E2B69E07100A641FF /* MainWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
+		2BAC38F52B830A23008EC93E /* ScreenDrawerDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScreenDrawerDebug.entitlements; sourceTree = "<group>"; };
+		2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecorder.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -511,6 +514,7 @@
 				554F19182250B8D400BB04C7 /* NotificationDelegate.swift */,
 				55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */,
 				55F17E76225436D400F9E1D3 /* Cache.swift */,
+				2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -553,6 +557,7 @@
 		55E785E4222DE90D00A91D79 /* ScreenDrawer */ = {
 			isa = PBXGroup;
 			children = (
+				2BAC38F52B830A23008EC93E /* ScreenDrawerDebug.entitlements */,
 				2B8C309D2B5926F8002710FC /* Models */,
 				55E785F7222DF92600A91D79 /* Dependencies */,
 				550B421E231758C900ABC417 /* Application.swift */,
@@ -628,6 +633,7 @@
 				55E785DE222DE90D00A91D79 /* Sources */,
 				55E785DF222DE90D00A91D79 /* Frameworks */,
 				55E785E0222DE90D00A91D79 /* Resources */,
+				2B4A695C2B84472900CAC60A /* Reset Permission  */,
 			);
 			buildRules = (
 			);
@@ -721,6 +727,27 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		2B4A695C2B84472900CAC60A /* Reset Permission  */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Reset Permission ";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\nif [ \"$CONFIGURATION\" == \"DEBUG\" ]; then\n    tccutil reset ScreenCapture\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		55E785DE222DE90D00A91D79 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -773,6 +800,7 @@
 				550189A32235C4D4000E4EC1 /* RenderableRect.swift in Sources */,
 				5501899D2234E062000E4EC1 /* Circle.swift in Sources */,
 				55E78603222DF98600A91D79 /* Watcher.swift in Sources */,
+				2BAC38FA2B833DF8008EC93E /* ScreenRecorder.swift in Sources */,
 				0446D8D32B3D1C880095A107 /* Font.swift in Sources */,
 				55A840B822489E50009093B8 /* RadioButton.swift in Sources */,
 				0445181C2B3C1501000DE79D /* NSColor.swift in Sources */,
@@ -951,7 +979,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawer.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawerDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Manual;
@@ -983,11 +1011,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ScreenDrawer/ScreenDrawer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = P3NCHL3A68;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ScreenDrawer/Resources/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
