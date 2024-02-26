@@ -69,7 +69,7 @@ final class DrawingViewModel: Watcher {
         let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
 
         if let drawingTranslating = drawingTranslating.value {
-            drawingTranslating.translate(by: delta)
+            drawingTranslating.translate(by: delta)	
         } else {
             // Add a waypoint to the new path
             drawings.value.last?.mouseMoved(to: currentMouseLocation)
@@ -232,7 +232,7 @@ private extension DrawingViewModel {
         if !screenRecorder.isRecording.value {
             DispatchQueue.global(qos: .default).async { [weak self] in
                 guard let self = self else { return }
-                screenRecorder.record(rect: areaRect, displayId: displayId)
+                self.screenRecorder.record(rect: areaRect, displayId: displayId)
             }
         } else {
             screenRecorder.stop()

@@ -11,6 +11,7 @@ import Cocoa
 extension NSView {
     func addDashedBorder(color: NSColor, lineWidth: CGFloat, offset: CGPoint) {
         let shapeLayer: CAShapeLayer = CAShapeLayer()
+        shapeLayer.name = "DashedBorder"
         let frameSize = frame.size
         let shapeRect = CGRect(x: offset.x, y: offset.y, width: frameSize.width - offset.x, height: frameSize.height - offset.y)
 
@@ -23,6 +24,10 @@ extension NSView {
         shapeLayer.lineDashPattern = [10, 3]
         shapeLayer.path = NSBezierPath(roundedRect: shapeRect, xRadius: 5, yRadius: 5).cgPath
         layer?.insertSublayer(shapeLayer, below: nil)
+    }
+
+    func removeDashedBorder() {
+        layer?.sublayers?.filter { $0.name == "DashedBorder" }.forEach { $0.removeFromSuperlayer() }
     }
 
     func addHoleView(frame: CGRect) {

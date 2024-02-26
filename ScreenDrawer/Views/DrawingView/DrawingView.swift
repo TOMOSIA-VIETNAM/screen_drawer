@@ -293,6 +293,10 @@ final class DrawingView: NSView, Watcher {
                     $0.setFrameOrigin(currentMouseLocation)
                 }
             }
+
+            if $0 is RenderableRect {
+                addSubview($0, positioned: .below, relativeTo: shortcutView)
+            }
         }
     }
 
