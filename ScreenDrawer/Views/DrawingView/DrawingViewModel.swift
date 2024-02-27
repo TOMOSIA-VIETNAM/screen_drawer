@@ -32,6 +32,7 @@ final class DrawingViewModel: Watcher {
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
     var drawingTranslating: Watchable<Renderable?> = .init(nil)
+    var drawingResizing: Watchable<RenderableRect?> = .init(nil)
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
     private let screenRecorder = ScreenRecorder()
@@ -51,6 +52,21 @@ final class DrawingViewModel: Watcher {
         guard let view = view else { return }
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         isTracking.value = true
+
+        if event.clickCount == 2 {
+            drawingResizing.value = (drawings.value.first { drawing in
+                drawing.path.contains(currentMouseLocation)
+            } as? RenderableRect)
+            drawingResizing.value?.hiddenResizeView(false)
+            return
+        }
+
+        if drawingResizing.value != nil {
+            drawingResizing.value?.hiddenResizeView(true)
+            drawingResizing.value = nil
+            return
+        }
+
         drawingTranslating.value = drawings.value.first {
             $0.path.contains(currentMouseLocation)
         }
@@ -69,7 +85,7 @@ final class DrawingViewModel: Watcher {
         let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
 
         if let drawingTranslating = drawingTranslating.value {
-            drawingTranslating.translate(by: delta)	
+            drawingTranslating.translate(by: delta)
         } else {
             // Add a waypoint to the new path
             drawings.value.last?.mouseMoved(to: currentMouseLocation)

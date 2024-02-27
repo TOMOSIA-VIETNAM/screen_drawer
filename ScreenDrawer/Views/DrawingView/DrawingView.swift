@@ -294,7 +294,7 @@ final class DrawingView: NSView, Watcher {
                 }
             }
 
-            if $0 is RenderableRect {
+            if $0 is RenderableRect && $0.superview == nil {
                 addSubview($0, positioned: .below, relativeTo: shortcutView)
             }
         }

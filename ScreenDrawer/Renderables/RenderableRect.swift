@@ -47,7 +47,12 @@ final class RenderableRect: Renderable {
         super.translate(by: distance)
         origin.x += distance.x
         origin.y += distance.y
-        print(bounds)
+        let pathBounds = path.bounds
+        let frame = CGRect(x: pathBounds.origin.x - parentPadding,
+                           y: pathBounds.origin.y - parentPadding,
+                           width: pathBounds.size.width + (2 * parentPadding),
+                           height: pathBounds.size.height + (2 * parentPadding))
+        setFrameOrigin(frame.origin)
     }
 
     var resizeFrame: CGRect = .zero
@@ -63,9 +68,9 @@ final class RenderableRect: Renderable {
 
     var resizeView: ResizeView = create {
         $0.wantsLayer = true
-        $0.layer?.borderColor = NSColor.white.withAlphaComponent(0).cgColor
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.layer?.masksToBounds = false
+        $0.canChangeCursor = false
     }
 
     private var leftBottomDotView: DotView = create {
@@ -100,10 +105,23 @@ final class RenderableRect: Renderable {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    func hiddenResizeView(_ isHidden: Bool) {
+        resizeView.isHidden = isHidden
+        resizePanGesture.isEnabled = !isHidden
+    }
+
+    override func layout() {
+        super.layout()
+        let frame = resizeView.frame
+        updateNewFrame(frame)
+        updateDashBorder()
+        updateDotView(frame)
+	    }
+
     func setup() {
+        hiddenResizeView(true)
         wantsLayer = true
         resizePanGesture.target = self
-        resizeView.layer?.borderWidth = 1
         resizeView.addGestureRecognizer(resizePanGesture)
         resizeView.frame = resizeFrame
         addSubview(resizeView)
@@ -120,8 +138,6 @@ final class RenderableRect: Renderable {
                            height: frame.height - (2 * childPadding))
         print("Layout Frame \(frame)")
         updateNewFrame(frame)
-        updateDashBorder()
-        updateDotView(frame)
     }
 
     private func updateDashBorder() {
@@ -148,7 +164,7 @@ final class RenderableRect: Renderable {
 
     @objc private func resizePanGesture(_ sender: NSPanGestureRecognizer) {
         sender.location(in: resizeView)
-        
+
         let translation = sender.translation(in: resizeView)
         switch sender.state {
         case .began:
@@ -158,9 +174,15 @@ final class RenderableRect: Renderable {
         case .changed:
             resizeView(for: resizeType, with: translation)
         case .ended:
-            render()
             resizeFrame = resizeView.frame
             newFrame = nil
+            let rect = NSRect(x: frame.origin.x + parentPadding,
+                              y: frame.origin.y + parentPadding,
+                              width: frame.width - (2 * parentPadding),
+                              height: frame.height - (2 * parentPadding))
+            path = NSBezierPath(roundedRect: rect,
+                                xRadius: 2,
+                                yRadius: 2)
         default:
             resizeType = .none
         }
@@ -226,14 +248,6 @@ final class RenderableRect: Renderable {
                        width: newFrame.size.width + (2 * childPadding),
                        height: newFrame.size.height + (2 * childPadding))
         layoutFrame()
-        path = NSBezierPath(roundedRect: NSRect.init(x: frame.origin.x + parentPadding,
-                                                     y: frame.origin.y + parentPadding,
-                                                     width: frame.width - (2 * parentPadding),
-                                                     height: frame.height - (2 * parentPadding)),
-                            xRadius: 2,
-                            yRadius: 2)
-        
-        
     }
 }
 
