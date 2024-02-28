@@ -6,11 +6,10 @@
 //  Copyright © 2019 Max Chuquimia. All rights reserved.
 //
 
-import Foundation
 import Cocoa
+import Foundation
 
 final class RenderableRect: Renderable {
-
     var isHighlight: Bool = true
     var origin: CGPoint
 
@@ -21,17 +20,27 @@ final class RenderableRect: Renderable {
     required init(origin: CGPoint) {
         self.origin = origin
         super.init(path: NSBezierPath())
-
         lineWidth = 1
     }
-    
+
     required init?(coder: NSCoder) {
         die()
     }
 
+    override func setup() {
+        super.setup()
+
+        [leftBottomDotView, leftCenterDotView, leftTopDotView,
+         topCenterDotView, bottomCenterDotView, rightTopDotView,
+         rightCenterDotView, rightBottomDotView]
+            .forEach { self.resizeView.addSubview($0) }
+    }
+
     override func mouseMoved(to point: CGPoint) {
+        path = NSBezierPath(roundedRect: NSRect.from(start: origin, diagonallyOpposite: point),
+                            xRadius: 2,
+                            yRadius: 2)
         super.mouseMoved(to: point)
-        path = NSBezierPath(roundedRect: NSRect.from(start: origin, diagonallyOpposite: point), xRadius: 2, yRadius: 2)
     }
 
     override func translate(by distance: CGPoint) {
@@ -40,4 +49,8 @@ final class RenderableRect: Renderable {
         origin.y += distance.y
     }
 
+    override func resize(rect: CGRect) {
+        super.resize(rect: rect)
+        path = NSBezierPath(rect: rect)
+    }
 }

@@ -25,17 +25,44 @@ final class RenderableCircle: Renderable {
         die()
     }
 
-    override func mouseMoved(to point: CGPoint) {
-        super.mouseMoved(to: point)
+    override func setup() {
+        super.setup()
+        wantsLayer = true
 
+        [leftBottomDotView, leftTopDotView, rightTopDotView, rightBottomDotView]
+            .forEach { self.resizeView.addSubview($0) }
+    }
+
+    override func mouseMoved(to point: CGPoint) {
         let radius = Math.Line(from: center, to: point).length
         let circle = Math.Circle(center: center, radius: radius)
         path = NSBezierPath(ovalIn: circle.frame)
+
+        super.mouseMoved(to: point)
     }
 
     override func translate(by distance: CGPoint) {
         super.translate(by: distance)
         center.x += distance.x
         center.y += distance.y
+    }
+
+    override func resize(rect: CGRect) {
+        super.resize(rect: rect)
+
+        let newCenter = NSPoint(x: rect.midX, y: rect.midY)
+
+        let toPoint: NSPoint = rect.width > rect.height ? .init(x: rect.midX, y: rect.maxY) : .init(x: rect.maxX, y: rect.midY)
+
+        let radius = Math.Line(from: newCenter, to: toPoint).length
+        let circle = Math.Circle(center: newCenter, radius: radius)
+        path = NSBezierPath(ovalIn: circle.frame)
+    }
+
+    override func hiddenResizeView(_ isHidden: Bool) {
+        super.hiddenResizeView(isHidden)
+        if !isHidden {
+            super.mouseMoved(to: CGPoint(x: 1, y: 1))
+        }
     }
 }

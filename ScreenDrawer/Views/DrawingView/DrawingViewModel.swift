@@ -32,6 +32,7 @@ final class DrawingViewModel: Watcher {
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
     var drawingTranslating: Watchable<Renderable?> = .init(nil)
+    var drawingResizing: Watchable<Renderable?> = .init(nil)
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
     private let screenRecorder = ScreenRecorder()
@@ -51,12 +52,36 @@ final class DrawingViewModel: Watcher {
         guard let view = view else { return }
         currentMouseLocation = view.convert(event.locationInWindow, from: nil)
         isTracking.value = true
-        drawingTranslating.value = drawings.value.first {
-            $0.path.contains(currentMouseLocation)
+
+        if event.clickCount == 2 {
+            handleDoubleClick()
+            return
         }
+
+        if drawingResizing.value != nil {
+            drawingResizing.value?.hiddenResizeView(true)
+            drawingResizing.value = nil
+            return
+        }
+
+        drawingTranslating.value = findDrawingToTranslate()
 
         if drawingTranslating.value == nil {
             createNewPath(startingAt: currentMouseLocation)
+        }
+    }
+
+    private func handleDoubleClick() {
+        let drawingResize = findDrawingToTranslate()
+        if drawingResize is RenderableRect || drawingResize is RenderableCircle {
+            drawingResizing.value = drawingResize
+            drawingResizing.value?.hiddenResizeView(false)
+        }
+    }
+
+    private func findDrawingToTranslate() -> Renderable? {
+        return drawings.value.first {
+            $0.intersects(point: currentMouseLocation)
         }
     }
 
@@ -232,7 +257,7 @@ private extension DrawingViewModel {
         if !screenRecorder.isRecording.value {
             DispatchQueue.global(qos: .default).async { [weak self] in
                 guard let self = self else { return }
-                screenRecorder.record(rect: areaRect, displayId: displayId)
+                self.screenRecorder.record(rect: areaRect, displayId: displayId)
             }
         } else {
             screenRecorder.stop()
