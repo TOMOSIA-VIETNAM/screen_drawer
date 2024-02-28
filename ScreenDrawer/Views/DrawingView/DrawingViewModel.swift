@@ -32,7 +32,7 @@ final class DrawingViewModel: Watcher {
     var currentMouseLocation: CGPoint = .zero
     var undoManager: UndoManager
     var drawingTranslating: Watchable<Renderable?> = .init(nil)
-    var drawingResizing: Watchable<RenderableRect?> = .init(nil)
+    var drawingResizing: Watchable<Renderable?> = .init(nil)
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
     private let screenRecorder = ScreenRecorder()
@@ -54,10 +54,7 @@ final class DrawingViewModel: Watcher {
         isTracking.value = true
 
         if event.clickCount == 2 {
-            drawingResizing.value = (drawings.value.first { drawing in
-                drawing.path.contains(currentMouseLocation)
-            } as? RenderableRect)
-            drawingResizing.value?.hiddenResizeView(false)
+            handleDoubleClick()
             return
         }
 
@@ -67,12 +64,24 @@ final class DrawingViewModel: Watcher {
             return
         }
 
-        drawingTranslating.value = drawings.value.first {
-            $0.path.contains(currentMouseLocation)
-        }
+        drawingTranslating.value = findDrawingToTranslate()
 
         if drawingTranslating.value == nil {
             createNewPath(startingAt: currentMouseLocation)
+        }
+    }
+
+    private func handleDoubleClick() {
+        let drawingResize = findDrawingToTranslate()
+        if drawingResize is RenderableRect || drawingResize is RenderableCircle {
+            drawingResizing.value = drawingResize
+            drawingResizing.value?.hiddenResizeView(false)
+        }
+    }
+
+    private func findDrawingToTranslate() -> Renderable? {
+        return drawings.value.first {
+            $0.intersects(point: currentMouseLocation)
         }
     }
 

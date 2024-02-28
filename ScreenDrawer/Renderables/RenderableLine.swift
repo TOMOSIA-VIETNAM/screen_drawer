@@ -14,7 +14,8 @@ final class RenderableLine: Renderable {
     }
 
     let isArrow: Bool
-    
+    var interpolationPoints = [CGPoint]()
+
     private var arrowHead = NSBezierPath()
 
     override var actionName: String {
@@ -28,6 +29,7 @@ final class RenderableLine: Renderable {
     override var autoRespondsToFill: Bool { false }
 
     required init(origin: CGPoint, isArrow: Bool) {
+        interpolationPoints = [origin]
         self.isArrow = isArrow
         let newPath = NSBezierPath()
         newPath.move(to: origin)
@@ -100,7 +102,14 @@ final class RenderableLine: Renderable {
 
     override func mouseMoved(to point: CGPoint) {
         super.mouseMoved(to: point)
-        path.line(to: point)
+
+        if isArrow {
+            path.line(to: point)
+        } else {
+            interpolationPoints.append(point)
+            path.removeAllPoints()
+            path.interpolatePointsWithHermite(interpolationPoints: interpolationPoints)
+        }
     }
 
     override func pathToRender() -> NSBezierPath {
