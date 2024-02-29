@@ -94,7 +94,9 @@ final class DrawingViewModel: Watcher {
         let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
 
         if let drawingTranslating = drawingTranslating.value {
-            drawingTranslating.translate(by: delta)
+            if drawingTranslating.intersects(point: currentMouseLocation) {
+                drawingTranslating.translate(by: delta)
+            }
         } else {
             // Add a waypoint to the new path
             drawings.value.last?.mouseMoved(to: currentMouseLocation)
@@ -252,7 +254,7 @@ private extension DrawingViewModel {
         guard let screen = view?.window?.screen else { return }
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        var areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
+        let areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
 
         if !screenRecorder.isRecording.value {
             DispatchQueue.global(qos: .default).async { [weak self] in
@@ -332,6 +334,10 @@ extension DrawingViewModel {
         }
         drawings.value.removeAll(where: { $0 === drawing })
 
+        if drawing == drawingResizing.value {
+            clearDrawingResizing()
+        }
+
         undoManager.registerUndo(withTarget: self) { (self) in
             self.append(drawing: drawing)
         }
@@ -343,7 +349,7 @@ extension DrawingViewModel {
         let backup = drawings.value
         drawings.value.compactMap { $0 as? RenderableText }.forEach { $0.removeFromSuperview() }
         drawings.value = []
-
+        clearDrawingResizing()
         undoManager.registerUndo(withTarget: self) { (self) in
             self.restore(drawings: backup)
         }
@@ -367,5 +373,12 @@ extension DrawingViewModel {
 
     var screenName: String {
         view?.window?.screen?.displayName ?? Copy("error.unknownScreenName")
+    }
+}
+
+extension DrawingViewModel {
+    func clearDrawingResizing() {
+        drawingResizing.value?.removeFromSuperview()
+        drawingResizing.value = nil
     }
 }
