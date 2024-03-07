@@ -161,7 +161,7 @@ final class Screenshotter: Watcher {
 
         if result == .OK, let url = openPanel.url {
             do {
-                let data = try url.bookmarkData()
+                let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
                 Persistence.screenshotBookmark.value = data
                 screenshotLocationChangedHandler.send()
             } catch {
@@ -177,7 +177,7 @@ final class Screenshotter: Watcher {
         guard let bookmark = Persistence.screenshotBookmark.value else { return nil }
         do {
             var isStale: Bool = false
-            let url = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale)
+            let url = try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, bookmarkDataIsStale: &isStale)
             if isStale == true {
                 LogError("Bookmark is stale!")
                 return nil
