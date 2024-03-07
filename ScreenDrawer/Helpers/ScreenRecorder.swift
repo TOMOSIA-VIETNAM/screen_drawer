@@ -52,6 +52,7 @@ final class ScreenRecorder: NSObject {
         }
 
         var screenshotDirectory = Screenshotter.shared.screenshotDirectory
+        _ = screenshotDirectory?.startAccessingSecurityScopedResource()
 
         if screenshotDirectory == nil {
             DispatchQueue.main.async {
@@ -67,6 +68,7 @@ final class ScreenRecorder: NSObject {
             .appendingPathComponent("ScreenDraw Recording \(Date().as(.screenshot))")
             .appendingPathExtension("mov")
 
+        screenshotDirectory?.stopAccessingSecurityScopedResource()
         session.commitConfiguration()
         session.startRunning()
         output.startRecording(to: videoUrl, recordingDelegate: self)
