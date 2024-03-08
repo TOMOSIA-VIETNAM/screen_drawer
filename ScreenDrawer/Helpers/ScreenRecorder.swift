@@ -15,7 +15,7 @@ final class ScreenRecorder: NSObject {
     private let output = AVCaptureMovieFileOutput()
     private let session = AVCaptureSession()
     var isRecording: Watchable<Bool> = .init(false)
-
+    var screenshotDirectory: URL?
     override init() {
         super.init()
     }
@@ -51,24 +51,24 @@ final class ScreenRecorder: NSObject {
             session.addOutput(output)
         }
 
-        var screenshotDirectory = Screenshotter.shared.screenshotDirectory
-        _ = screenshotDirectory?.startAccessingSecurityScopedResource()
+        screenshotDirectory = Screenshotter.shared.screenshotDirectory
 
         if screenshotDirectory == nil {
-            DispatchQueue.main.async {
-                screenshotDirectory = Screenshotter.shared.showLocationPicker()
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.screenshotDirectory = Screenshotter.shared.showLocationPicker()
             }
         }
         guard let directory = screenshotDirectory else {
             LogError("Not Find path")
             return
         }
+        _ = directory.startAccessingSecurityScopedResource()
 
         let videoUrl = directory
             .appendingPathComponent("ScreenDraw Recording \(Date().as(.screenshot))")
             .appendingPathExtension("mov")
 
-        screenshotDirectory?.stopAccessingSecurityScopedResource()
         session.commitConfiguration()
         session.startRunning()
         output.startRecording(to: videoUrl, recordingDelegate: self)
@@ -82,6 +82,7 @@ final class ScreenRecorder: NSObject {
         if let input = input {
             session.removeInput(input)
         }
+        screenshotDirectory?.stopAccessingSecurityScopedResource()
         isRecording.send(false)
     }
 }
