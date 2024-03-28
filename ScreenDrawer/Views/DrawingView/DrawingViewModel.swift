@@ -178,14 +178,17 @@ private extension DrawingViewModel {
     }
 
     func escapePressed() {
-        view?.drawingDetectView.isHidden = true
-        view?.drawingDetectView.areaFrame = .zero
-
-        if drawings.value.isEmpty {
-            clearUndoHistory()
+        if selectedAction == .screenshot {
+            //            view?.drawingDetectView.isHidden = true
+            //            view?.drawingDetectView.areaFrame = .zero
+            view?.displayAreaDrawingView(false)
         } else {
-            // Clear the drawings
-            clearDrawings()
+            if drawings.value.isEmpty {
+                clearUndoHistory()
+            } else {
+                // Clear the drawings
+                clearDrawings()
+            }
         }
     }
 

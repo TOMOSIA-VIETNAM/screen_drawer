@@ -144,6 +144,11 @@ class Renderable: NSView {
     }
 
     func hiddenResizeView(_ isHidden: Bool) {
+        if !isHidden {
+            superview?.bringSubviewToFront(self)
+        }else {
+            superview?.bringSubviewToBehind(self)
+        }
         resizeView.isHidden = isHidden
         resizePanGesture.isEnabled = !isHidden
     }
