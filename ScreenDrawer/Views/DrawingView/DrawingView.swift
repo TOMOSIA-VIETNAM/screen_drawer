@@ -209,7 +209,7 @@ final class DrawingView: NSView, Watcher {
                 self.drawingDetectView.frame = self.frame
                 self.drawingDetectView.updateNewFrame(self.areaDrawingView.areaFrame)
                 self.drawingDetectView.isHidden = false
-                self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
+                self.addSubview(self.drawingDetectView, positioned: .above, relativeTo: self)
                 self.areaDrawingView.reset()
             }
         }
@@ -326,7 +326,7 @@ final class DrawingView: NSView, Watcher {
 
     func displayAreaDrawingView(_ isShow: Bool) {
         if areaDrawingView.superview == nil {
-            addSubview(areaDrawingView, positioned: .below, relativeTo: self)
+            addSubview(areaDrawingView, positioned: .above, relativeTo: self)
             NSLayoutConstraint.activate(
                 areaDrawingView.constraintsFillingSuperview()
             )
