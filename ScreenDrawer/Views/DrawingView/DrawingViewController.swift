@@ -76,14 +76,14 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func mouseDragged(with event: NSEvent) {
         super.mouseDragged(with: event)
-        let topView = canvas.hitTest(event.locationInWindow)
-        if canvas.drawingDetectView.isHidden {
-            model.mouseDragged(with: event)
-            canvas.updateBrush(for: event)
-        } else if topView == canvas.drawingDetectView.areaView {
-            model.mouseDragged(with: event)
-            canvas.updateBrush(for: event)
-        }
+//        let topView = canvas.hitTest(event.locationInWindow)
+//        if canvas.drawingDetectView.isHidden {
+        model.mouseDragged(with: event)
+        canvas.updateBrush(for: event)
+//        } else if topView == canvas.drawingDetectView.areaView {
+//            model.mouseDragged(with: event)
+//            canvas.updateBrush(for: event)
+//        }
     }
 
     override func mouseMoved(with event: NSEvent) {

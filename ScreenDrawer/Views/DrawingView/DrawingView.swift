@@ -290,7 +290,7 @@ final class DrawingView: NSView, Watcher {
                 }
 
                 if renderText?.superview == nil {
-                    addSubview($0, positioned: .below, relativeTo: shortcutView)
+                    addSubview($0, positioned: .above, relativeTo: drawingDetectView)
                     renderText?.handleDoubleTapGesture(gesture: nil)
                     $0.setFrameOrigin(currentMouseLocation)
                 }
