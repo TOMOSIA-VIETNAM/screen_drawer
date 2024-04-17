@@ -95,7 +95,7 @@ final class DrawingViewModel: Watcher {
 
         if let drawingTranslating = drawingTranslating.value {
 //            if drawingTranslating.intersects(point: currentMouseLocation) {
-                drawingTranslating.translate(by: delta)
+            drawingTranslating.translate(by: delta)
 //            }
         } else {
             // Add a waypoint to the new path
@@ -179,9 +179,16 @@ private extension DrawingViewModel {
 
     func escapePressed() {
         if selectedAction == .screenshot {
-            //            view?.drawingDetectView.isHidden = true
-            //            view?.drawingDetectView.areaFrame = .zero
-            view?.displayAreaDrawingView(false)
+            guard let view = view else { return }
+            if !view.areaDrawingView.isHidden {
+                view.displayAreaDrawingView(false)
+                return
+            }
+
+            if !view.drawingDetectView.isHidden {
+                view.drawingDetectView.isHidden = true
+                view.drawingDetectView.areaFrame = .zero
+            }
         } else {
             if drawings.value.isEmpty {
                 clearUndoHistory()

@@ -206,13 +206,13 @@ final class DrawingView: NSView, Watcher {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 if self.drawingDetectView.superview == nil {
-                    self.addSubview(self.drawingDetectView, positioned: .above, relativeTo: self)
+                    self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: areaDrawingView)
                 }
-                self.displayAreaDrawingView(false)
                 self.drawingDetectView.frame = self.frame
                 self.drawingDetectView.updateNewFrame(self.areaDrawingView.areaFrame)
                 self.drawingDetectView.isHidden = false
                 self.areaDrawingView.reset()
+                self.displayAreaDrawingView(false)
             }
         }
     }
