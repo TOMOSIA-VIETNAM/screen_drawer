@@ -165,6 +165,11 @@ private extension DrawingViewController {
             showPickerColor()
         }
         model.selectedAction = action
+        if action != .none {
+            canvas.shapesRadioGroup.buttons.forEach({
+                $0.radioState = .normal
+            })
+        }
         guard isDidAppear else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }

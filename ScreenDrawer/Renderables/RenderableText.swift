@@ -159,6 +159,7 @@ extension RenderableText: NSTextViewDelegate {
         isEditing = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: .init(block: {
             self.didEndEditing?()
+            self.setFrameSize(self.textView.frame.size)
         }))
     }
 
