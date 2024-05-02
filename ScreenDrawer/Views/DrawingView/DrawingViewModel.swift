@@ -302,6 +302,8 @@ private extension DrawingViewModel {
             self.view?.drawingDetectView.areaFrame = .zero
             self.shapePressed(0)
         }
+        /// Reset flag after saved
+        view?.isShowBrushAgain = false
     }
 
     func copyScreenshotRequested() {

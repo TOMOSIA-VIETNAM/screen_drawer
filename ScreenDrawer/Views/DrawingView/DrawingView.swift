@@ -17,6 +17,8 @@ final class DrawingView: NSView, Watcher {
 
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
     var currentMouseLocation: CGPoint = .zero
+    //Flag to check and show Mouse dot
+    var isShowBrushAgain: Bool = false
 
     let colorsRadioGroup = RadioButtonGroup(options: [
         ColorRadioButton(item: .systemRed, title: ""),
@@ -213,6 +215,8 @@ final class DrawingView: NSView, Watcher {
                 self.drawingDetectView.isHidden = false
                 self.areaDrawingView.reset()
                 self.displayAreaDrawingView(false)
+                //Ready to save screenshot, show mouse dot again.
+                self.isShowBrushAgain = true
             }
         }
     }
