@@ -165,7 +165,8 @@ private extension DrawingViewController {
             showPickerColor()
         }
         model.selectedAction = action
-        if action != .none {
+        /// Only un-select when choose save action
+        if (action == .save) {
             canvas.shapesRadioGroup.buttons.forEach({
                 $0.radioState = .normal
             })
