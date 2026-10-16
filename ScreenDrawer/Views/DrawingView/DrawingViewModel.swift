@@ -261,6 +261,7 @@ private extension DrawingViewModel {
         let areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
 
         if !screenRecorder.isRecording.value {
+            view?.rememberSelectedArea()
             DispatchQueue.global(qos: .default).async { [weak self] in
                 guard let self = self else { return }
                 self.screenRecorder.record(rect: areaRect, displayId: displayId)
@@ -289,6 +290,7 @@ private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
         let areaRect: CGRect? = getAreaRectScreenShot(screen)
+        view?.rememberSelectedArea()
         view?.drawingDetectView.isHidden = true
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self = self else { return }

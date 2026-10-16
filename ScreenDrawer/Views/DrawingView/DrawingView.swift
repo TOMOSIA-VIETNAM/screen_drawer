@@ -211,8 +211,31 @@ final class DrawingView: NSView, Watcher {
                 self.drawingDetectView.isHidden = false
                 self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
                 self.areaDrawingView.reset()
+                self.rememberSelectedArea()
             }
         }
+    }
+
+    /// Shows the area selected last time instead of asking for a new one.
+    /// Returns `false` when there is nothing to restore (first use, an area is already shown, or it no longer fits this screen).
+    func restoreLastSelectedArea() -> Bool {
+        guard drawingDetectView.isHidden, let value = Persistence.lastSelectedArea.value else { return false }
+        let rect = NSRectFromString(value)
+        // The resize border sticks out of the screen when the area touches its edges (e.g. a full-screen window)
+        let border = drawingDetectView.borderWidth
+        guard !rect.isEmpty, bounds.insetBy(dx: -border, dy: -border).contains(rect) else { return false }
+
+        displayAreaDrawingView(false)
+        drawingDetectView.frame = frame
+        drawingDetectView.restore(selectionFrame: rect)
+        drawingDetectView.isHidden = false
+        addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
+        return true
+    }
+
+    func rememberSelectedArea() {
+        guard !drawingDetectView.isHidden else { return }
+        Persistence.lastSelectedArea.value = NSStringFromRect(drawingDetectView.selectionFrame)
     }
 
     @objc private func onTapSaveButton() {
