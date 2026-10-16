@@ -9,6 +9,7 @@
         <customObject id="-2" userLabel="File's Owner" customClass="SettingViewController" customModule="Screen_Draw" customModuleProvider="target">
             <connections>
                 <outlet property="saveFolderLabel" destination="lLK-Ro-ct5" id="duO-jn-u9o"/>
+                <outlet property="saveFolderTitleLabel" destination="afX-yW-JfQ" id="sF1-tL-a8x"/>
                 <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
             </connections>
         </customObject>

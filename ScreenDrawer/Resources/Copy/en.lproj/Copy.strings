@@ -41,3 +41,17 @@
 "recording.notification.success" = "Recording saved to %@";
 
 "error.unknownScreenName" = "Screen";
+
+"renderable.text.default" = "Text";
+
+"statusMenu.show" = "Show Screen Draw";
+"statusMenu.hide" = "Hide Screen Draw";
+"statusMenu.shortcuts" = "Show Shortcuts";
+"statusMenu.changeSaveFolder" = "Change Save Folder";
+"statusMenu.preferences" = "Preferences";
+"statusMenu.quit" = "Quit Screen Draw";
+
+"sidebar.settings" = "Settings";
+"sidebar.close" = "Close";
+
+"settings.saveFolder" = "Save Folder: ";

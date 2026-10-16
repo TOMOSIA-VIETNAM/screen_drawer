@@ -1,0 +1,73 @@
+"info.title" = "Screen Draw";
+"info.shortcut.esc" = "ESC";
+"info.shortcut.esc.info" = "Xoá toàn bộ nét vẽ\nNhấn khi đã xoá hết để ẩn Screen Draw";
+"info.shortcut.numbers" = "1 … 5";
+"info.shortcut.numbers.info" = "Chọn màu từ 1 đến 5";
+"info.shortcut.letters" = "LARCT";
+"info.shortcut.letters.info" = "Chọn Đường thẳng, Mũi tên, Hình chữ nhật, Hình tròn hoặc Chữ\nGiữ Space để di chuyển khi đang vẽ\nGiữ Shift khi vẽ để có thêm tuỳ chọn";
+"info.shortcut.backspace" = "⌫";
+"info.shortcut.backspace.info" = "Backspace để xoá nét vẽ trước đó";
+"info.shortcut.slash" = "/";
+"info.shortcut.slash.info" = "Bật/tắt thông báo này (được ghi nhớ)";
+"info.shortcut.opt_slash" = "⌥/";
+"info.shortcut.opt_slash.info" = "Bật/tắt thanh công cụ (được ghi nhớ)";
+"info.shortcut.hide" = "⌥⇥";
+"info.shortcut.hide.info" = "Hiện/Ẩn Screen Draw";
+"info.shortcut.quit" = "⌘Q";
+"info.shortcut.quit.info" = "Thoát Screen Draw";
+"info.shortcut.screenshot.clipboard" = "⌘C";
+"info.shortcut.screenshot.clipboard.info" = "Sao chép ảnh chụp vào bộ nhớ tạm ";
+"info.shortcut.screenshot" = "⌘S";
+"info.shortcut.screenshot.info" = "Lưu ảnh chụp màn hình vào ";
+"info.shortcut.screenshot.info.select" = ". . .";
+
+"info.shortcut.recording" = "⌥R";
+"info.shortcut.recording.info" = "Quay màn hình và lưu vào ";
+
+"drawing.undo.drawAction" = "Vẽ %@ trên %@";
+"drawing.undo.clearAction" = "Xoá toàn bộ nét vẽ trên %@";
+
+"renderable.type.line" = "Đường thẳng";
+"renderable.type.arrow" = "Mũi tên";
+"renderable.type.rectangle" = "Hình chữ nhật";
+"renderable.type.circle" = "Hình tròn";
+
+"toolbar.shape.arrow" = "Mũi tên (A)";
+"toolbar.shape.line" = "Đường thẳng (L)";
+"toolbar.shape.rect" = "Hình chữ nhật (R)";
+"toolbar.shape.circle" = "Hình tròn (C)";
+"toolbar.shape.text" = "Chữ (T)";
+"toolbar.action.screenshot" = "Chọn vùng chụp màn hình";
+"toolbar.action.editBrush" = "Cỡ nét vẽ";
+"toolbar.action.pickerColor" = "Màu tuỳ chỉnh";
+"toolbar.action.setting" = "Cài đặt";
+"toolbar.action.save" = "Lưu ảnh chụp (⌘S)";
+"toolbar.action.record" = "Quay màn hình (⌥R)";
+"toolbar.color.1" = "Đỏ (1)";
+"toolbar.color.2" = "Vàng (2)";
+"toolbar.color.3" = "Xanh lá (3)";
+"toolbar.color.4" = "Xanh dương (4)";
+"toolbar.color.5" = "Tím (5)";
+
+"screenshot.notification.title" = "Screen Draw";
+"screenshot.notification.success" = "Đã lưu ảnh chụp vào %@";
+"screenshot.notification.success.clipboard" = "Đã sao chép ảnh chụp vào bộ nhớ tạm";
+"screenshot.notification.error" = "Không thể lưu ảnh chụp";
+"screenshot.locationPicker.title" = "Chọn thư mục để lưu ảnh chụp";
+"recording.notification.success" = "Đã lưu bản ghi màn hình vào %@";
+
+"error.unknownScreenName" = "Màn hình";
+
+"renderable.text.default" = "Chữ";
+
+"statusMenu.show" = "Hiện Screen Draw";
+"statusMenu.hide" = "Ẩn Screen Draw";
+"statusMenu.shortcuts" = "Xem phím tắt";
+"statusMenu.changeSaveFolder" = "Đổi thư mục lưu";
+"statusMenu.preferences" = "Tuỳ chọn";
+"statusMenu.quit" = "Thoát Screen Draw";
+
+"sidebar.settings" = "Cài đặt";
+"sidebar.close" = "Đóng";
+
+"settings.saveFolder" = "Thư mục lưu: ";

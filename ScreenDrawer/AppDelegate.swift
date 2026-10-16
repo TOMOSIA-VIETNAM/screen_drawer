@@ -89,27 +89,27 @@ extension AppDelegate {
             image?.size = .init(width: 20, height: 20)
             button.image = image
 
-            showMenuItem.title = "Show ScreenDraw"
+            showMenuItem.title = Copy("statusMenu.show")
             showMenuItem.target = self
             showMenuItem.keyEquivalent = "⇥"
             showMenuItem.keyEquivalentModifierMask = .option
             showMenuItem.action = #selector(onClickShowSreenDraw)
 
-            shorcutsMenuItem.title = "Show Shortcuts"
+            shorcutsMenuItem.title = Copy("statusMenu.shortcuts")
             shorcutsMenuItem.target = self
             shorcutsMenuItem.action = #selector(onClickShortcut)
 
-            changeSaveMenuItem.title = "Change Save Folder"
+            changeSaveMenuItem.title = Copy("statusMenu.changeSaveFolder")
             changeSaveMenuItem.target = self
             changeSaveMenuItem.action = #selector(onClickChangeSaveFolder)
 
-            preferencesMenuItem.title = "Preferences"
+            preferencesMenuItem.title = Copy("statusMenu.preferences")
             preferencesMenuItem.target = self
             preferencesMenuItem.keyEquivalent = ","
             preferencesMenuItem.keyEquivalentModifierMask = .command
             preferencesMenuItem.action = #selector(onClickPreferences)
 
-            quitMenuItem.title = "Quit Screen Draw"
+            quitMenuItem.title = Copy("statusMenu.quit")
             quitMenuItem.keyEquivalent = "q"
             quitMenuItem.keyEquivalentModifierMask = .command
             quitMenuItem.target = self
@@ -133,7 +133,7 @@ extension AppDelegate {
             NotificationCenter.selectScreenDrawNotification.send()
         }
         isShowApp.toggle()
-        showMenuItem.title = isShowApp ? "Hide ScreenDraw" : "Show ScreenDraw"
+        showMenuItem.title = isShowApp ? Copy("statusMenu.hide") : Copy("statusMenu.show")
     }
 
     @objc func onClickShortcut() {
