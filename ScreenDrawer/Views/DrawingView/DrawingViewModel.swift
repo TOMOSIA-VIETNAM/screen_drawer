@@ -33,6 +33,8 @@ final class DrawingViewModel: Watcher {
     var undoManager: UndoManager
     var drawingTranslating: Watchable<Renderable?> = .init(nil)
     var drawingResizing: Watchable<Renderable?> = .init(nil)
+    /// The drawing created by the current mouseDown, if any. Drags only extend this drawing.
+    private var drawingInProgress: Renderable?
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
     private let screenRecorder = ScreenRecorder()
@@ -99,8 +101,8 @@ final class DrawingViewModel: Watcher {
             }
         } else {
             // Add a waypoint to the new path
-            drawings.value.last?.mouseMoved(to: currentMouseLocation)
-            drawings.value.last?.isModified = enableModification.value
+            drawingInProgress?.mouseMoved(to: currentMouseLocation)
+            drawingInProgress?.isModified = enableModification.value
         }
 
         drawings.update()
@@ -110,9 +112,10 @@ final class DrawingViewModel: Watcher {
         isTracking.value = false
         // If the last item was tiny, just undo drawing it.
         // This stops random clicks from appearing in the Undo stack
-        if let count = drawings.value.last?.path.elementCount, count < 2 {
+        if let count = drawingInProgress?.path.elementCount, count < 2 {
             undoManager.undo()
         }
+        drawingInProgress = nil
     }
 
     func mouseMoved(with event: NSEvent) {
@@ -237,6 +240,7 @@ private extension DrawingViewModel {
             }
         }
 
+        drawingInProgress = shape
         if let shape = shape {
             append(drawing: shape)
         }

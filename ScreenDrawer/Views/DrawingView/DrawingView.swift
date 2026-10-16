@@ -287,10 +287,13 @@ final class DrawingView: NSView, Watcher {
                     self.displayTextBarView(false)
                 }
 
-                if renderText?.superview == nil {
-                    addSubview($0, positioned: .below, relativeTo: shortcutView)
-                    renderText?.handleDoubleTapGesture(gesture: nil)
-                    $0.setFrameOrigin(currentMouseLocation)
+                if let renderText = renderText, renderText.superview == nil {
+                    addSubview(renderText, positioned: .below, relativeTo: shortcutView)
+                    if !renderText.isPlaced {
+                        renderText.isPlaced = true
+                        renderText.handleDoubleTapGesture(gesture: nil)
+                        renderText.setFrameOrigin(currentMouseLocation)
+                    }
                 }
             }
 
