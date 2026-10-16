@@ -55,6 +55,7 @@ final class DrawingViewController: NSViewController, Watcher {
             menuSplitVC = vc
             addChild(vc)
             canvas.splitMenuView = vc.view
+            vc.closeRequested += canvas.weak(DrawingView.closeSplitMenuView)
         }
     }
 

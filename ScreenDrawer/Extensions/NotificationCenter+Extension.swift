@@ -17,5 +17,6 @@ extension NotificationCenter {
     static let selectScreenDrawNotification: Handler<Void> = .init()
     static let selectShorcutsNotification: Handler<Void> = .init()
     static let selectPrefercentsNotification: Handler<Void> = .init()
+    static let defaultColorChanged: Handler<Int> = .init()
 
 }

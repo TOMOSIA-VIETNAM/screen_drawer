@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0410C1492B68A76C008C7C9D /* SettingViewController.xib */; };
 		0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0410C14A2B68A76C008C7C9D /* SettingViewController.swift */; };
 		043AF0062B69022E009A9421 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 043AF0052B69022E009A9421 /* HotKey */; };
 		0445181A2B3C14A9000DE79D /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044518192B3C14A9000DE79D /* Color.swift */; };
@@ -125,7 +124,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0410C1492B68A76C008C7C9D /* SettingViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = SettingViewController.xib; sourceTree = "<group>"; };
 		0410C14A2B68A76C008C7C9D /* SettingViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingViewController.swift; sourceTree = "<group>"; };
 		044518192B3C14A9000DE79D /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		0445181B2B3C1501000DE79D /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSColor.swift; sourceTree = "<group>"; };
@@ -261,7 +259,6 @@
 		0410C1482B68A76C008C7C9D /* SettingView */ = {
 			isa = PBXGroup;
 			children = (
-				0410C1492B68A76C008C7C9D /* SettingViewController.xib */,
 				0410C14A2B68A76C008C7C9D /* SettingViewController.swift */,
 			);
 			path = SettingView;
@@ -710,7 +707,6 @@
 				0446D8CE2B3D1C7A0095A107 /* Flash.otf in Resources */,
 				2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */,
 				0446D8CA2B3D1C7A0095A107 /* Centhana.ttf in Resources */,
-				0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */,
 				0446D8DB2B3D2B560095A107 /* KaushanScript-Regular.ttf in Resources */,
 				554829E1224F222800AA1AB5 /* Colors.xcassets in Resources */,
 				55E785EA222DE90F00A91D79 /* Assets.xcassets in Resources */,

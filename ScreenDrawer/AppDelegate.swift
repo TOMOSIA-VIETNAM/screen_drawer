@@ -136,7 +136,15 @@ extension AppDelegate {
         showMenuItem.title = isShowApp ? "Hide ScreenDraw" : "Show ScreenDraw"
     }
 
+    /// Brings the drawing overlay to the front when it is hidden, so menu actions targeting it are visible.
+    private func showScreenDrawIfNeeded() {
+        if !isShowApp {
+            onClickShowSreenDraw()
+        }
+    }
+
     @objc func onClickShortcut() {
+        showScreenDrawIfNeeded()
         NotificationCenter.selectShorcutsNotification.send()
     }
 
@@ -145,6 +153,7 @@ extension AppDelegate {
     }
 
     @objc func onClickPreferences() {
+        showScreenDrawIfNeeded()
         NotificationCenter.selectPrefercentsNotification.send()
     }
 

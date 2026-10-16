@@ -6,7 +6,7 @@
 //  Copyright © 2024 Max Chuquimia. All rights reserved.
 //
 
-import Foundation
+import Cocoa
 
 struct Constants {
     static let minWidthBrush: CGFloat = 1
@@ -14,5 +14,15 @@ struct Constants {
     static let brushWidth: CGFloat = 3
     static let toolbarCornerRadius: CGFloat = 12
     static let defaultFontSize = 20
+    /// Text sizes offered by the toolbar's size list and the Preferences panel
+    static let textSizes = [20, 25, 30, 35, 40, 45, 50, 65, 70, 85, 90, 100]
+    /// The toolbar's color palette, selectable with keys 1 to 5
+    static let colors: [(color: NSColor, name: String)] = [
+        (.systemRed, "color.red"),
+        (.systemYellow, "color.yellow"),
+        (.systemGreen, "color.green"),
+        (.systemBlue, "color.blue"),
+        (.systemPurple, "color.purple"),
+    ]
     static let defaultFontFamily = FontFamily.sfProDisplay
 }

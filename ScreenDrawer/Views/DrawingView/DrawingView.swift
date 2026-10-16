@@ -18,13 +18,9 @@ final class DrawingView: NSView, Watcher {
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
     var currentMouseLocation: CGPoint = .zero
 
-    let colorsRadioGroup = RadioButtonGroup(options: [
-        ColorRadioButton(item: .systemRed, title: ""),
-        ColorRadioButton(item: .systemYellow, title: ""),
-        ColorRadioButton(item: .systemGreen, title: ""),
-        ColorRadioButton(item: .systemBlue, title: ""),
-        ColorRadioButton(item: .systemPurple, title: ""),
-    ])
+    let colorsRadioGroup = RadioButtonGroup(options: Constants.colors.map {
+        ColorRadioButton(item: $0.color, title: "")
+    })
 
     let shapesRadioGroup = RadioButtonGroup<DrawingViewModel.Shape, ShapeRadioButton>(options: [
         ShapeRadioButton(item: .arrow),
@@ -125,6 +121,7 @@ final class DrawingView: NSView, Watcher {
         sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         NotificationCenter.selectScreenDrawNotification += weak(Function.showScreenDraw)
         NotificationCenter.selectShorcutsNotification += weak(Function.showShortcut)
+        shortcutView.closeRequested += weak(Function.hideShortcut)
         NotificationCenter.selectPrefercentsNotification += weak(Function.showPreferences)
         createLayout()
 
@@ -207,6 +204,11 @@ final class DrawingView: NSView, Watcher {
 
     private func showShortcut() {
         shortcutView.isHidden = false
+    }
+
+    private func hideShortcut() {
+        shortcutView.isHidden = true
+        Persistence.infoMessageHidden.value = true
     }
 
     func showPreferences() {
@@ -360,6 +362,10 @@ final class DrawingView: NSView, Watcher {
         sliderBrushView.isHidden = !isShow
     }
 
+    func closeSplitMenuView() {
+        displaySplitMenuView(false)
+    }
+
     func displaySplitMenuView(_ isShow: Bool) {
         guard let splitMenuView else { return }
         splitMenuView.translatesAutoresizingMaskIntoConstraints = false
@@ -370,7 +376,6 @@ final class DrawingView: NSView, Watcher {
                 splitMenuView.centerYAnchor.constraint(equalTo: centerYAnchor)
             )
         }
-        menuView.setToolbarCorners(isShow ? [.layerMinXMinYCorner, .layerMinXMaxYCorner] : .all)
         splitMenuView.isHidden = !isShow
     }
 }
@@ -386,10 +391,6 @@ extension DrawingView {
     func model(isTracking: Bool) {
         brush.isHidden = isTracking
         needsDisplay = true
-
-        if isTracking && !shortcutView.isHidden {
-            shortcutView.isHidden = true
-        }
     }
 
     /// Fades the toolbars while the mouse is held down on the canvas so they don't cover what is being annotated

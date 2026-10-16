@@ -12,12 +12,12 @@ import Foundation
 class SizeListView: NSView, NSTableViewDataSource, NSTableViewDelegate {
     let tableView = NSTableView()
     let scrollView = NSScrollView()
-    let sizes = [20, 25, 30, 35, 40, 45, 50, 65, 70, 85, 90, 100]
+    let sizes = Constants.textSizes
     let selectedItem: Watchable<Int>
     var onSelected: ((Int) -> Void)?
 
     override init(frame frameRect: NSRect) {
-        selectedItem = .init(sizes[0])
+        selectedItem = .init(Persistence.preferredTextSize)
         super.init(frame: frameRect)
         setupTableView()
     }

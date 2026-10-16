@@ -9,6 +9,9 @@
 import Cocoa
 
 class MenuSplitViewController: NSSplitViewController {
+    /// Fires when the user picks Close in the sidebar; the owner hides the panel and restores the toolbar around it
+    let closeRequested: Handler<Void> = .init()
+
     private let premiumVC = PremiumViewController()
     private let settingVC = SettingViewController()
     private var sideBarVC: SidebarViewController!
@@ -42,7 +45,7 @@ class MenuSplitViewController: NSSplitViewController {
                 updateContent(.settings)
                 self.sideBarVC.sidebar.selectRowIndexes(.init(integer: 0),
                                                         byExtendingSelection: false)
-                self.view.isHidden = true
+                self.closeRequested.send(())
                 return nil
             }
         }()

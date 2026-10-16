@@ -15,5 +15,12 @@ enum Persistence {
     static var lowerToolbarHidden: Storable<Bool> = "qd.lowerToolbarHidden"
     static var lastSelectedColorIndex: Storable<Int> = "qd.lastSelectedColorIndex"
     static var lastSelectedShapeIndex: Storable<Int> = "qd.lastSelectedShapeIndex"
+    static var defaultColorIndex: Storable<Int> = "qd.defaultColorIndex"
+    static var defaultTextSize: Storable<Int> = "qd.defaultTextSize"
+
+    /// Size new text starts at: the one chosen in Preferences, else the built-in default
+    static var preferredTextSize: Int {
+        defaultTextSize.value ?? Constants.defaultFontSize
+    }
 
 }

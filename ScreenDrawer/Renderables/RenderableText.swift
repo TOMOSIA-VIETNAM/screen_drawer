@@ -24,7 +24,7 @@ final class RenderableText: Renderable {
         }
     }
 
-    var size = Constants.defaultFontSize {
+    var size = Persistence.preferredTextSize {
         didSet {
             updateFont()
         }

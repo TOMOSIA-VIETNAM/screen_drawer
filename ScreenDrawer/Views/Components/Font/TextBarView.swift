@@ -48,7 +48,7 @@ class TextBarView: NSView {
         }
     }
 
-    var size: Int = Constants.defaultFontSize {
+    var size: Int = Persistence.preferredTextSize {
         didSet {
             sizeView.text = "\(size)"
         }
