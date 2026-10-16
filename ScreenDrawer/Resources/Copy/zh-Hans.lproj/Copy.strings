@@ -1,0 +1,73 @@
+"info.title" = "Screen Draw";
+"info.shortcut.esc" = "ESC";
+"info.shortcut.esc.info" = "清除所有绘图\n清除后再按一次可隐藏 Screen Draw";
+"info.shortcut.numbers" = "1 … 5";
+"info.shortcut.numbers.info" = "选择颜色 1 至 5";
+"info.shortcut.letters" = "LARCT";
+"info.shortcut.letters.info" = "选择直线、箭头、矩形、圆形或文字\n绘制时按住 Space 可移动\n绘制时按住 Shift 可获得更多选项";
+"info.shortcut.backspace" = "⌫";
+"info.shortcut.backspace.info" = "按 Backspace 删除上一笔绘图";
+"info.shortcut.slash" = "/";
+"info.shortcut.slash.info" = "显示/隐藏此提示（会记住设置）";
+"info.shortcut.opt_slash" = "⌥/";
+"info.shortcut.opt_slash.info" = "显示/隐藏工具栏（会记住设置）";
+"info.shortcut.hide" = "⌥⇥";
+"info.shortcut.hide.info" = "显示/隐藏 Screen Draw";
+"info.shortcut.quit" = "⌘Q";
+"info.shortcut.quit.info" = "退出 Screen Draw";
+"info.shortcut.screenshot.clipboard" = "⌘C";
+"info.shortcut.screenshot.clipboard.info" = "将截图复制到剪贴板 ";
+"info.shortcut.screenshot" = "⌘S";
+"info.shortcut.screenshot.info" = "截图保存至 ";
+"info.shortcut.screenshot.info.select" = ". . .";
+
+"info.shortcut.recording" = "⌥R";
+"info.shortcut.recording.info" = "录屏保存至 ";
+
+"drawing.undo.drawAction" = "在 %2$@ 上绘制%1$@";
+"drawing.undo.clearAction" = "清除 %@ 上的所有绘图";
+
+"renderable.type.line" = "直线";
+"renderable.type.arrow" = "箭头";
+"renderable.type.rectangle" = "矩形";
+"renderable.type.circle" = "圆形";
+
+"toolbar.shape.arrow" = "箭头 (A)";
+"toolbar.shape.line" = "直线 (L)";
+"toolbar.shape.rect" = "矩形 (R)";
+"toolbar.shape.circle" = "圆形 (C)";
+"toolbar.shape.text" = "文字 (T)";
+"toolbar.action.screenshot" = "选择截图区域";
+"toolbar.action.editBrush" = "画笔大小";
+"toolbar.action.pickerColor" = "自定义颜色";
+"toolbar.action.setting" = "设置";
+"toolbar.action.save" = "保存截图 (⌘S)";
+"toolbar.action.record" = "录制屏幕 (⌥R)";
+"toolbar.color.1" = "红色 (1)";
+"toolbar.color.2" = "黄色 (2)";
+"toolbar.color.3" = "绿色 (3)";
+"toolbar.color.4" = "蓝色 (4)";
+"toolbar.color.5" = "紫色 (5)";
+
+"screenshot.notification.title" = "Screen Draw";
+"screenshot.notification.success" = "截图已保存至 %@";
+"screenshot.notification.success.clipboard" = "截图已复制到剪贴板";
+"screenshot.notification.error" = "无法保存截图";
+"screenshot.locationPicker.title" = "选择用于保存截图的文件夹";
+"recording.notification.success" = "录屏已保存至 %@";
+
+"error.unknownScreenName" = "屏幕";
+
+"renderable.text.default" = "文字";
+
+"statusMenu.show" = "显示 Screen Draw";
+"statusMenu.hide" = "隐藏 Screen Draw";
+"statusMenu.shortcuts" = "显示快捷键";
+"statusMenu.changeSaveFolder" = "更改保存文件夹";
+"statusMenu.preferences" = "偏好设置";
+"statusMenu.quit" = "退出 Screen Draw";
+
+"sidebar.settings" = "设置";
+"sidebar.close" = "关闭";
+
+"settings.saveFolder" = "保存文件夹: ";

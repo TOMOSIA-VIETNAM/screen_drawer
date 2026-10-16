@@ -13,7 +13,7 @@ final class RenderableText: Renderable {
     var textView: NSTextView = create {
         $0.textColor = NSColor.black
         $0.isEditable = false
-        $0.string = "Text"
+        $0.string = Copy("renderable.text.default")
         $0.backgroundColor = .clear
         $0.wantsLayer = true
     }
