@@ -8,13 +8,16 @@
 import Cocoa
 
 class AboutViewController: NSViewController {
+    /// The bundle's Info.plist; replaceable before the view loads so tests can check the fallbacks
+    var infoDictionary: [String: Any]? = Bundle.main.infoDictionary
+
     override func loadView() {
         view = NSBox.preferencesPanel()
         setup()
     }
 
     private func setup() {
-        let info = Bundle.main.infoDictionary ?? [:]
+        let info = infoDictionary ?? [:]
         let name = info["CFBundleName"] as? String ?? "Screen Draw"
         let version = info["CFBundleShortVersionString"] as? String ?? ""
         let build = info["CFBundleVersion"] as? String ?? ""
@@ -56,7 +59,7 @@ class AboutViewController: NSViewController {
         content.setCustomSpacing(16, after: description)
         content.setCustomSpacing(16, after: separator)
 
-        let container = (view as? NSBox)?.contentView ?? view
+        let container = (view as! NSBox).contentView!   // loadView made it a box, and a box always has a content view
         container.addSubview(content)
         NSLayoutConstraint.activate(
             content.topAnchor.constraint(equalTo: container.topAnchor, constant: 15),

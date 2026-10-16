@@ -12,7 +12,7 @@ final class DrawingView: NSView, Watcher {
     private enum Metrics {
         static let defaultSpacing: CGFloat = 30.0
         static let defaultBottomSpacing: CGFloat = Metrics.defaultSpacing + Metrics.menuBarHeight
-        static let menuBarHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? 0.0
+        static let menuBarHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? 0.0 // unreachable: Metrics is currently unused
     }
 
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
@@ -143,6 +143,10 @@ final class DrawingView: NSView, Watcher {
         button.action = #selector(onTapRecordButton)
         return button
     }()
+
+    /// Where the toolbar's Save and Record buttons announce a press (app-wide by default)
+    var saveButtonPressed: Handler<Void> = NotificationCenter.saveButtonPressed
+    var recordButtonPressed: Handler<Void> = NotificationCenter.recordButtonPressed
 
     var isEditingText = false
     override var mouseDownCanMoveWindow: Bool { return false }
@@ -310,11 +314,11 @@ final class DrawingView: NSView, Watcher {
     }
 
     @objc private func onTapSaveButton() {
-        NotificationCenter.saveButtonPressed.send()
+        saveButtonPressed.send()
     }
 
     @objc func onTapRecordButton() {
-        NotificationCenter.recordButtonPressed.send()
+        recordButtonPressed.send()
     }
 
     @objc private func onTapCloseButton() {
@@ -332,11 +336,11 @@ final class DrawingView: NSView, Watcher {
             if $0 is RenderableText {
                 let renderText = ($0 as? RenderableText)
                 renderText?.didBeginEditing = { [weak self] in
-                    guard let self = self else { return }
+                    guard let self = self, let renderText = renderText else { return }
                     self.isEditingText = true
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(true)
-                    self.textBarView.textAlignment = self.renderableTextFocus?.textAlign ?? .left
+                    self.textBarView.textAlignment = renderText.textAlign
                 }
 
                 renderText?.didEndEditing = { [weak self] in
@@ -529,8 +533,17 @@ private extension DrawingView {
     func setupCursorHalo() {
         cursorHalo.layer?.addSublayer(cursorHaloRing)
         changeWidthBrush(brush.frame.width)
+        updateCursorHaloPulse()
+    }
+}
 
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+extension DrawingView {
+    /// Pulses the cursor halo, unless the system asks to reduce motion
+    func updateCursorHaloPulse(reduceMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) {
+        guard !reduceMotion else {
+            cursorHaloRing.removeAnimation(forKey: "pulse")
+            return
+        }
         let scale = CABasicAnimation(keyPath: "transform.scale")
         scale.fromValue = 0.85
         scale.toValue = 1.1
@@ -545,7 +558,9 @@ private extension DrawingView {
         pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
         cursorHaloRing.add(pulse, forKey: "pulse")
     }
+}
 
+private extension DrawingView {
     func moveBrush(to location: CGPoint) {
         brush.setFrameOrigin(location.offset(x: -brush.frame.width / 2, y: -brush.frame.height / 2))
         cursorHalo.setFrameOrigin(location.offset(x: -cursorHalo.frame.width / 2, y: -cursorHalo.frame.height / 2))

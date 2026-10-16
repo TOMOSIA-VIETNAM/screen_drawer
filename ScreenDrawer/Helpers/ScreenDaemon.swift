@@ -15,8 +15,8 @@ final class ScreenDaemon {
     let currentScreen: Watchable<NSScreen?> = .init(nil)
     let screenChanged: Handler<(old: NSScreen?, new: NSScreen?)> = .init()
 
-    private var timer: Timer?
-    private init() { }
+    private(set) var timer: Timer?
+    init() { }
 
     func startTimer() {
         stopTimer()
@@ -33,9 +33,14 @@ final class ScreenDaemon {
     }
 
     @objc private func timerFired() {
-        guard NSApplication.shared.isActive else { return }
+        updateCurrentScreen(isAppActive: NSApplication.shared.isActive, mouseLocation: NSEvent.mouseLocation, screens: NSScreen.screens)
+    }
 
-        let mouseScreen = getScreenWithMouse()
+    /// Publishes the screen under the mouse when it differs from `currentScreen`; does nothing while the app is inactive
+    func updateCurrentScreen(isAppActive: Bool, mouseLocation: NSPoint, screens: [NSScreen]) {
+        guard isAppActive else { return }
+
+        let mouseScreen = ScreenDaemon.screen(containing: mouseLocation, in: screens)
 
         if currentScreen.value != mouseScreen {
             screenChanged.send((old: currentScreen.value, new: mouseScreen))
@@ -43,8 +48,8 @@ final class ScreenDaemon {
         }
     }
 
-    private func getScreenWithMouse() -> NSScreen? {
-        NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }
+    static func screen(containing point: NSPoint, in screens: [NSScreen]) -> NSScreen? {
+        screens.first { NSMouseInRect(point, $0.frame, false) }
     }
 
 }

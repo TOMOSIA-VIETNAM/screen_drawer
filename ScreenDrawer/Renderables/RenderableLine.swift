@@ -16,7 +16,7 @@ final class RenderableLine: Renderable {
     let isArrow: Bool
     var interpolationPoints = [CGPoint]()
 
-    private var arrowHead = NSBezierPath()
+    private(set) var arrowHead = NSBezierPath()
 
     override var actionName: String {
         if isArrow {
@@ -36,6 +36,7 @@ final class RenderableLine: Renderable {
         super.init(path: newPath)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }

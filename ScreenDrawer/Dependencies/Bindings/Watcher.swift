@@ -76,8 +76,10 @@ func +=<T>(handler: Handler<T>, value: (AnyObject?, ((T) -> Void))) {
 }
 
 func +=(handler: Handler<Void>, value: (AnyObject?, (() -> Void))) {
+    // Capture only the callback: capturing the tuple would also retain the deallocator strongly
+    let callback = value.1
     handler.value(value.0, valueHandler: {_ in
-        value.1()
+        callback()
     })
 }
 
@@ -85,12 +87,14 @@ private extension Handler {
 
     func value(_ binding: (AnyObject?, ((T) -> Void))) {
         let queue = OperationQueue.current?.underlyingQueue
+        // Capture only the callback: capturing the tuple would also retain the deallocator strongly
+        let callback = binding.1
         self.value(binding.0, valueHandler: { v in
 
             if queue == OperationQueue.current?.underlyingQueue {
-                binding.1(v)
+                callback(v)
             } else {
-                queue?.async { binding.1(v) }
+                queue?.async { callback(v) }
             }
         })
     }

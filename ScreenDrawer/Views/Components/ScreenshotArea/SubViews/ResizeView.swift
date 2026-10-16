@@ -11,21 +11,9 @@ import Cocoa
 class ResizeView: NSView {
     var canChangeCursor: Bool = true
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-    }
-
-    required init?(coder: NSCoder) {
-        die()
-    }
-
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         NSTrackingArea.setup(in: self)
-    }
-
-    override func resetCursorRects() {
-        super.resetCursorRects()
     }
 
     override func mouseMoved(with event: NSEvent) {

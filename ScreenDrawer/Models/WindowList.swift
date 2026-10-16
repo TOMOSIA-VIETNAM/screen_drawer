@@ -26,10 +26,14 @@ struct Window {
 }
 
 struct WindowList {
-    static func all() -> [Window] {
+    /// On-screen windows, as reported by the window server
+    static func currentWindowInfo() -> [[String: Any]] {
         let options = CGWindowListOption(arrayLiteral: .excludeDesktopElements, .optionOnScreenOnly)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGMainDisplayID()) // current window
-        let infoList = windowsListInfo as! [[String: Any]]
+        return windowsListInfo as! [[String: Any]]
+    }
+
+    static func all(windowInfo infoList: [[String: Any]] = currentWindowInfo()) -> [Window] {
         return infoList
             .filter { $0["kCGWindowLayer"] as! Int == 0 }
             .map { Window(
@@ -43,9 +47,9 @@ struct WindowList {
             .filter {$0.applicationName != "Screen Draw"}
     }
 
-    static func window(at point: CGPoint) -> Window? {
+    static func window(at point: CGPoint, windowInfo: [[String: Any]] = currentWindowInfo()) -> Window? {
         // TODO: only if frontmost
-        let list = all()
+        let list = all(windowInfo: windowInfo)
         return list.filter { $0.frame.contains(point) }.first
     }
 }

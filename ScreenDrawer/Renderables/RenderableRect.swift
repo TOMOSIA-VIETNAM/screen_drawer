@@ -23,6 +23,7 @@ final class RenderableRect: Renderable {
         lineWidth = 1
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }

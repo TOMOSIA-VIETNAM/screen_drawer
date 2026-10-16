@@ -9,10 +9,17 @@
 import Foundation
 
 extension DispatchQueue {
-    static let background = DispatchQueue(label: "the-background")
+    private static let backgroundKey = DispatchSpecificKey<Void>()
 
+    static let background: DispatchQueue = {
+        let queue = DispatchQueue(label: "the-background")
+        queue.setSpecific(key: backgroundKey, value: ())
+        return queue
+    }()
+
+    // `OperationQueue.current` is nil on a plain dispatch queue, so tag the queue instead
     static var isBackground: Bool {
-        return OperationQueue.current?.underlyingQueue == DispatchQueue.background
+        return DispatchQueue.getSpecific(key: backgroundKey) != nil
     }
 
     static var isMain: Bool {

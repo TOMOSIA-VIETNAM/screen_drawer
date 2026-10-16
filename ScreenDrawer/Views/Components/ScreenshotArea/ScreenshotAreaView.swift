@@ -79,7 +79,8 @@ class ScreenshotAreaView: NSView, Watcher {
     }
 
     required init?(coder: NSCoder) {
-        die()
+        super.init(coder: coder)
+        setup()
     }
 
     private func setup() {

@@ -15,7 +15,8 @@ class DotView: NSView {
     }
 
     required init?(coder: NSCoder) {
-        die()
+        super.init(coder: coder)
+        setup()
     }
 
     func setup() {

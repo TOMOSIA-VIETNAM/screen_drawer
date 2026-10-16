@@ -12,7 +12,7 @@ extension NSBezierPath {
     func lastPoints(upTo count: Int) -> [CGPoint] {
         var output: [CGPoint] = []
 
-        for i in 1 ..< elementCount {
+        for i in stride(from: 1, to: elementCount, by: 1) {
             var points = [CGPoint](repeating: .zero, count: 3)
 
             if element(at: elementCount - i, associatedPoints: &points) == .lineTo {
@@ -28,7 +28,7 @@ extension NSBezierPath {
     var points: [CGPoint] {
         var output: [CGPoint] = []
 
-        for i in 1 ..< elementCount {
+        for i in stride(from: 1, to: elementCount, by: 1) {
             var points = [CGPoint](repeating: .zero, count: 3)
 
             if element(at: elementCount - i, associatedPoints: &points) == .lineTo {

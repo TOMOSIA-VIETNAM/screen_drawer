@@ -1,0 +1,261 @@
+//
+//  RenderableLineTests.swift
+//  ScreenDrawerTests
+//
+//  Copyright © 2026 TOMOSIA. All rights reserved.
+//
+
+import XCTest
+@testable import Screen_Draw
+
+final class RenderableLineTests: XCTestCase {
+
+    // MARK: - Helpers
+
+    /// An arrow from (0, 100) moved right in steps of 10 up to (100, 100).
+    private func makeHorizontalArrow() -> RenderableLine {
+        let arrow = RenderableLine(origin: CGPoint(x: 0, y: 100), isArrow: true)
+        stride(from: 10, through: 100, by: 10).forEach { arrow.mouseMoved(to: CGPoint(x: CGFloat($0), y: 100)) }
+        return arrow
+    }
+
+    private func arrowHeadPoints(_ line: RenderableLine) -> [CGPoint] {
+        cElementPoints(line.arrowHead).map { $0.1 }
+    }
+
+    /// Expected arrow head base points for an arrow pointing right with its tip at `tip`.
+    private func rightPointingHead(tip: CGPoint) -> (left: CGPoint, right: CGPoint) {
+        let radius = RenderableLine.Metrics.arrowRadius
+        return (CGPoint(x: tip.x + radius * sin(-0.35 * .pi), y: tip.y + radius * cos(-0.35 * .pi)),
+                CGPoint(x: tip.x + radius * sin(-0.65 * .pi), y: tip.y + radius * cos(-0.65 * .pi)))
+    }
+
+    // MARK: - init / actionName
+
+    func test_init_startsPathAtOrigin() {
+        let line = RenderableLine(origin: CGPoint(x: 3, y: 4), isArrow: false)
+
+        XCTAssertFalse(line.isArrow)
+        XCTAssertEqual(line.interpolationPoints, [CGPoint(x: 3, y: 4)])
+        XCTAssertEqual(line.path.elementCount, 1)
+        assertEqual(line.path.currentPoint, CGPoint(x: 3, y: 4))
+        XCTAssertFalse(line.autoRespondsToFill)
+        XCTAssertEqual(line.arrowHead.elementCount, 0)
+    }
+
+    func test_actionName_arrowAndLine() {
+        XCTAssertEqual(RenderableLine(origin: .zero, isArrow: true).actionName, Copy("renderable.type.arrow"))
+        XCTAssertEqual(RenderableLine(origin: .zero, isArrow: false).actionName, Copy("renderable.type.line"))
+    }
+
+    // MARK: - mouseMoved
+
+    func test_mouseMoved_arrow_addsStraightSegment() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+
+        arrow.mouseMoved(to: CGPoint(x: 10, y: 20))
+        arrow.mouseMoved(to: CGPoint(x: 30, y: 5))
+
+        let elements = cElementPoints(arrow.path)
+        XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .lineTo, .lineTo])
+        XCTAssertEqual(elements.map { $0.1 }, [.zero, CGPoint(x: 10, y: 20), CGPoint(x: 30, y: 5)])
+        XCTAssertEqual(arrow.interpolationPoints, [.zero])
+        XCTAssertTrue(arrow.didUpdateSinceLastRender)
+    }
+
+    func test_mouseMoved_line_rebuildsSmoothCurveThroughAllPoints() {
+        let line = RenderableLine(origin: .zero, isArrow: false)
+
+        line.mouseMoved(to: CGPoint(x: 10, y: 20))
+        line.mouseMoved(to: CGPoint(x: 30, y: 5))
+
+        XCTAssertEqual(line.interpolationPoints, [.zero, CGPoint(x: 10, y: 20), CGPoint(x: 30, y: 5)])
+        let elements = cElementPoints(line.path)
+        XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .curveTo, .curveTo])
+        XCTAssertEqual(elements.map { $0.1 }, [.zero, CGPoint(x: 10, y: 20), CGPoint(x: 30, y: 5)])
+    }
+
+    func test_mouseMoved_frameEnclosesEveryDrawnPoint() {
+        XCTExpectFailure("RenderableLine.mouseMoved(to:) sizes the frame from the path before adding the new point, so the frame lags one point behind")
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+
+        arrow.mouseMoved(to: CGPoint(x: 100, y: 50))
+
+        XCTAssertTrue(arrow.frame.contains(CGPoint(x: 100, y: 50)))
+    }
+
+    // MARK: - pathToRender
+
+    func test_pathToRender_notModified_isThePath() {
+        let arrow = makeHorizontalArrow()
+        XCTAssertTrue(arrow.pathToRender() === arrow.path)
+    }
+
+    func test_pathToRender_modifiedArrow_isSingleStraightSegment() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        arrow.mouseMoved(to: CGPoint(x: 10, y: 30))
+        arrow.mouseMoved(to: CGPoint(x: 50, y: 40))
+        arrow.isModified = true
+
+        let straight = arrow.pathToRender()
+
+        XCTAssertFalse(straight === arrow.path)
+        let elements = cElementPoints(straight)
+        XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .lineTo])
+        XCTAssertEqual(Set(elements.map { "\($0.1)" }), Set(["\(CGPoint(x: 10, y: 30))", "\(CGPoint(x: 50, y: 40))"]))
+    }
+
+    func test_pathToRender_modifiedArrow_startsAtMouseDownOrigin() {
+        XCTExpectFailure("NSBezierPath.points skips the moveTo element, so a Shift-straightened arrow starts at the first dragged point instead of the origin")
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        arrow.mouseMoved(to: CGPoint(x: 10, y: 30))
+        arrow.mouseMoved(to: CGPoint(x: 50, y: 40))
+        arrow.isModified = true
+
+        let points = cElementPoints(arrow.pathToRender()).map { "\($0.1)" }
+
+        XCTAssertTrue(points.contains("\(CGPoint.zero)"))
+    }
+
+    func test_pathToRender_modifiedWithoutLineSegments_fallsBackToPath() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        arrow.isModified = true
+        XCTAssertTrue(arrow.pathToRender() === arrow.path)
+    }
+
+    func test_pathToRender_modifiedLine_isStraight() {
+        XCTExpectFailure("Plain lines are Hermite curves (no lineTo elements), so NSBezierPath.points is empty and Shift never straightens them")
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 10, y: 30))
+        line.mouseMoved(to: CGPoint(x: 50, y: 40))
+        line.isModified = true
+
+        XCTAssertEqual(cElementPoints(line.pathToRender()).map { $0.0 }, [.moveTo, .lineTo])
+    }
+
+    // MARK: - intersects
+
+    func test_intersects_lessThanTwoPoints_isFalse() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        arrow.mouseMoved(to: CGPoint(x: 10, y: 0))
+        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 10, y: 0)))
+    }
+
+    func test_intersects_pointOnSegment_isTrue_farPoint_isFalse() {
+        let arrow = makeHorizontalArrow()
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 55, y: 100)))
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 55, y: 101)))
+        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 55, y: 120)))
+    }
+
+    func test_intersects_modified_usesOnlyStraightChordWithTightTolerance() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        arrow.mouseMoved(to: CGPoint(x: 10, y: 0))
+        arrow.mouseMoved(to: CGPoint(x: 50, y: 40))
+        arrow.mouseMoved(to: CGPoint(x: 90, y: 0))
+        arrow.isModified = true
+
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 50, y: 0)))   // on the chord (10,0)-(90,0)
+        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 50, y: 40))) // a drawn vertex off the chord
+        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 50, y: 5)))  // within lineWidth but not 0.1
+    }
+
+    func test_intersects_lineDrawnWithoutShift_hitsItsStroke() {
+        XCTExpectFailure("Plain lines are Hermite curves (no lineTo elements), so NSBezierPath.points is empty and they can never be hit (translated or erased)")
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 50, y: 0))
+        line.mouseMoved(to: CGPoint(x: 100, y: 0))
+
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 75, y: 0)))
+    }
+
+    // MARK: - render (arrow head)
+
+    func test_render_arrow_drawsHeadAtTipPointingAlongLine() {
+        let arrow = makeHorizontalArrow()
+        arrow.fillColor = nil
+
+        _ = cRenderBitmap { arrow.render() }
+
+        let head = rightPointingHead(tip: CGPoint(x: 100, y: 100))
+        let points = arrowHeadPoints(arrow)
+        XCTAssertEqual(points.count, 3)
+        assertEqual(points[0], head.left)
+        assertEqual(points[1], CGPoint(x: 100, y: 100))
+        assertEqual(points[2], head.right)
+        XCTAssertFalse(arrow.didUpdateSinceLastRender)
+    }
+
+    func test_render_arrowWithFill_closesAndPaintsHead() {
+        let arrow = makeHorizontalArrow()
+        arrow.fillColor = .red
+        arrow.strokeColor = .red
+        arrow.lineWidth = 1
+
+        let bitmap = cRenderBitmap { arrow.render() }
+
+        XCTAssertTrue(cElementPoints(arrow.arrowHead).contains { $0.0 == .closePath }, "\(arrow.arrowHead)")
+        XCTAssertEqual(arrow.arrowHead.lineWidth, 1)
+        XCTAssertEqual(arrow.arrowHead.lineCapStyle, .round)
+        // Inside the filled head triangle, a few points behind the tip
+        XCTAssertGreaterThan(cAlpha(bitmap, at: CGPoint(x: 92, y: 103)), 0.5)
+    }
+
+    func test_render_modifiedArrow_aimsHeadAlongStraightLine() {
+        let arrow = RenderableLine(origin: CGPoint(x: 0, y: 100), isArrow: true)
+        // Wobbly path whose first and last drawn points are horizontal
+        [CGPoint(x: 10, y: 100), CGPoint(x: 30, y: 140), CGPoint(x: 50, y: 60),
+         CGPoint(x: 70, y: 140), CGPoint(x: 90, y: 60), CGPoint(x: 110, y: 100)].forEach { arrow.mouseMoved(to: $0) }
+        arrow.isModified = true
+        arrow.fillColor = nil
+
+        _ = cRenderBitmap { arrow.render() }
+
+        let head = rightPointingHead(tip: CGPoint(x: 110, y: 100))
+        let points = arrowHeadPoints(arrow)
+        XCTAssertEqual(points.count, 3)
+        assertEqual(points[0], head.left)
+        assertEqual(points[2], head.right)
+    }
+
+    func test_render_arrowWithOnlyShortMoves_drawsNoHead() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        (1 ... 6).forEach { arrow.mouseMoved(to: CGPoint(x: CGFloat($0), y: 0)) }
+
+        _ = cRenderBitmap { arrow.render() }
+
+        XCTAssertEqual(arrow.arrowHead.elementCount, 0)
+    }
+
+    func test_render_arrowWithFewPoints_drawsNoHead() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        (1 ... 4).forEach { arrow.mouseMoved(to: CGPoint(x: CGFloat($0) * 30, y: 0)) } // 5 elements
+
+        _ = cRenderBitmap { arrow.render() }
+
+        XCTAssertEqual(arrow.arrowHead.elementCount, 0)
+    }
+
+    func test_render_withoutNewMoves_keepsPreviousHead() {
+        let arrow = makeHorizontalArrow()
+        _ = cRenderBitmap { arrow.render() }
+        let firstHead = arrow.arrowHead
+
+        _ = cRenderBitmap { arrow.render() }
+
+        XCTAssertTrue(arrow.arrowHead === firstHead)
+    }
+
+    func test_render_line_neverDrawsHeadNorFillsPath() {
+        let line = RenderableLine(origin: CGPoint(x: 20, y: 20), isArrow: false)
+        [CGPoint(x: 180, y: 20), CGPoint(x: 180, y: 180)].forEach { line.mouseMoved(to: $0) }
+        (0 ..< 6).forEach { line.mouseMoved(to: CGPoint(x: 180, y: 180 - CGFloat($0))) }
+        line.fillColor = .red
+        line.strokeColor = nil
+
+        let bitmap = cRenderBitmap { line.render() }
+
+        XCTAssertEqual(line.arrowHead.elementCount, 0)
+        XCTAssertEqual(cAlpha(bitmap, at: CGPoint(x: 150, y: 60)), 0, accuracy: 0.01)
+    }
+}

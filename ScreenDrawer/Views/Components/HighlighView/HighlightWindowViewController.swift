@@ -13,7 +13,7 @@ class HighlightWindowController: NSWindowController, NSWindowDelegate {
 
     var windownNumber: Int?
 
-    init() {
+    convenience init() {
         let bounds = NSRect(x: 0, y: 0, width: 0, height: 0)
         let window = NSWindow(contentRect: bounds, styleMask: .borderless, backing: .buffered, defer: true)
         window.title = "HighlightWindowController"
@@ -23,12 +23,8 @@ class HighlightWindowController: NSWindowController, NSWindowDelegate {
         window.isOpaque = false
         window.ignoresMouseEvents = true
         window.contentView?.wantsLayer = true
-        super.init(window: window)
+        self.init(window: window)
         window.delegate = self
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - Public API

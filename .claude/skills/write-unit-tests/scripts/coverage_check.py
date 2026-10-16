@@ -4,6 +4,9 @@
 Every Swift file of the app target that has executable lines must reach --min percent
 line coverage, unless it matches an entry in the exclusions file. Each exclusion must
 carry a reason, and exclusions that match no file are reported as stale.
+A single line that can never run in a test process (an abstract member's `die()` trap that every
+subclass overrides, `fatalError`) may end with `// unreachable: <reason>`; uncovered lines carrying
+that marker are not counted. Markers without a reason fail the gate.
 
 Usage:
   coverage_check.py --xcresult build/TestResults.xcresult \
@@ -71,6 +74,30 @@ def uncovered_ranges(xcresult, path):
     return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in ranges)
 
 
+UNREACHABLE = re.compile(r"//\s*unreachable:\s*(\S.*)$")
+
+
+def unreachable_lines(file, path):
+    """Executable lines xccov counts on source lines that end with `// unreachable: <reason>` (e.g. an
+    abstract `die()` that every subclass overrides) and that never ran. xccov counts one line per
+    function or implicit closure starting on a line, so this drops every never-run single-line function
+    entry that starts on a marked line. Returns (count, problems)."""
+    if not os.path.exists(path):
+        return 0, []
+    with open(path, encoding="utf-8") as f:
+        source = f.read().splitlines()
+    count, problems = 0, []
+    for number, text in enumerate(source, 1):
+        if "// unreachable:" in text and not UNREACHABLE.search(text):
+            problems.append(f"{path}:{number}: '// unreachable:' marker has no reason")
+    for function in file.get("functions", []):
+        number = function.get("lineNumber", 0)
+        if (function.get("coveredLines", 0) == 0 and function.get("executableLines", 0) == 1
+                and 0 < number <= len(source) and UNREACHABLE.search(source[number - 1])):
+            count += 1
+    return count, problems
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -97,8 +124,8 @@ def main():
 
     exclusions, problems = load_exclusions(args.exclusions)
     used = set()
-    root = os.path.abspath(args.source_root)
-    gaps, checked, excluded = [], 0, 0
+    root = os.path.realpath(args.source_root)
+    gaps, checked, excluded, unreachable_total = [], 0, 0, 0
     total_covered = total_lines = 0
 
     for file in targets[0].get("files", []):
@@ -106,7 +133,7 @@ def main():
         if executable == 0:
             continue
         path = file["path"]
-        rel = os.path.relpath(path, root) if os.path.isabs(path) else path
+        rel = os.path.relpath(os.path.realpath(path), root) if os.path.isabs(path) else path
         match = next((g for g, _ in exclusions if fnmatch.fnmatch(rel, g)), None)
         if match:
             used.add(match)
@@ -114,9 +141,14 @@ def main():
             continue
         checked += 1
         covered = file.get("coveredLines", 0)
+        if covered < executable:
+            marked, marker_problems = unreachable_lines(file, os.path.realpath(path))
+            executable -= marked
+            unreachable_total += marked
+            problems.extend(marker_problems)
         total_covered += covered
         total_lines += executable
-        percent = 100.0 * covered / executable
+        percent = 100.0 * covered / executable if executable else 100.0
         if percent + 1e-9 < args.min:
             gaps.append((rel, path, covered, executable, percent))
 
@@ -126,7 +158,7 @@ def main():
 
     overall = 100.0 * total_covered / total_lines if total_lines else 100.0
     print(f"In scope: {checked} files, {total_covered}/{total_lines} lines ({overall:.2f}%). "
-          f"Excluded: {excluded} files. Required per file: {args.min:g}%.")
+          f"Excluded: {excluded} files, {unreachable_total} '// unreachable:' lines. Required per file: {args.min:g}%.")
 
     for rel, path, covered, executable, percent in sorted(gaps, key=lambda g: g[4]):
         missing = uncovered_ranges(args.xcresult, path)

@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
+        // Unit tests run inside this app: skip hiding the app, global hotkeys and the status-bar menu.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         NSUserNotificationCenter.default.delegate = notificationDelegate
         NSApplication.shared.hide(self)
         hotKey = HotKey(key: .tab, modifiers: [.option])

@@ -29,6 +29,7 @@ class RadioButton<Item>: NSButton {
         reloadStyle()
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) { die() }
 
     func reloadStyle() {
@@ -41,12 +42,12 @@ class RadioButton<Item>: NSButton {
         }
     }
 
-    func setup() { die() }
+    func setup() { die() } // unreachable: abstract, every subclass overrides it
 
-    func styleNormal() { die() }
+    func styleNormal() { die() } // unreachable: abstract, every subclass overrides it
 
-    func styleHover() { die() }
+    func styleHover() { die() } // unreachable: abstract, every subclass overrides it
 
-    func styleSelected() { die() }
+    func styleSelected() { die() } // unreachable: abstract, every subclass overrides it
 
 }

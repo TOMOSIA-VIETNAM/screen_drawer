@@ -14,14 +14,48 @@ final class Screenshotter: Watcher {
     let configureForScreenshotHandler: Handler<Bool> = .init()
     let screenshotLocationChangedHandler: Handler<Void> = .init()
 
-    private init() {
+    /// Asks the user for a folder (modal); returns whether they confirmed and the panel's URL
+    typealias FolderPicker = (_ title: String) -> (confirmed: Bool, url: URL?)
+
+    private var bookmarkStore: Storable<Data>
+    private let captureDisplay: (CGDirectDisplayID) -> CGImage?
+    private let captureDisplayArea: (CGDirectDisplayID, CGRect) -> CGImage?
+    private let pickFolder: FolderPicker
+    private let deliverNotification: (NSUserNotification) -> Void
+    private let removeDeliveredNotifications: () -> Void
+    private let shutterSound: NSSound?
+    private let revealInFinder: ([URL]) -> Void
+    private let pasteboard: NSPasteboard
+    private let now: () -> Date
+
+    /// The defaults are the real system services; unit tests inject fakes so nothing is captured, shown or saved for real
+    init(bookmarkStore: Storable<Data> = Persistence.screenshotBookmark,
+         captureDisplay: @escaping (CGDirectDisplayID) -> CGImage? = CGDisplayCreateImage,
+         captureDisplayArea: @escaping (CGDirectDisplayID, CGRect) -> CGImage? = CGDisplayCreateImage,
+         pickFolder: @escaping FolderPicker = SystemFolderPicker().run,
+         deliverNotification: @escaping (NSUserNotification) -> Void = NSUserNotificationCenter.default.deliver,
+         removeDeliveredNotifications: @escaping () -> Void = NSUserNotificationCenter.default.removeAllDeliveredNotifications,
+         shutterSound: NSSound? = NSSound(named: "shutter"),
+         revealInFinder: @escaping ([URL]) -> Void = NSWorkspace.shared.activateFileViewerSelecting,
+         pasteboard: NSPasteboard = .general,
+         now: @escaping () -> Date = Date.init) {
+        self.bookmarkStore = bookmarkStore
+        self.captureDisplay = captureDisplay
+        self.captureDisplayArea = captureDisplayArea
+        self.pickFolder = pickFolder
+        self.deliverNotification = deliverNotification
+        self.removeDeliveredNotifications = removeDeliveredNotifications
+        self.shutterSound = shutterSound
+        self.revealInFinder = revealInFinder
+        self.pasteboard = pasteboard
+        self.now = now
         NotificationCenter.screenshotSuccessNotificationPressed += weak(Function.screenshotPressed)
     }
 
     func capture(screen: NSScreen, rect: CGRect? = nil, completion: @escaping () -> Void) {
-        NSUserNotificationCenter.default.removeAllDeliveredNotifications()
+        removeDeliveredNotifications()
 
-        let filename = "\(Persistence.preferredFilenamePrefix) \(Date().as(.screenshot))"
+        let filename = "\(Persistence.preferredFilenamePrefix) \(now().as(.screenshot))"
 
         var screenshotDirectory = self.screenshotDirectory
         var waitTime: TimeInterval = 0.1
@@ -47,17 +81,21 @@ final class Screenshotter: Watcher {
     }
 
     func captureToClipboard(screen: NSScreen) {
-        NSUserNotificationCenter.default.removeAllDeliveredNotifications()
+        removeDeliveredNotifications()
 
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            guard let screenshot = self.getImage(of: screen) else { return }
+            guard let screenshot = self.getImage(of: screen) else {
+                // Bring the canvas chrome back even when nothing could be captured
+                self.configureForScreenshotHandler.send(false)
+                return
+            }
             let image = NSImage(cgImage: screenshot, size: screen.frame.size)
             self.playSound()
 
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.writeObjects([image])
+            self.pasteboard.clearContents()
+            self.pasteboard.writeObjects([image])
 
             self.showCopySuccessNotification()
 
@@ -79,7 +117,7 @@ final class Screenshotter: Watcher {
             if success {
                 lastScreenshotLocation = destinationURL
                 playSound()
-                showSuccessNotification()
+                showSuccessNotification(for: destinationURL)
             } else {
                 showFailedNotification()
             }
@@ -101,24 +139,24 @@ final class Screenshotter: Watcher {
     private func getImage(of screen: NSScreen) -> CGImage? {
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        guard let screenshot = CGDisplayCreateImage(displayId) else { return nil }
+        guard let screenshot = captureDisplay(displayId) else { return nil }
         return screenshot
     }
 
     private func getImageArea(of screen: NSScreen, rect: CGRect) -> CGImage? {
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        guard let screenshot = CGDisplayCreateImage(displayId, rect: rect) else { return nil }
+        guard let screenshot = captureDisplayArea(displayId, rect) else { return nil }
         return screenshot
     }
 
-    private func showSuccessNotification() {
+    private func showSuccessNotification(for location: URL) {
         let notification = NSUserNotification()
         notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.success", lastScreenshotLocation?.pathByAddingTildeIfPossible ?? "?")
+        notification.informativeText = Copy("screenshot.notification.success", location.pathByAddingTildeIfPossible)
         notification.soundName = nil
         notification.identifier = NotificationDelegate.Identifier.screenshotSuccess.rawValue
-        NSUserNotificationCenter.default.deliver(notification)
+        deliverNotification(notification)
     }
 
     private func showCopySuccessNotification() {
@@ -127,7 +165,7 @@ final class Screenshotter: Watcher {
         notification.informativeText = Copy("screenshot.notification.success.clipboard")
         notification.soundName = nil
         notification.identifier = NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue
-        NSUserNotificationCenter.default.deliver(notification)
+        deliverNotification(notification)
     }
 
     private func showFailedNotification() {
@@ -135,34 +173,27 @@ final class Screenshotter: Watcher {
         notification.title = Copy("screenshot.notification.title")
         notification.informativeText = Copy("screenshot.notification.error")
         notification.soundName = nil
-        NSUserNotificationCenter.default.deliver(notification)
+        deliverNotification(notification)
     }
 
     private func playSound() {
         // I found this by running `sudo opensnoop | grep aif` and taking a screenshot 😉
-        NSSound(named: "shutter")?.play()
+        shutterSound?.play()
     }
 
-    private func screenshotPressed() {
+    func screenshotPressed() {
         guard let lastLocation = lastScreenshotLocation else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([lastLocation])
+        revealInFinder([lastLocation])
     }
 
     @discardableResult
     func showLocationPicker() -> URL? {
-        let openPanel = NSOpenPanel()
-        openPanel.canChooseFiles = false
-        openPanel.allowsMultipleSelection = false
-        openPanel.canChooseDirectories = true
-        openPanel.canCreateDirectories = true
-        openPanel.title = Copy("screenshot.locationPicker.title")
+        let (confirmed, url) = pickFolder(Copy("screenshot.locationPicker.title"))
 
-        let result = openPanel.runModal()
-
-        if result == .OK, let url = openPanel.url {
+        if confirmed, let url = url {
             do {
                 let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
-                Persistence.screenshotBookmark.value = data
+                bookmarkStore.value = data
                 screenshotLocationChangedHandler.send()
             } catch {
                 LogError(error)
@@ -170,11 +201,11 @@ final class Screenshotter: Watcher {
             }
         }
 
-        return openPanel.url
+        return url
     }
 
     var screenshotDirectory: URL? {
-        guard let bookmark = Persistence.screenshotBookmark.value else { return nil }
+        guard let bookmark = bookmarkStore.value else { return nil }
         do {
             var isStale: Bool = false
             let url = try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, bookmarkDataIsStale: &isStale)
@@ -187,5 +218,19 @@ final class Screenshotter: Watcher {
             LogError(error)
             return nil
         }
+    }
+}
+
+/// The modal folder panel behind `Screenshotter.showLocationPicker()`
+struct SystemFolderPicker {
+    /// The panel `run(title:)` shows: a single folder, which the user may create
+    static func makePanel(title: String) -> NSOpenPanel {
+        let openPanel = NSOpenPanel()
+        openPanel.canChooseFiles = false
+        openPanel.allowsMultipleSelection = false
+        openPanel.canChooseDirectories = true
+        openPanel.canCreateDirectories = true
+        openPanel.title = title
+        return openPanel
     }
 }

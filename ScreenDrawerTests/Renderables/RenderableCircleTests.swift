@@ -1,0 +1,80 @@
+//
+//  RenderableCircleTests.swift
+//  ScreenDrawerTests
+//
+//  Copyright © 2026 TOMOSIA. All rights reserved.
+//
+
+import XCTest
+@testable import Screen_Draw
+
+final class RenderableCircleTests: XCTestCase {
+
+    func test_init_fourCornerResizeHandles() {
+        let circle = RenderableCircle(center: .zero)
+
+        let corners: [NSView] = [circle.leftBottomDotView, circle.leftTopDotView,
+                                 circle.rightTopDotView, circle.rightBottomDotView]
+        XCTAssertTrue(corners.allSatisfy { $0.superview === circle.resizeView })
+        XCTAssertNil(circle.leftCenterDotView.superview)
+        XCTAssertEqual(circle.resizeView.subviews.count, 4)
+        XCTAssertTrue(circle.wantsLayer)
+    }
+
+    func test_actionName_isCircle() {
+        XCTAssertEqual(RenderableCircle(center: .zero).actionName, Copy("renderable.type.circle"))
+    }
+
+    func test_mouseMoved_radiusIsDistanceFromCenter() {
+        let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
+
+        circle.mouseMoved(to: CGPoint(x: 130, y: 140)) // distance 50
+
+        assertEqual(circle.path.bounds, CGRect(x: 50, y: 50, width: 100, height: 100))
+        assertEqual(circle.frame, CGRect(x: 20, y: 20, width: 160, height: 160))
+        XCTAssertTrue(circle.intersects(point: CGPoint(x: 100, y: 100)))
+        XCTAssertFalse(circle.intersects(point: CGPoint(x: 55, y: 55)))
+    }
+
+    func test_translate_movesCenterSoLaterDragsStayCentered() {
+        let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
+        circle.mouseMoved(to: CGPoint(x: 110, y: 100))
+
+        circle.translate(by: CGPoint(x: 20, y: -30))
+
+        assertEqual(circle.path.bounds, CGRect(x: 110, y: 60, width: 20, height: 20))
+        circle.mouseMoved(to: CGPoint(x: 120, y: 90)) // 20 from the moved center (120, 70)
+        assertEqual(circle.path.bounds, CGRect(x: 100, y: 50, width: 40, height: 40))
+    }
+
+    func test_resize_widerThanTall_usesHalfHeightAsRadius() {
+        let circle = RenderableCircle(center: .zero)
+
+        circle.resize(rect: CGRect(x: 0, y: 0, width: 100, height: 60))
+
+        assertEqual(circle.path.bounds, CGRect(x: 20, y: 0, width: 60, height: 60))
+        XCTAssertTrue(circle.didUpdateSinceLastRender)
+    }
+
+    func test_resize_tallerThanWide_usesHalfWidthAsRadius() {
+        let circle = RenderableCircle(center: .zero)
+
+        circle.resize(rect: CGRect(x: 0, y: 0, width: 60, height: 100))
+
+        assertEqual(circle.path.bounds, CGRect(x: 0, y: 20, width: 60, height: 60))
+    }
+
+    func test_hiddenResizeView_showing_refreshesFrameFromPath_hiding_leavesFrame() {
+        let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
+        circle.mouseMoved(to: CGPoint(x: 150, y: 100))
+        circle.frame = .zero
+
+        circle.hiddenResizeView(true)
+        XCTAssertEqual(circle.frame, .zero)
+        XCTAssertTrue(circle.resizeView.isHidden)
+
+        circle.hiddenResizeView(false)
+        assertEqual(circle.frame, CGRect(x: 20, y: 20, width: 160, height: 160))
+        XCTAssertFalse(circle.resizeView.isHidden)
+    }
+}
