@@ -189,19 +189,25 @@ final class Screenshotter: Watcher {
     @discardableResult
     func showLocationPicker() -> URL? {
         let (confirmed, url) = pickFolder(Copy("screenshot.locationPicker.title"))
+        // A cancelled panel grants no access to whatever folder it was showing
+        guard confirmed, let url = url else { return nil }
 
-        if confirmed, let url = url {
-            do {
-                let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
-                bookmarkStore.value = data
-                screenshotLocationChangedHandler.send()
-            } catch {
-                LogError(error)
-                return nil
-            }
+        do {
+            let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
+            bookmarkStore.value = data
+            screenshotLocationChangedHandler.send()
+        } catch {
+            LogError(error)
+            return nil
         }
 
         return url
+    }
+
+    /// The saved folder, or the one the user picks now when none is saved yet; nil when they cancel.
+    /// Shows a modal panel, so call it on the main thread.
+    func saveDirectoryAskingIfNeeded() -> URL? {
+        screenshotDirectory ?? showLocationPicker()
     }
 
     var screenshotDirectory: URL? {
@@ -231,6 +237,14 @@ struct SystemFolderPicker {
         openPanel.canChooseDirectories = true
         openPanel.canCreateDirectories = true
         openPanel.title = title
+        openPanel.directoryURL = userDesktop
         return openPanel
+    }
+
+    /// The user's real Desktop, where the panel opens so choosing it takes one click.
+    /// `FileManager`'s `.desktopDirectory` would point inside the sandbox container instead.
+    static var userDesktop: URL {
+        let home = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? NSHomeDirectory() // unreachable: getpwuid always has an entry for the running user
+        return URL(fileURLWithPath: home, isDirectory: true).appendingPathComponent("Desktop", isDirectory: true)
     }
 }

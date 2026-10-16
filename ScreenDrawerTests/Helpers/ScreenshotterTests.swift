@@ -171,11 +171,10 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertEqual(locationChangedCount, 0)
     }
 
-    func test_showLocationPicker_cancelled_returnsPanelURLWithoutSaving() {
-        let directory = makeDirectory()
-        pickerResult = (false, directory)
+    func test_showLocationPicker_cancelled_returnsNilWithoutSaving() {
+        pickerResult = (false, makeDirectory())
 
-        XCTAssertEqual(sut.showLocationPicker(), directory)
+        XCTAssertNil(sut.showLocationPicker(), "a cancelled panel grants no access to the folder it was showing")
         XCTAssertNil(store.value)
         XCTAssertEqual(locationChangedCount, 0)
     }
@@ -185,6 +184,36 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertNil(sut.showLocationPicker())
         XCTAssertNil(store.value)
         XCTAssertEqual(locationChangedCount, 0)
+    }
+
+    // MARK: saveDirectoryAskingIfNeeded
+
+    func test_saveDirectoryAskingIfNeeded_savedFolder_returnsItWithoutAsking() throws {
+        let directory = makeDirectory()
+        try saveBookmark(of: directory)
+        pickerResult = (true, makeDirectory())
+
+        samePath(sut.saveDirectoryAskingIfNeeded(), directory)
+        XCTAssertTrue(pickerTitles.isEmpty)
+        XCTAssertEqual(locationChangedCount, 0)
+    }
+
+    func test_saveDirectoryAskingIfNeeded_noSavedFolder_asksAndRemembersTheChoice() {
+        let directory = makeDirectory()
+        pickerResult = (true, directory)
+
+        XCTAssertEqual(sut.saveDirectoryAskingIfNeeded(), directory)
+        XCTAssertEqual(pickerTitles, [Copy("screenshot.locationPicker.title")])
+        XCTAssertEqual(locationChangedCount, 1)
+        samePath(sut.screenshotDirectory, directory)
+    }
+
+    func test_saveDirectoryAskingIfNeeded_noSavedFolder_cancelled_returnsNil() {
+        pickerResult = (false, makeDirectory())
+
+        XCTAssertNil(sut.saveDirectoryAskingIfNeeded())
+        XCTAssertEqual(pickerTitles.count, 1)
+        XCTAssertNil(store.value)
     }
 
     // MARK: capture(screen:rect:completion:)
@@ -318,9 +347,10 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertTrue(notifications.allSatisfy { $0.informativeText == Copy("screenshot.notification.error") })
     }
 
-    func test_capture_unwritableFolder_fails() {
-        // A cancelled picker still hands back the panel's URL; here it points nowhere
-        pickerResult = (false, URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)", isDirectory: true))
+    func test_capture_unwritableFolder_fails() throws {
+        let directory = makeDirectory()
+        try saveBookmark(of: directory)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: directory.path)
 
         captureAndWait()
 
@@ -391,7 +421,14 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertTrue(panel.canCreateDirectories)
         XCTAssertFalse(panel.allowsMultipleSelection)
         XCTAssertEqual(panel.title, Copy("screenshot.locationPicker.title"))
+        XCTAssertEqual(panel.directoryURL?.standardizedFileURL.path, SystemFolderPicker.userDesktop.standardizedFileURL.path)
         XCTAssertFalse(panel.isVisible)
+    }
+
+    func test_userDesktop_isTheRealHomeDesktopNotTheSandboxContainer() {
+        let path = SystemFolderPicker.userDesktop.path
+        XCTAssertEqual(path, "/Users/\(NSUserName())/Desktop")
+        XCTAssertFalse(path.contains("/Library/Containers/"))
     }
 
     func test_shared_isSingleInstance() {

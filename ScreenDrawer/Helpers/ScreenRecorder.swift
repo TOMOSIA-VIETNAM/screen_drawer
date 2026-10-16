@@ -29,6 +29,17 @@ final class ScreenRecorder: NSObject {
             }
         }
 
+        // Ask for the folder before touching the session, so cancelling leaves nothing to undo.
+        // `record` runs off the main thread and the folder panel is modal: show it on main and wait.
+        let directory = Thread.isMainThread
+            ? Screenshotter.shared.saveDirectoryAskingIfNeeded()
+            : DispatchQueue.main.sync { Screenshotter.shared.saveDirectoryAskingIfNeeded() }
+        guard let directory = directory else {
+            LogError("No save folder chosen, recording not started")
+            return
+        }
+        screenshotDirectory = directory
+
         guard let input = AVCaptureScreenInput(displayID: displayId) else {
             Log("ScreenRecorder cannot create AVCaptureScreenInput")
             return
@@ -51,18 +62,6 @@ final class ScreenRecorder: NSObject {
             session.addOutput(output)
         }
 
-        screenshotDirectory = Screenshotter.shared.screenshotDirectory
-
-        if screenshotDirectory == nil {
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.screenshotDirectory = Screenshotter.shared.showLocationPicker()
-            }
-        }
-        guard let directory = screenshotDirectory else {
-            LogError("Not Find path")
-            return
-        }
         _ = directory.startAccessingSecurityScopedResource()
 
         let videoUrl = directory
