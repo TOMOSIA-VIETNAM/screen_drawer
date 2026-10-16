@@ -103,7 +103,8 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
     private func calculateStyles(location: CGPoint) {
         let localCoordinateLocation = convert(location, from: nil)
 
-        buttons.forEach({
+        // Includes buttons added to the stack outside the radio group (e.g. save/record)
+        stack.arrangedSubviews.compactMap({ $0 as? Button }).forEach({
             guard $0.radioState != .selected else { return }
 
             if $0.frame.contains(localCoordinateLocation) {

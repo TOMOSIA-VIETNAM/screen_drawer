@@ -80,7 +80,7 @@ class TextBarView: NSView {
         addGestureRecognizer(panGesture)
         wantsLayer = true
         layer?.backgroundColor = Color.textBarBackground.cgColor
-        layer?.cornerRadius = 10
+        layer?.cornerRadius = Constants.toolbarCornerRadius
         layer?.masksToBounds = true
 
         font = FontFamily.monoton

@@ -17,7 +17,6 @@ final class ColorRadioButton: BaseRadioButton<NSColor> {
 
     override func setup() {
         side = 20
-        borderWidth = 0
         super.setup()
         layer?.backgroundColor = representedItem.cgColor
         addSubview(tickImageView)
@@ -29,16 +28,22 @@ final class ColorRadioButton: BaseRadioButton<NSColor> {
         )
     }
 
-    
-
-
     override func styleNormal() {
         super.styleNormal()
+        layer?.borderWidth = 0
+        tickImageView.isHidden = true
+    }
+
+    override func styleHover() {
+        super.styleHover()
+        layer?.borderWidth = 2
+        layer?.borderColor = NSColor.white.withAlphaComponent(0.8).cgColor
         tickImageView.isHidden = true
     }
 
     override func styleSelected() {
         super.styleSelected()
+        layer?.borderWidth = 0
         tickImageView.isHidden = false
     }
 }

@@ -33,6 +33,23 @@
 "renderable.type.rectangle" = "Rectangle";
 "renderable.type.circle" = "Circle";
 
+"toolbar.shape.arrow" = "Arrow (A)";
+"toolbar.shape.line" = "Line (L)";
+"toolbar.shape.rect" = "Rectangle (R)";
+"toolbar.shape.circle" = "Circle (C)";
+"toolbar.shape.text" = "Text (T)";
+"toolbar.action.screenshot" = "Select screenshot area";
+"toolbar.action.editBrush" = "Brush size";
+"toolbar.action.pickerColor" = "Custom color";
+"toolbar.action.setting" = "Settings";
+"toolbar.action.save" = "Save screenshot (⌘S)";
+"toolbar.action.record" = "Record screen (⌥R)";
+"toolbar.color.1" = "Red (1)";
+"toolbar.color.2" = "Yellow (2)";
+"toolbar.color.3" = "Green (3)";
+"toolbar.color.4" = "Blue (4)";
+"toolbar.color.5" = "Purple (5)";
+
 "screenshot.notification.title" = "Screen Draw";
 "screenshot.notification.success" = "Screenshot saved to %@";
 "screenshot.notification.success.clipboard" = "Screenshot copied to clipboard";

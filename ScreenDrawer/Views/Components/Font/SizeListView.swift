@@ -29,7 +29,7 @@ class SizeListView: NSView, NSTableViewDataSource, NSTableViewDelegate {
     func setupTableView() {
         wantsLayer = true
         layer?.backgroundColor = Color.recommendBarBackground.cgColor
-        layer?.cornerRadius = 5
+        layer?.cornerRadius = Constants.toolbarCornerRadius
         scrollView.wantsLayer = true
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.documentView = tableView

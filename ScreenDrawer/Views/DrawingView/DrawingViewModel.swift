@@ -247,7 +247,7 @@ private extension DrawingViewModel {
 
 private extension DrawingViewModel {
     func onChangeRecording(_ isRecording: Bool) {
-        view?.recordButton.imageView.image = isRecording ? Image.Shape.stopRecord : Image.Shape.record
+        view?.recordButton.isRecording = isRecording
     }
 
     func recordScreenRequested() {
