@@ -123,10 +123,10 @@ final class NSBezierPathExtensionTests: XCTestCase {
         let path = NSBezierPath()
         path.move(to: p0)
         path.curve(to: p2, controlPoint: p1)
-        let types = bElements(of: appCGPath(of: path)).map { $0.type }
-        XCTAssertEqual(types.first, .moveToPoint)
-        XCTExpectFailure("cgPath falls into `@unknown default` for macOS 14 quadratic elements and drops the curve")
-        XCTAssertTrue(types.contains(.addQuadCurveToPoint) || types.contains(.addCurveToPoint))
+        let elements = bElements(of: appCGPath(of: path))
+        XCTAssertEqual(elements.map { $0.type }, [.moveToPoint, .addQuadCurveToPoint, .closeSubpath])
+        assertEqual(elements[1].points[0], p1)
+        assertEqual(elements[1].points[1], p2)
     }
 
     /// The app's `cgPath`; inside `#available(macOS 14)` the name also matches AppKit's own property

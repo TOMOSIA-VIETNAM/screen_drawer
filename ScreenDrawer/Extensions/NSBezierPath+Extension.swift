@@ -58,7 +58,11 @@ extension NSBezierPath {
                     path.closeSubpath()
                     didClosePath = true
                 @unknown default:
-                    break
+                    // macOS 14 added quadratic elements: points[0] is the control point, points[1] the end
+                    if #available(macOS 14, *), pathType == .quadraticCurveTo {
+                        path.addQuadCurve(to: points[1], control: points[0])
+                        didClosePath = false
+                    }
                 }
             }
 

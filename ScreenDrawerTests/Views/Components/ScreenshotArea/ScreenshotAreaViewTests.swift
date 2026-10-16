@@ -162,8 +162,8 @@ final class ScreenshotAreaViewTests: XCTestCase {
         pan(.began, at: NSPoint(x: 10, y: 10))
         pan(.changed, at: NSPoint(x: 40, y: 25))
 
-        XCTExpectFailure("Bug: the pan sets areaView's origin to areaFrame's origin (the outer selection frame), dropping the border inset until the next layout")
         assertEqual(sut.areaView.frame.origin, CGPoint(x: 140, y: 125))
+        XCTAssertEqual(sut.areaView.frame.size, CGSize(width: 180, height: 180))
     }
 
     func test_panGesture_otherStates_doNothing() {

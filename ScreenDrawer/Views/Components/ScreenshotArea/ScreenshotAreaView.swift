@@ -141,6 +141,11 @@ class ScreenshotAreaView: NSView, Watcher {
     override func layout() {
         super.layout()
         backgroundView.frame = self.frame
+        layoutSelection()
+    }
+
+    /// Places the inner area, dashed border, handles and background hole around `resizeView`'s frame
+    private func layoutSelection() {
         let frame = resizeView.frame
         areaFrame = frame
         areaView.frame = CGRect(x: frame.origin.x + borderWidth,
@@ -195,10 +200,8 @@ class ScreenshotAreaView: NSView, Watcher {
             let newResizeOrigin = resizeFrame.origin + transition
             resizeView.frame.origin = newResizeOrigin
             resizeFrame.origin = newResizeOrigin
-
-            let newAreaOrigin = areaFrame.origin + transition
-            areaFrame.origin = newAreaOrigin
-            areaView.frame.origin = newAreaOrigin
+            // Keeps the inner area inset inside the border and moves the background hole with it
+            layoutSelection()
 
             currentPoint = point
         default:

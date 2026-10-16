@@ -20,12 +20,16 @@ final class URLExtensionsTests: XCTestCase {
     }
 
     func test_pathByAddingTilde_usersFolderOnly_isNotShortened() {
-        XCTAssertEqual(URL(fileURLWithPath: "/Users", isDirectory: true).pathByAddingTildeIfPossible.hasPrefix("~"), false)
+        XCTAssertEqual(URL(fileURLWithPath: "/Users", isDirectory: true).pathByAddingTildeIfPossible, "/Users")
+    }
+
+    func test_pathByAddingTilde_nonASCIIFolder_isDecoded() {
+        let url = URL(fileURLWithPath: "/Users/bob/Ảnh chụp/スクショ", isDirectory: true)
+        XCTAssertEqual(url.pathByAddingTildeIfPossible, "~/Ảnh chụp/スクショ")
     }
 
     func test_pathByAddingTilde_outsideHome_keepsAbsolutePath() {
         let url = URL(fileURLWithPath: "/Volumes/Disk/Shots", isDirectory: true)
-        XCTExpectFailure("pathByAddingTildeIfPossible drops the leading \"/\" of paths outside /Users (shows \"Volumes/Disk/Shots\")")
         XCTAssertEqual(url.pathByAddingTildeIfPossible, "/Volumes/Disk/Shots")
     }
 
