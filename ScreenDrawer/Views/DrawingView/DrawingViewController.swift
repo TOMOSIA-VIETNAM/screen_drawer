@@ -173,7 +173,9 @@ private extension DrawingViewController {
             self.canvas.displaySliderBrushView(action == .editBrush)
             self.canvas.displaySplitMenuView(action == .setting)
             self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
-            self.canvas.displayAreaDrawingView(action == .screenshot)
+            if action != .screenshot || !self.canvas.restoreLastSelectedArea() {
+                self.canvas.displayAreaDrawingView(action == .screenshot)
+            }
             if action == .screenshot {
                 self.canvas.showScreenDraw()
             }

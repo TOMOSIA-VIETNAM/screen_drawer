@@ -9,6 +9,7 @@
 import Cocoa
 
 class SettingViewController: NSViewController {
+    @IBOutlet private var saveFolderTitleLabel: NSTextField!
     @IBOutlet private var saveFolderLabel: NSTextField!
 
     override func viewDidLoad() {
@@ -17,6 +18,7 @@ class SettingViewController: NSViewController {
     }
 
     private func setup() {
+        saveFolderTitleLabel.stringValue = Copy("settings.saveFolder")
         if let url = Screenshotter.shared.screenshotDirectory {
             saveFolderLabel.stringValue = url.relativePath
         }

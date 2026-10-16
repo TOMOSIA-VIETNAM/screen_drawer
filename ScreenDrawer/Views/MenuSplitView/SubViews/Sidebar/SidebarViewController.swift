@@ -111,7 +111,7 @@ extension SidebarViewController: NSOutlineViewDelegate {
         if let menuItem = item as? SidebarMenu {
             view = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(rawValue: "ItemCell"), owner: self) as? NSTableCellView
             if let textField = view?.textField {
-                textField.stringValue = menuItem.rawValue
+                textField.stringValue = menuItem.title
                 textField.textColor = .black
             }
             if let imageView = view?.imageView {

@@ -15,5 +15,7 @@ enum Persistence {
     static var lowerToolbarHidden: Storable<Bool> = "qd.lowerToolbarHidden"
     static var lastSelectedColorIndex: Storable<Int> = "qd.lastSelectedColorIndex"
     static var lastSelectedShapeIndex: Storable<Int> = "qd.lastSelectedShapeIndex"
+    /// `NSStringFromRect` of the last selected area, in the drawing window's coordinates
+    static var lastSelectedArea: Storable<String> = "qd.lastSelectedArea"
 
 }

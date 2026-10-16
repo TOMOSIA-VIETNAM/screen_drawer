@@ -9,11 +9,20 @@
 import Cocoa
 
 enum SidebarMenu: String, CaseIterable {
-    // MARK: Item Title
-
 //    case premium = "Premium"
     case settings = "Settings"
     case close = "Close"
+
+    // MARK: Item Title
+
+    var title: String {
+        switch self {
+        case .settings:
+            return Copy("sidebar.settings")
+        case .close:
+            return Copy("sidebar.close")
+        }
+    }
 
     // MARK: Item Image
 
