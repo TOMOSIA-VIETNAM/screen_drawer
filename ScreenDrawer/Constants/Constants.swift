@@ -14,6 +14,7 @@ struct Constants {
     static let brushWidth: CGFloat = 3
     static let toolbarCornerRadius: CGFloat = 12
     static let defaultFontSize = 20
+    static let defaultFilenamePrefix = "ScreenDraw"
     /// Text sizes offered by the toolbar's size list and the Preferences panel
     static let textSizes = [20, 25, 30, 35, 40, 45, 50, 65, 70, 85, 90, 100]
     /// The toolbar's color palette, selectable with keys 1 to 5

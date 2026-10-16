@@ -68,6 +68,7 @@
 "statusMenu.quit" = "Screen Draw を終了";
 
 "sidebar.settings" = "設定";
+"sidebar.about" = "このアプリについて";
 "sidebar.close" = "閉じる";
 
 "settings.saveFolder" = "保存先フォルダ: ";
@@ -76,8 +77,12 @@
 "settings.saveFolder" = "保存先フォルダ";
 "settings.saveFolder.none" = "フォルダが選択されていません";
 "settings.saveFolder.change" = "変更…";
+"settings.filenamePrefix" = "ファイル名の接頭辞";
+"settings.filenamePrefix.example" = "例: %@";
 "settings.defaultColor" = "デフォルトの色";
 "settings.defaultColor.info" = "Screen Draw の起動時に使用";
+"settings.defaultTextFont" = "デフォルトのフォント";
+"settings.defaultTextFont.info" = "新しいテキストに使用";
 "settings.defaultTextSize" = "デフォルトの文字サイズ";
 "settings.defaultTextSize.info" = "新しいテキストに使用";
 "color.red" = "赤";
@@ -85,3 +90,6 @@
 "color.green" = "緑";
 "color.blue" = "青";
 "color.purple" = "紫";
+
+"about.version" = "バージョン %@ (%@)";
+"about.description" = "画面の上に直接描画・注釈・スクリーンショット・画面収録ができます。";

@@ -8,7 +8,7 @@
 
 import Cocoa
 
-class SettingViewController: NSViewController, Watcher {
+class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     private let saveFolderLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.lineBreakMode = .byTruncatingHead
@@ -18,9 +18,39 @@ class SettingViewController: NSViewController, Watcher {
 
     private lazy var changeFolderButton = NSButton(title: Copy("settings.saveFolder.change"), target: self, action: #selector(didClickChangeFolder))
 
+    private lazy var filenamePrefixField: NSTextField = {
+        let field = NSTextField(string: Persistence.filenamePrefix.value ?? "")
+        field.placeholderString = Constants.defaultFilenamePrefix
+        field.delegate = self
+        field.setAccessibilityLabel(Copy("settings.filenamePrefix"))
+        return field
+    }()
+
+    private let filenameExampleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "")
+        label.font = .systemFont(ofSize: 11)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingMiddle
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
+    }()
+
     private let colorsRadioGroup = RadioButtonGroup(options: Constants.colors.map {
         ColorRadioButton(item: $0.color, title: "")
     })
+
+    private lazy var textFontPopUp: NSPopUpButton = {
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        FontFamily.allCases.forEach { family in
+            popUp.addItem(withTitle: family.fontName)
+            // Each choice previews itself in its own typeface
+            popUp.lastItem?.attributedTitle = NSAttributedString(string: family.fontName, attributes: [.font: family.font(size: 14)])
+        }
+        popUp.target = self
+        popUp.action = #selector(didChangeTextFont)
+        popUp.setAccessibilityLabel(Copy("settings.defaultTextFont"))
+        return popUp
+    }()
 
     private lazy var textSizePopUp: NSPopUpButton = {
         let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
@@ -32,13 +62,7 @@ class SettingViewController: NSViewController, Watcher {
     }()
 
     override func loadView() {
-        let box = NSBox()
-        box.boxType = .custom
-        box.borderColor = .gridColor
-        box.fillColor = NSColor(red: 0.957, green: 0.937, blue: 0.949, alpha: 1)
-        // The panel keeps its light fill in Dark Mode too, so its text and controls must stay light-styled
-        box.appearance = NSAppearance(named: .aqua)
-        view = box
+        view = NSBox.preferencesPanel()
         setup()
     }
 
@@ -57,6 +81,13 @@ class SettingViewController: NSViewController, Watcher {
         folderRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         stack.setCustomSpacing(24, after: folderRow)
 
+        stack.addArrangedSubview(title(Copy("settings.filenamePrefix")))
+        stack.addArrangedSubview(filenamePrefixField)
+        filenamePrefixField.widthAnchor.constraint(equalToConstant: 200).isActive = true
+        stack.addArrangedSubview(filenameExampleLabel)
+        filenameExampleLabel.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor).isActive = true
+        stack.setCustomSpacing(24, after: filenameExampleLabel)
+
         stack.addArrangedSubview(title(Copy("settings.defaultColor")))
         stack.addArrangedSubview(caption(Copy("settings.defaultColor.info")))
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
@@ -68,6 +99,11 @@ class SettingViewController: NSViewController, Watcher {
         }
         stack.addArrangedSubview(colorsRadioGroup)
         stack.setCustomSpacing(24, after: colorsRadioGroup)
+
+        stack.addArrangedSubview(title(Copy("settings.defaultTextFont")))
+        stack.addArrangedSubview(caption(Copy("settings.defaultTextFont.info")))
+        stack.addArrangedSubview(textFontPopUp)
+        stack.setCustomSpacing(24, after: textFontPopUp)
 
         stack.addArrangedSubview(title(Copy("settings.defaultTextSize")))
         stack.addArrangedSubview(caption(Copy("settings.defaultTextSize.info")))
@@ -83,6 +119,7 @@ class SettingViewController: NSViewController, Watcher {
         )
 
         updateSaveFolder()
+        updateFilenameExample()
         Screenshotter.shared.screenshotLocationChangedHandler += weak(Function.updateSaveFolder)
 
         if let index = Persistence.defaultColorIndex.value, Constants.colors.indices.contains(index) {
@@ -95,6 +132,7 @@ class SettingViewController: NSViewController, Watcher {
             self?.didSelect(color: color)
         }
 
+        textFontPopUp.selectItem(at: FontFamily.allCases.firstIndex(of: Persistence.preferredFontFamily) ?? 0)
         let size = Persistence.preferredTextSize
         textSizePopUp.selectItem(at: Constants.textSizes.firstIndex(of: size) ?? 0)
     }
@@ -129,6 +167,16 @@ class SettingViewController: NSViewController, Watcher {
         saveFolderLabel.toolTip = path
     }
 
+    private func updateFilenameExample() {
+        let example = "\(Persistence.preferredFilenamePrefix) \(Date().as(.screenshot)).png"
+        filenameExampleLabel.stringValue = Copy("settings.filenamePrefix.example", example)
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        Persistence.filenamePrefix.value = filenamePrefixField.stringValue
+        updateFilenameExample()
+    }
+
     private func didSelect(color: NSColor) {
         guard let index = Constants.colors.firstIndex(where: { $0.color == color }) else { return }
         Persistence.defaultColorIndex.value = index
@@ -140,7 +188,24 @@ class SettingViewController: NSViewController, Watcher {
         Screenshotter.shared.showLocationPicker()
     }
 
+    @objc private func didChangeTextFont() {
+        Persistence.defaultTextFont.value = FontFamily.allCases[textFontPopUp.indexOfSelectedItem].fontFamily
+    }
+
     @objc private func didChangeTextSize() {
         Persistence.defaultTextSize.value = Constants.textSizes[textSizePopUp.indexOfSelectedItem]
+    }
+}
+
+extension NSBox {
+    /// Background shared by the panes shown next to the Preferences sidebar
+    static func preferencesPanel() -> NSBox {
+        let box = NSBox()
+        box.boxType = .custom
+        box.borderColor = .gridColor
+        box.fillColor = NSColor(red: 0.957, green: 0.937, blue: 0.949, alpha: 1)
+        // The panel keeps its light fill in Dark Mode too, so its text and controls must stay light-styled
+        box.appearance = NSAppearance(named: .aqua)
+        return box
     }
 }

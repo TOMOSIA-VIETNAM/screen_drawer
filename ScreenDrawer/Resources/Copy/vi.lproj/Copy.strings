@@ -68,6 +68,7 @@
 "statusMenu.quit" = "Thoát Screen Draw";
 
 "sidebar.settings" = "Cài đặt";
+"sidebar.about" = "Giới thiệu";
 "sidebar.close" = "Đóng";
 
 "settings.saveFolder" = "Thư mục lưu: ";
@@ -76,8 +77,12 @@
 "settings.saveFolder" = "Thư mục lưu";
 "settings.saveFolder.none" = "Chưa chọn thư mục";
 "settings.saveFolder.change" = "Thay đổi…";
+"settings.filenamePrefix" = "Tiền tố tên file";
+"settings.filenamePrefix.example" = "Ví dụ: %@";
 "settings.defaultColor" = "Màu mặc định";
 "settings.defaultColor.info" = "Dùng khi Screen Draw khởi động";
+"settings.defaultTextFont" = "Font chữ mặc định";
+"settings.defaultTextFont.info" = "Dùng cho chữ mới";
 "settings.defaultTextSize" = "Cỡ chữ mặc định";
 "settings.defaultTextSize.info" = "Dùng cho chữ mới";
 "color.red" = "Đỏ";
@@ -85,3 +90,6 @@
 "color.green" = "Xanh lá";
 "color.blue" = "Xanh dương";
 "color.purple" = "Tím";
+
+"about.version" = "Phiên bản %@ (%@)";
+"about.description" = "Vẽ, ghi chú, chụp và quay màn hình ngay trên màn hình của bạn.";

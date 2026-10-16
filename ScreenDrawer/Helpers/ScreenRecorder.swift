@@ -66,7 +66,7 @@ final class ScreenRecorder: NSObject {
         _ = directory.startAccessingSecurityScopedResource()
 
         let videoUrl = directory
-            .appendingPathComponent("ScreenDraw Recording \(Date().as(.screenshot))")
+            .appendingPathComponent("\(Persistence.preferredFilenamePrefix) Recording \(Date().as(.screenshot))")
             .appendingPathExtension("mov")
 
         session.commitConfiguration()

@@ -18,7 +18,7 @@ final class RenderableText: Renderable {
         $0.wantsLayer = true
     }
 
-    var font: FontFamily = Constants.defaultFontFamily {
+    var font = Persistence.preferredFontFamily {
         didSet {
             updateFont()
         }

@@ -143,6 +143,13 @@ extension AppDelegate {
         }
     }
 
+    /// Same as choosing Hide Screen Draw in the status bar menu
+    func hideScreenDraw() {
+        if isShowApp {
+            onClickShowSreenDraw()
+        }
+    }
+
     @objc func onClickShortcut() {
         showScreenDrawIfNeeded()
         NotificationCenter.selectShorcutsNotification.send()

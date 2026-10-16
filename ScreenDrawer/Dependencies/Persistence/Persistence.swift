@@ -17,10 +17,28 @@ enum Persistence {
     static var lastSelectedShapeIndex: Storable<Int> = "qd.lastSelectedShapeIndex"
     static var defaultColorIndex: Storable<Int> = "qd.defaultColorIndex"
     static var defaultTextSize: Storable<Int> = "qd.defaultTextSize"
+    static var filenamePrefix: Storable<String> = "qd.filenamePrefix"
+    /// `FontFamily.fontFamily` of the font chosen in Preferences
+    static var defaultTextFont: Storable<String> = "qd.defaultTextFont"
 
     /// Size new text starts at: the one chosen in Preferences, else the built-in default
     static var preferredTextSize: Int {
         defaultTextSize.value ?? Constants.defaultFontSize
+    }
+
+    /// Name saved screenshots and recordings start with, before their date: the one chosen in Preferences, else the app's
+    static var preferredFilenamePrefix: String {
+        // "/" and ":" cannot appear in a macOS file name
+        let prefix = (filenamePrefix.value ?? "")
+            .components(separatedBy: CharacterSet(charactersIn: "/:"))
+            .joined(separator: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return prefix.isEmpty ? Constants.defaultFilenamePrefix : prefix
+    }
+
+    /// Font new text starts with: the one chosen in Preferences, else the built-in default
+    static var preferredFontFamily: FontFamily {
+        FontFamily.allCases.first { $0.fontFamily == defaultTextFont.value } ?? Constants.defaultFontFamily
     }
 
     /// `NSStringFromRect` of the last selected area, in the drawing window's coordinates

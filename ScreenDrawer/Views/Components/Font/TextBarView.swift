@@ -26,33 +26,11 @@ enum TextAlignment: CaseIterable {
 }
 
 class TextBarView: NSView {
-    var fontView: TextSelectedView = create {
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.font = NSFont.systemFont(ofSize: 14)
-    }
-
-    var sizeView: TextSelectedView = create {
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.font = NSFont.systemFont(ofSize: 14)
-    }
-
     let textAlignmentRadioGroup = RadioButtonGroup(options: [
         TextAlignmentRadioButton(item: .left, title: ""),
         TextAlignmentRadioButton(item: .center, title: ""),
         TextAlignmentRadioButton(item: .right, title: ""),
     ])
-
-    var font: FontFamily = Constants.defaultFontFamily {
-        didSet {
-            fontView.text = font.fontName
-        }
-    }
-
-    var size: Int = Persistence.preferredTextSize {
-        didSet {
-            sizeView.text = "\(size)"
-        }
-    }
 
     var textAlignment: TextAlignment = .left {
         didSet {
@@ -71,10 +49,6 @@ class TextBarView: NSView {
         die()
     }
 
-    func getFont() -> NSFont {
-        return font.font(size: CGFloat(size))
-    }
-
     private func setup() {
         let panGesture = NSPanGestureRecognizer(target: self, action: #selector(handlePanGesture(gesture:)))
         addGestureRecognizer(panGesture)
@@ -83,31 +57,14 @@ class TextBarView: NSView {
         layer?.cornerRadius = Constants.toolbarCornerRadius
         layer?.masksToBounds = true
 
-        font = FontFamily.monoton
-        size = 14
-
         textAlignmentRadioGroup.stack.orientation = .horizontal
         textAlignmentRadioGroup.stack.spacing = 5
         textAlignmentRadioGroup.translatesAutoresizingMaskIntoConstraints = false
 
-        addSubview(fontView)
-        addSubview(sizeView)
         addSubview(textAlignmentRadioGroup)
         NSLayoutConstraint.activate(
-            fontView.widthAnchor.constraint(equalToConstant: 150),
-            fontView.heightAnchor.constraint(equalToConstant: 35),
-            fontView.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            fontView.leftAnchor.constraint(equalTo: leftAnchor, constant: 10),
-            sizeView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-
-            sizeView.widthAnchor.constraint(equalToConstant: 80),
-            sizeView.heightAnchor.constraint(equalToConstant: 35),
-            sizeView.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            sizeView.leftAnchor.constraint(equalTo: fontView.rightAnchor, constant: 10),
-            sizeView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-
             textAlignmentRadioGroup.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            textAlignmentRadioGroup.leftAnchor.constraint(equalTo: sizeView.rightAnchor, constant: 10),
+            textAlignmentRadioGroup.leftAnchor.constraint(equalTo: leftAnchor, constant: 8),
             textAlignmentRadioGroup.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
             textAlignmentRadioGroup.rightAnchor.constraint(equalTo: rightAnchor, constant: -8)
         )
