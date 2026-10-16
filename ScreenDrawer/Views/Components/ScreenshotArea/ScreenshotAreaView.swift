@@ -13,7 +13,7 @@ enum ResizeType {
 }
 
 class ScreenshotAreaView: NSView, Watcher {
-    private let borderWidth: CGFloat = 10
+    let borderWidth: CGFloat = 10
     private let initFrame: CGRect = .zero
     private var currentPoint: NSPoint = .zero
     var resizeFrame: CGRect = .zero
@@ -124,6 +124,17 @@ class ScreenshotAreaView: NSView, Watcher {
                             size: .init(width: frame.width + borderWidth,
                                         height: frame.height + borderWidth))
         resizeView.frame = resizeFrame
+    }
+
+    /// The selection including its resize border. Pass it to `restore(selectionFrame:)` to recreate the same area.
+    var selectionFrame: CGRect {
+        resizeView.frame
+    }
+
+    func restore(selectionFrame frame: CGRect) {
+        resizeFrame = frame
+        resizeView.frame = frame
+        needsLayout = true
     }
 
     override func layout() {

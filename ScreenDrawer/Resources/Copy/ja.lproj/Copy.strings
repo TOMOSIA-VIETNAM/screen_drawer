@@ -1,0 +1,87 @@
+"info.title" = "Screen Draw";
+"info.shortcut.esc" = "ESC";
+"info.shortcut.esc.info" = "すべての描画を消去\n消去後にもう一度押すと Screen Draw を非表示";
+"info.shortcut.numbers" = "1 … 5";
+"info.shortcut.numbers.info" = "色 1〜5 を選択";
+"info.shortcut.letters" = "LARCT";
+"info.shortcut.letters.info" = "直線、矢印、四角形、円、テキストを選択\n描画中に Space を押したままで移動\n描画中に Shift を押したままでその他の操作";
+"info.shortcut.backspace" = "⌫";
+"info.shortcut.backspace.info" = "Backspace で直前の描画を削除";
+"info.shortcut.slash" = "/";
+"info.shortcut.slash.info" = "このメッセージの表示切替（設定を保持）";
+"info.shortcut.opt_slash" = "⌥/";
+"info.shortcut.opt_slash.info" = "ツールバーの表示切替（設定を保持）";
+"info.shortcut.hide" = "⌥⇥";
+"info.shortcut.hide.info" = "Screen Draw を表示／非表示";
+"info.shortcut.quit" = "⌘Q";
+"info.shortcut.quit.info" = "Screen Draw を終了";
+"info.shortcut.screenshot.clipboard" = "⌘C";
+"info.shortcut.screenshot.clipboard.info" = "スクリーンショットをクリップボードにコピー ";
+"info.shortcut.screenshot" = "⌘S";
+"info.shortcut.screenshot.info" = "スクリーンショットの保存先: ";
+"info.shortcut.screenshot.info.select" = ". . .";
+
+"info.shortcut.recording" = "⌥R";
+"info.shortcut.recording.info" = "画面収録の保存先: ";
+
+"drawing.undo.drawAction" = "%2$@ に %1$@ を描画";
+"drawing.undo.clearAction" = "%@ の描画をすべて消去";
+
+"renderable.type.line" = "直線";
+"renderable.type.arrow" = "矢印";
+"renderable.type.rectangle" = "四角形";
+"renderable.type.circle" = "円";
+
+"toolbar.shape.arrow" = "矢印 (A)";
+"toolbar.shape.line" = "直線 (L)";
+"toolbar.shape.rect" = "四角形 (R)";
+"toolbar.shape.circle" = "円 (C)";
+"toolbar.shape.text" = "テキスト (T)";
+"toolbar.action.screenshot" = "スクリーンショット範囲を選択";
+"toolbar.action.editBrush" = "ブラシサイズ";
+"toolbar.action.pickerColor" = "カスタムカラー";
+"toolbar.action.setting" = "設定";
+"toolbar.action.save" = "スクリーンショットを保存 (⌘S)";
+"toolbar.action.record" = "画面を収録 (⌥R)";
+"toolbar.color.1" = "赤 (1)";
+"toolbar.color.2" = "黄 (2)";
+"toolbar.color.3" = "緑 (3)";
+"toolbar.color.4" = "青 (4)";
+"toolbar.color.5" = "紫 (5)";
+
+"screenshot.notification.title" = "Screen Draw";
+"screenshot.notification.success" = "スクリーンショットを %@ に保存しました";
+"screenshot.notification.success.clipboard" = "スクリーンショットをクリップボードにコピーしました";
+"screenshot.notification.error" = "スクリーンショットを保存できません";
+"screenshot.locationPicker.title" = "スクリーンショットの保存先フォルダを選択";
+"recording.notification.success" = "画面収録を %@ に保存しました";
+
+"error.unknownScreenName" = "画面";
+
+"renderable.text.default" = "テキスト";
+
+"statusMenu.show" = "Screen Draw を表示";
+"statusMenu.hide" = "Screen Draw を非表示";
+"statusMenu.shortcuts" = "ショートカットを表示";
+"statusMenu.changeSaveFolder" = "保存先フォルダを変更";
+"statusMenu.preferences" = "環境設定";
+"statusMenu.quit" = "Screen Draw を終了";
+
+"sidebar.settings" = "設定";
+"sidebar.close" = "閉じる";
+
+"settings.saveFolder" = "保存先フォルダ: ";
+
+"info.close" = "閉じる";
+"settings.saveFolder" = "保存先フォルダ";
+"settings.saveFolder.none" = "フォルダが選択されていません";
+"settings.saveFolder.change" = "変更…";
+"settings.defaultColor" = "デフォルトの色";
+"settings.defaultColor.info" = "Screen Draw の起動時に使用";
+"settings.defaultTextSize" = "デフォルトの文字サイズ";
+"settings.defaultTextSize.info" = "新しいテキストに使用";
+"color.red" = "赤";
+"color.yellow" = "黄";
+"color.green" = "緑";
+"color.blue" = "青";
+"color.purple" = "紫";

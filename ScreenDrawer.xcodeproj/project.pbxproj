@@ -210,7 +210,10 @@
 		5584963A224DD2F300387F02 /* InteractionDisabledView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionDisabledView.swift; sourceTree = "<group>"; };
 		55A840B722489E50009093B8 /* RadioButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioButton.swift; sourceTree = "<group>"; };
 		55B94ED32237564000024616 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
-		55B94ED52237573200024616 /* Copy.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Copy.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Copy.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000002 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Copy.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000003 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Copy.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000004 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Copy.strings"; sourceTree = "<group>"; };
 		55B94ED722376E0800024616 /* RenderableCircle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableCircle.swift; sourceTree = "<group>"; };
 		55B94ED9223772CE00024616 /* Math.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Math.swift; sourceTree = "<group>"; };
 		55E785E2222DE90D00A91D79 /* Screen Draw.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Screen Draw.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -672,6 +675,9 @@
 			knownRegions = (
 				en,
 				Base,
+				vi,
+				ja,
+				"zh-Hans",
 			);
 			mainGroup = 55E785D9222DE90D00A91D79;
 			packageReferences = (
@@ -847,6 +853,17 @@
 				55E785EC222DE90F00A91D79 /* Base */,
 			);
 			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		55B94ED52237573200024616 /* Copy.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1B2C3D40000000000000001 /* en */,
+				A1B2C3D40000000000000002 /* vi */,
+				A1B2C3D40000000000000003 /* ja */,
+				A1B2C3D40000000000000004 /* zh-Hans */,
+			);
+			name = Copy.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

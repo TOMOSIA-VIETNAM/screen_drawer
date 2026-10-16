@@ -23,4 +23,7 @@ enum Persistence {
         defaultTextSize.value ?? Constants.defaultFontSize
     }
 
+    /// `NSStringFromRect` of the last selected area, in the drawing window's coordinates
+    static var lastSelectedArea: Storable<String> = "qd.lastSelectedArea"
+
 }

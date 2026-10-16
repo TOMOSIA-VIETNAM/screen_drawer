@@ -13,7 +13,7 @@ final class RenderableText: Renderable {
     var textView: NSTextView = create {
         $0.textColor = NSColor.black
         $0.isEditable = false
-        $0.string = "Text"
+        $0.string = Copy("renderable.text.default")
         $0.backgroundColor = .clear
         $0.wantsLayer = true
     }
@@ -46,6 +46,8 @@ final class RenderableText: Renderable {
 
     var isHighlight: Bool = true
     var isEditing = false
+    /// `true` once the text has been positioned on the canvas; re-adding it (undo/redo) must keep its frame.
+    var isPlaced = false
     var origin: CGPoint
     var currentPoint: NSPoint = .zero
 
@@ -123,6 +125,14 @@ final class RenderableText: Renderable {
             guard let self = self else { return }
             self.setFrameSize(self.textView.frame.size)
         }
+    }
+
+    // The frame follows the text view size, not the path, so skip the padded path-based frame of `Renderable`.
+    override func mouseMoved(to point: CGPoint) { }
+
+    override func translate(by distance: CGPoint) {
+        frame.origin = frame.origin + distance
+        path = NSBezierPath(roundedRect: frame, xRadius: 2, yRadius: 2)
     }
 
     @objc private func handlePanGesture(gesture: NSPanGestureRecognizer) {
