@@ -59,22 +59,6 @@ final class NSBezierPathExtensionTests: XCTestCase {
         XCTAssertEqual(moveOnly.lastPoints(upTo: 3), [])
     }
 
-    // MARK: points
-
-    func test_points_returnsAllLineEndsNewestFirst() {
-        let result = polyline().points
-        XCTAssertEqual(result.count, 3)
-        zip(result, [p3, p2, p1]).forEach { assertEqual($0, $1) }
-    }
-
-    func test_points_ignoresCurves_andEmptyPath() {
-        let path = NSBezierPath()
-        path.move(to: p0)
-        path.curve(to: p2, controlPoint1: p1, controlPoint2: p1)
-        XCTAssertEqual(path.points, [])
-        XCTAssertEqual(NSBezierPath().points, [])
-    }
-
     // MARK: addQuadCurve
 
     func test_addQuadCurve_convertsToEquivalentCubic() {

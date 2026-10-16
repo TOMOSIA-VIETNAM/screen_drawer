@@ -59,7 +59,7 @@ final class RenderableLineTests: XCTestCase {
         let elements = cElementPoints(arrow.path)
         XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .lineTo, .lineTo])
         XCTAssertEqual(elements.map { $0.1 }, [.zero, CGPoint(x: 10, y: 20), CGPoint(x: 30, y: 5)])
-        XCTAssertEqual(arrow.interpolationPoints, [.zero])
+        XCTAssertEqual(arrow.interpolationPoints, [.zero, CGPoint(x: 10, y: 20), CGPoint(x: 30, y: 5)])
         XCTAssertTrue(arrow.didUpdateSinceLastRender)
     }
 
@@ -76,7 +76,6 @@ final class RenderableLineTests: XCTestCase {
     }
 
     func test_mouseMoved_frameEnclosesEveryDrawnPoint() {
-        XCTExpectFailure("RenderableLine.mouseMoved(to:) sizes the frame from the path before adding the new point, so the frame lags one point behind")
         let arrow = RenderableLine(origin: .zero, isArrow: true)
 
         arrow.mouseMoved(to: CGPoint(x: 100, y: 50))
@@ -102,11 +101,10 @@ final class RenderableLineTests: XCTestCase {
         XCTAssertFalse(straight === arrow.path)
         let elements = cElementPoints(straight)
         XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .lineTo])
-        XCTAssertEqual(Set(elements.map { "\($0.1)" }), Set(["\(CGPoint(x: 10, y: 30))", "\(CGPoint(x: 50, y: 40))"]))
+        XCTAssertEqual(elements.map { $0.1 }, [.zero, CGPoint(x: 50, y: 40)])
     }
 
     func test_pathToRender_modifiedArrow_startsAtMouseDownOrigin() {
-        XCTExpectFailure("NSBezierPath.points skips the moveTo element, so a Shift-straightened arrow starts at the first dragged point instead of the origin")
         let arrow = RenderableLine(origin: .zero, isArrow: true)
         arrow.mouseMoved(to: CGPoint(x: 10, y: 30))
         arrow.mouseMoved(to: CGPoint(x: 50, y: 40))
@@ -124,21 +122,27 @@ final class RenderableLineTests: XCTestCase {
     }
 
     func test_pathToRender_modifiedLine_isStraight() {
-        XCTExpectFailure("Plain lines are Hermite curves (no lineTo elements), so NSBezierPath.points is empty and Shift never straightens them")
         let line = RenderableLine(origin: .zero, isArrow: false)
         line.mouseMoved(to: CGPoint(x: 10, y: 30))
         line.mouseMoved(to: CGPoint(x: 50, y: 40))
         line.isModified = true
 
-        XCTAssertEqual(cElementPoints(line.pathToRender()).map { $0.0 }, [.moveTo, .lineTo])
+        let elements = cElementPoints(line.pathToRender())
+        XCTAssertEqual(elements.map { $0.0 }, [.moveTo, .lineTo])
+        XCTAssertEqual(elements.map { $0.1 }, [.zero, CGPoint(x: 50, y: 40)])
     }
 
     // MARK: - intersects
 
-    func test_intersects_lessThanTwoPoints_isFalse() {
+    func test_intersects_onlyOrigin_isFalse() {
+        let arrow = RenderableLine(origin: .zero, isArrow: true)
+        XCTAssertFalse(arrow.intersects(point: .zero))
+    }
+
+    func test_intersects_firstSegmentFromOrigin_isHit() {
         let arrow = RenderableLine(origin: .zero, isArrow: true)
         arrow.mouseMoved(to: CGPoint(x: 10, y: 0))
-        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 10, y: 0)))
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 5, y: 0)))
     }
 
     func test_intersects_pointOnSegment_isTrue_farPoint_isFalse() {
@@ -161,12 +165,39 @@ final class RenderableLineTests: XCTestCase {
     }
 
     func test_intersects_lineDrawnWithoutShift_hitsItsStroke() {
-        XCTExpectFailure("Plain lines are Hermite curves (no lineTo elements), so NSBezierPath.points is empty and they can never be hit (translated or erased)")
         let line = RenderableLine(origin: .zero, isArrow: false)
         line.mouseMoved(to: CGPoint(x: 50, y: 0))
         line.mouseMoved(to: CGPoint(x: 100, y: 0))
 
         XCTAssertTrue(line.intersects(point: CGPoint(x: 75, y: 0)))
+        XCTAssertFalse(line.intersects(point: CGPoint(x: 75, y: 20)))
+    }
+
+    // MARK: - translate
+
+    func test_translate_movesDrawnPointsSoHitTestingAndShiftFollow() {
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 50, y: 0))
+        line.mouseMoved(to: CGPoint(x: 100, y: 0))
+
+        line.translate(by: CGPoint(x: 10, y: 20))
+
+        XCTAssertEqual(line.interpolationPoints, [CGPoint(x: 10, y: 20), CGPoint(x: 60, y: 20), CGPoint(x: 110, y: 20)])
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 85, y: 20)))
+        XCTAssertFalse(line.intersects(point: CGPoint(x: 75, y: 0)))
+        line.isModified = true
+        XCTAssertEqual(cElementPoints(line.pathToRender()).map { $0.1 }, [CGPoint(x: 10, y: 20), CGPoint(x: 110, y: 20)])
+    }
+
+    func test_mouseMoved_afterTranslate_continuesFromMovedPoints() {
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 50, y: 0))
+        line.translate(by: CGPoint(x: 10, y: 10))
+
+        line.mouseMoved(to: CGPoint(x: 100, y: 10))
+
+        let elements = cElementPoints(line.path)
+        XCTAssertEqual(elements.map { $0.1 }, [CGPoint(x: 10, y: 10), CGPoint(x: 60, y: 10), CGPoint(x: 100, y: 10)])
     }
 
     // MARK: - render (arrow head)
