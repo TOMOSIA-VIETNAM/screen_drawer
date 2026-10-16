@@ -48,6 +48,19 @@ final class DrawingView: NSView, Watcher {
         $0.layer?.cornerRadius = $0.frame.size.height / 2.0
     }
 
+    /// Pulsing ring around the cursor so it is obvious that Screen Draw is capturing the mouse
+    private let cursorHalo: InteractionDisabledView = create {
+        $0.wantsLayer = true
+    }
+
+    private let cursorHaloRing: CALayer = {
+        let layer = CALayer()
+        layer.borderWidth = 2
+        layer.borderColor = NSColor.white.withAlphaComponent(0.8).cgColor
+        layer.backgroundColor = NSColor.clear.cgColor
+        return layer
+    }()
+
     private let shortcutView: InfoView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
@@ -139,7 +152,9 @@ final class DrawingView: NSView, Watcher {
         handleAction()
         addSubview(menuView)
         addSubview(recommendColorView)
+        addSubview(cursorHalo)
         addSubview(brush)
+        setupCursorHalo()
         addSubview(fontListView, positioned: .above, relativeTo: self)
         addSubview(sizeListView, positioned: .above, relativeTo: self)
         addSubview(shortcutView, positioned: .above, relativeTo: self)
@@ -191,6 +206,9 @@ final class DrawingView: NSView, Watcher {
         menuView.isHidden = false
         recommendColorView.isHidden = false
         drawingDetectView.disableGesture(false)
+        if let location = window?.mouseLocationOutsideOfEventStream {
+            moveBrush(to: location)
+        }
     }
 
     private func showShortcut() {
@@ -211,8 +229,31 @@ final class DrawingView: NSView, Watcher {
                 self.drawingDetectView.isHidden = false
                 self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
                 self.areaDrawingView.reset()
+                self.rememberSelectedArea()
             }
         }
+    }
+
+    /// Shows the area selected last time instead of asking for a new one.
+    /// Returns `false` when there is nothing to restore (first use, an area is already shown, or it no longer fits this screen).
+    func restoreLastSelectedArea() -> Bool {
+        guard drawingDetectView.isHidden, let value = Persistence.lastSelectedArea.value else { return false }
+        let rect = NSRectFromString(value)
+        // The resize border sticks out of the screen when the area touches its edges (e.g. a full-screen window)
+        let border = drawingDetectView.borderWidth
+        guard !rect.isEmpty, bounds.insetBy(dx: -border, dy: -border).contains(rect) else { return false }
+
+        displayAreaDrawingView(false)
+        drawingDetectView.frame = frame
+        drawingDetectView.restore(selectionFrame: rect)
+        drawingDetectView.isHidden = false
+        addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
+        return true
+    }
+
+    func rememberSelectedArea() {
+        guard !drawingDetectView.isHidden else { return }
+        Persistence.lastSelectedArea.value = NSStringFromRect(drawingDetectView.selectionFrame)
     }
 
     @objc private func onTapSaveButton() {
@@ -287,10 +328,13 @@ final class DrawingView: NSView, Watcher {
                     self.displayTextBarView(false)
                 }
 
-                if renderText?.superview == nil {
-                    addSubview($0, positioned: .below, relativeTo: shortcutView)
-                    renderText?.handleDoubleTapGesture(gesture: nil)
-                    $0.setFrameOrigin(currentMouseLocation)
+                if let renderText = renderText, renderText.superview == nil {
+                    addSubview(renderText, positioned: .below, relativeTo: shortcutView)
+                    if !renderText.isPlaced {
+                        renderText.isPlaced = true
+                        renderText.handleDoubleTapGesture(gesture: nil)
+                        renderText.setFrameOrigin(currentMouseLocation)
+                    }
                 }
             }
 
@@ -375,6 +419,7 @@ extension DrawingView {
 
     func model(isTracking: Bool) {
         brush.isHidden = isTracking
+        cursorHalo.isHidden = isTracking
         needsDisplay = true
 
         if isTracking && !shortcutView.isHidden {
@@ -396,6 +441,7 @@ extension DrawingView {
         menuView.isHidden = isScreenshot
         recommendColorView.isHidden = isScreenshot
         brush.isHidden = isScreenshot
+        cursorHalo.isHidden = isScreenshot
         textBarView.isHidden = true
         fontListView.isHidden = true
         sizeListView.isHidden = true
@@ -411,6 +457,7 @@ extension DrawingView {
 
     func update(selectedColor: NSColor) {
         brush.layer?.backgroundColor = selectedColor.cgColor
+        cursorHaloRing.borderColor = selectedColor.withAlphaComponent(0.8).cgColor
         shapesRadioGroup.buttons.forEach({ $0.tintColor = selectedColor })
         actionsRadioGroup.buttons.forEach({ $0.tintColor = selectedColor })
         sliderBrushView.updateColor(selectedColor)
@@ -443,14 +490,46 @@ extension DrawingView {
 
 extension DrawingView {
     func updateBrush(for event: NSEvent) {
-        let location = event.locationInWindow.offset(x: -brush.frame.width / 2,
-                                                     y: -brush.frame.width / 2)
-        brush.setFrameOrigin(location)
+        moveBrush(to: event.locationInWindow)
     }
 
     func changeWidthBrush(_ width: CGFloat) {
+        let center = CGPoint(x: brush.frame.midX, y: brush.frame.midY)
         brush.setFrameSize(.init(width: width, height: width))
         brush.layer?.cornerRadius = width / 2.0
+
+        let haloSize = max(28, width + 16)
+        cursorHalo.setFrameSize(.init(width: haloSize, height: haloSize))
+        cursorHaloRing.frame = cursorHalo.bounds
+        cursorHaloRing.cornerRadius = haloSize / 2.0
+        moveBrush(to: center)
+    }
+}
+
+private extension DrawingView {
+    func setupCursorHalo() {
+        cursorHalo.layer?.addSublayer(cursorHaloRing)
+        changeWidthBrush(brush.frame.width)
+
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        let scale = CABasicAnimation(keyPath: "transform.scale")
+        scale.fromValue = 0.85
+        scale.toValue = 1.1
+        let opacity = CABasicAnimation(keyPath: "opacity")
+        opacity.fromValue = 1.0
+        opacity.toValue = 0.35
+        let pulse = CAAnimationGroup()
+        pulse.animations = [scale, opacity]
+        pulse.duration = 0.9
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        cursorHaloRing.add(pulse, forKey: "pulse")
+    }
+
+    func moveBrush(to location: CGPoint) {
+        brush.setFrameOrigin(location.offset(x: -brush.frame.width / 2, y: -brush.frame.height / 2))
+        cursorHalo.setFrameOrigin(location.offset(x: -cursorHalo.frame.width / 2, y: -cursorHalo.frame.height / 2))
     }
 }
 

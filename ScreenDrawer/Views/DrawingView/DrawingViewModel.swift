@@ -33,6 +33,8 @@ final class DrawingViewModel: Watcher {
     var undoManager: UndoManager
     var drawingTranslating: Watchable<Renderable?> = .init(nil)
     var drawingResizing: Watchable<Renderable?> = .init(nil)
+    /// The drawing created by the current mouseDown, if any. Drags only extend this drawing.
+    private var drawingInProgress: Renderable?
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
     private let screenRecorder = ScreenRecorder()
@@ -99,8 +101,8 @@ final class DrawingViewModel: Watcher {
             }
         } else {
             // Add a waypoint to the new path
-            drawings.value.last?.mouseMoved(to: currentMouseLocation)
-            drawings.value.last?.isModified = enableModification.value
+            drawingInProgress?.mouseMoved(to: currentMouseLocation)
+            drawingInProgress?.isModified = enableModification.value
         }
 
         drawings.update()
@@ -110,9 +112,10 @@ final class DrawingViewModel: Watcher {
         isTracking.value = false
         // If the last item was tiny, just undo drawing it.
         // This stops random clicks from appearing in the Undo stack
-        if let count = drawings.value.last?.path.elementCount, count < 2 {
+        if let count = drawingInProgress?.path.elementCount, count < 2 {
             undoManager.undo()
         }
+        drawingInProgress = nil
     }
 
     func mouseMoved(with event: NSEvent) {
@@ -237,6 +240,7 @@ private extension DrawingViewModel {
             }
         }
 
+        drawingInProgress = shape
         if let shape = shape {
             append(drawing: shape)
         }
@@ -257,6 +261,7 @@ private extension DrawingViewModel {
         let areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
 
         if !screenRecorder.isRecording.value {
+            view?.rememberSelectedArea()
             DispatchQueue.global(qos: .default).async { [weak self] in
                 guard let self = self else { return }
                 self.screenRecorder.record(rect: areaRect, displayId: displayId)
@@ -285,6 +290,7 @@ private extension DrawingViewModel {
     func screenshotRequested() {
         guard let screen = view?.window?.screen else { return }
         let areaRect: CGRect? = getAreaRectScreenShot(screen)
+        view?.rememberSelectedArea()
         view?.drawingDetectView.isHidden = true
         Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self = self else { return }
