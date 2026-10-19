@@ -18,13 +18,9 @@ final class DrawingView: NSView, Watcher {
     let keyEquivalentHandler: Delegate<NSEvent, Bool> = .init(false)
     var currentMouseLocation: CGPoint = .zero
 
-    let colorsRadioGroup = RadioButtonGroup(options: [
-        ColorRadioButton(item: .systemRed, title: ""),
-        ColorRadioButton(item: .systemYellow, title: ""),
-        ColorRadioButton(item: .systemGreen, title: ""),
-        ColorRadioButton(item: .systemBlue, title: ""),
-        ColorRadioButton(item: .systemPurple, title: ""),
-    ])
+    let colorsRadioGroup = RadioButtonGroup(options: Constants.colors.map {
+        ColorRadioButton(item: $0.color, title: "")
+    })
 
     let shapesRadioGroup = RadioButtonGroup<DrawingViewModel.Shape, ShapeRadioButton>(options: [
         ShapeRadioButton(item: .arrow),
@@ -73,6 +69,41 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    /// Badge on the toolbar's top-right corner that hides Screen Draw
+    private lazy var closeButton: NSButton = {
+        let button = NSButton(image: Self.closeBadgeImage, target: self, action: #selector(onTapCloseButton))
+        button.isBordered = false
+        button.imagePosition = .imageOnly
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.toolTip = Copy("statusMenu.hide")
+        button.setAccessibilityLabel(Copy("statusMenu.hide"))
+        return button
+    }()
+
+    private static let closeBadgeImage = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { rect in
+        let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5))
+        NSColor(white: 0.15, alpha: 0.95).setFill()
+        circle.fill()
+        NSColor.white.withAlphaComponent(0.3).setStroke()
+        circle.lineWidth = 1
+        circle.stroke()
+
+        let cross = NSBezierPath()
+        let inset = rect.insetBy(dx: 6.5, dy: 6.5)
+        cross.move(to: NSPoint(x: inset.minX, y: inset.minY))
+        cross.line(to: NSPoint(x: inset.maxX, y: inset.maxY))
+        cross.move(to: NSPoint(x: inset.minX, y: inset.maxY))
+        cross.line(to: NSPoint(x: inset.maxX, y: inset.minY))
+        cross.lineWidth = 1.5
+        cross.lineCapStyle = .round
+        NSColor.white.setStroke()
+        cross.stroke()
+        return true
+    }
+
+    /// Keeps the close badge shown exactly while the toolbar is
+    private var menuViewHiddenObservation: NSKeyValueObservation?
+
     /// Splits the drawing tools from the screenshot/record actions in the toolbar
     private let toolbarSeparator: NSView = create {
         $0.wantsLayer = true
@@ -82,14 +113,6 @@ final class DrawingView: NSView, Watcher {
 
     var textBarView: TextBarView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
-    }
-
-    var fontListView: FontListView = create {
-        $0.isHidden = true
-    }
-
-    var sizeListView: SizeListView = create {
-        $0.isHidden = true
     }
 
     var areaDrawingView: AreaDrawingView = create {
@@ -138,7 +161,11 @@ final class DrawingView: NSView, Watcher {
         sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         NotificationCenter.selectScreenDrawNotification += weak(Function.showScreenDraw)
         NotificationCenter.selectShorcutsNotification += weak(Function.showShortcut)
+        shortcutView.closeRequested += weak(Function.hideShortcut)
         NotificationCenter.selectPrefercentsNotification += weak(Function.showPreferences)
+        // However Screen Draw is hidden (status bar menu, toolbar close button, ⌥⇥), it comes back without leftover panels
+        NotificationCenter.default.addObserver(self, selector: #selector(applicationDidHide),
+                                               name: NSApplication.didHideNotification, object: nil)
         createLayout()
 
         if Persistence.infoMessageHidden.value == true {
@@ -152,14 +179,15 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func createLayout() {
-        handleAction()
         addSubview(menuView)
         addSubview(recommendColorView)
+        addSubview(closeButton)
+        menuViewHiddenObservation = menuView.observe(\.isHidden, options: [.initial, .new]) { [weak self] menuView, _ in
+            self?.closeButton.isHidden = menuView.isHidden
+        }
         addSubview(cursorHalo)
         addSubview(brush)
         setupCursorHalo()
-        addSubview(fontListView, positioned: .above, relativeTo: self)
-        addSubview(sizeListView, positioned: .above, relativeTo: self)
         addSubview(shortcutView, positioned: .above, relativeTo: self)
 
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
@@ -176,8 +204,6 @@ final class DrawingView: NSView, Watcher {
         actionsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         menuView.addSubview(actionsRadioGroup)
 
-        fontListView.tableView.reloadData()
-
         actionsRadioGroup.stack.addArrangedSubview(saveButton)
         actionsRadioGroup.stack.addArrangedSubview(recordButton)
 
@@ -186,6 +212,10 @@ final class DrawingView: NSView, Watcher {
             shortcutView.centerYAnchor.constraint(equalTo: centerYAnchor),
             menuView.widthAnchor.constraint(equalToConstant: 60),
             menuView.leftAnchor.constraint(equalTo: leftAnchor, constant: 40),
+            closeButton.centerXAnchor.constraint(equalTo: menuView.rightAnchor, constant: -2),
+            closeButton.centerYAnchor.constraint(equalTo: menuView.topAnchor, constant: 2),
+            closeButton.widthAnchor.constraint(equalToConstant: 20),
+            closeButton.heightAnchor.constraint(equalToConstant: 20),
             menuView.centerYAnchor.constraint(equalTo: centerYAnchor),
             recommendColorView.leftAnchor.constraint(equalTo: menuView.rightAnchor, constant: 5),
             recommendColorView.centerYAnchor.constraint(equalTo: menuView.centerYAnchor),
@@ -225,6 +255,17 @@ final class DrawingView: NSView, Watcher {
 
     private func showShortcut() {
         shortcutView.isHidden = false
+    }
+
+    private func hideShortcut() {
+        shortcutView.isHidden = true
+        Persistence.infoMessageHidden.value = true
+    }
+
+    /// Closes the Shortcuts and Preferences panels without touching the persisted Shortcuts preference
+    @objc private func applicationDidHide() {
+        shortcutView.isHidden = true
+        closeSplitMenuView()
     }
 
     func showPreferences() {
@@ -276,45 +317,12 @@ final class DrawingView: NSView, Watcher {
         NotificationCenter.recordButtonPressed.send()
     }
 
+    @objc private func onTapCloseButton() {
+        AppDelegate.shared.hideScreenDraw()
+    }
+
     @objc private func onTapSettingButton() {
         displaySplitMenuView(true)
-    }
-
-    private func handleAction() {
-        textBarView.fontView.button.ignoresMultiClick = true
-        textBarView.fontView.button.target = self
-        textBarView.fontView.button.action = #selector(showFontListView)
-        textBarView.sizeView.button.ignoresMultiClick = true
-        textBarView.sizeView.button.target = self
-        textBarView.sizeView.button.action = #selector(showSizeListView)
-    }
-
-    @objc private func showFontListView() {
-        if fontListView.isHidden {
-            fontListView.removeFromSuperview()
-            addSubview(fontListView, positioned: .above, relativeTo: self)
-            fontListView.isHidden = false
-            sizeListView.isHidden = true
-            let x = textBarView.frame.origin.x + 10
-            let y = textBarView.frame.maxY
-            fontListView.frame = CGRect(x: x, y: y, width: 150, height: 300)
-        } else {
-            fontListView.isHidden = true
-        }
-    }
-
-    @objc private func showSizeListView() {
-        if sizeListView.isHidden {
-            sizeListView.removeFromSuperview()
-            addSubview(sizeListView, positioned: .above, relativeTo: self)
-            sizeListView.isHidden = false
-            fontListView.isHidden = true
-            let x = textBarView.frame.origin.x + textBarView.sizeView.frame.origin.x
-            let y = textBarView.frame.maxY
-            sizeListView.frame = CGRect(x: x, y: y, width: 80, height: 300)
-        } else {
-            sizeListView.isHidden = true
-        }
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -328,8 +336,6 @@ final class DrawingView: NSView, Watcher {
                     self.isEditingText = true
                     self.renderableTextFocus = renderText
                     self.displayTextBarView(true)
-                    self.textBarView.font = self.renderableTextFocus?.font ?? FontFamily.amaticSC
-                    self.textBarView.size = self.renderableTextFocus?.size ?? 15
                     self.textBarView.textAlignment = self.renderableTextFocus?.textAlign ?? .left
                 }
 
@@ -374,10 +380,6 @@ final class DrawingView: NSView, Watcher {
                                                y: menuView.frame.minY)
         }
         textBarView.isHidden = !isShow
-        if !isShow {
-            fontListView.isHidden = true
-            sizeListView.isHidden = true
-        }
     }
 
     func displayAreaDrawingView(_ isShow: Bool) {
@@ -404,6 +406,10 @@ final class DrawingView: NSView, Watcher {
         sliderBrushView.isHidden = !isShow
     }
 
+    func closeSplitMenuView() {
+        displaySplitMenuView(false)
+    }
+
     func displaySplitMenuView(_ isShow: Bool) {
         guard let splitMenuView else { return }
         splitMenuView.translatesAutoresizingMaskIntoConstraints = false
@@ -414,7 +420,6 @@ final class DrawingView: NSView, Watcher {
                 splitMenuView.centerYAnchor.constraint(equalTo: centerYAnchor)
             )
         }
-        menuView.setToolbarCorners(isShow ? [.layerMinXMinYCorner, .layerMinXMaxYCorner] : .all)
         splitMenuView.isHidden = !isShow
     }
 }
@@ -431,10 +436,6 @@ extension DrawingView {
         brush.isHidden = isTracking
         cursorHalo.isHidden = isTracking
         needsDisplay = true
-
-        if isTracking && !shortcutView.isHidden {
-            shortcutView.isHidden = true
-        }
     }
 
     /// Fades the toolbars while the mouse is held down on the canvas so they don't cover what is being annotated
@@ -442,6 +443,7 @@ extension DrawingView {
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.2
             menuView.animator().alphaValue = isDrawing ? 0.3 : 1
+            closeButton.animator().alphaValue = isDrawing ? 0.3 : 1
             recommendColorView.animator().alphaValue = isDrawing ? 0.3 : 1
         }
     }
@@ -462,8 +464,6 @@ extension DrawingView {
         brush.isHidden = isScreenshot
         cursorHalo.isHidden = isScreenshot
         textBarView.isHidden = true
-        fontListView.isHidden = true
-        sizeListView.isHidden = true
     }
 
     func keyboard(selectedColor index: Int) {

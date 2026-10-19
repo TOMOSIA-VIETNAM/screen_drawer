@@ -50,6 +50,16 @@ final class LinkyTextView: NSTextView {
         return layoutManager?.usedRect(for: container).size ?? super.intrinsicContentSize
     }
 
+    // The text container tracks the view's width, so the wrapped height is only known once Auto Layout
+    // has given the view its real width. Recalculate then, otherwise wrapped lines overflow onto the next row.
+    override func setFrameSize(_ newSize: NSSize) {
+        let widthChanged = newSize.width != frame.width
+        super.setFrameSize(newSize)
+        if widthChanged {
+            invalidateIntrinsicContentSize()
+        }
+    }
+
     // Disable highlighting of text was done with `isSelectable = false`, but now links don't work
     // So, manually handle links
     override func mouseDown(with event: NSEvent) {

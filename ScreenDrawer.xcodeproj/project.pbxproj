@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0410C1492B68A76C008C7C9D /* SettingViewController.xib */; };
+		A1B0C0DE2E00000000000002 /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE2E00000000000001 /* AboutViewController.swift */; };
 		0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0410C14A2B68A76C008C7C9D /* SettingViewController.swift */; };
 		043AF0062B69022E009A9421 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 043AF0052B69022E009A9421 /* HotKey */; };
 		0445181A2B3C14A9000DE79D /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044518192B3C14A9000DE79D /* Color.swift */; };
@@ -37,15 +37,11 @@
 		0446D8DF2B3D2B560095A107 /* Monoton-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8D82B3D2B550095A107 /* Monoton-Regular.ttf */; };
 		0446D8E02B3D2B560095A107 /* OleoScript-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8D92B3D2B550095A107 /* OleoScript-Regular.ttf */; };
 		0446D8E12B3D2B560095A107 /* GrandHotel-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8DA2B3D2B550095A107 /* GrandHotel-Regular.ttf */; };
-		0446D8E32B3D2E6B0095A107 /* TextSelectedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8E22B3D2E6B0095A107 /* TextSelectedView.swift */; };
 		046383052B45A82D00840321 /* RenderableText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 046383042B45A82D00840321 /* RenderableText.swift */; };
 		04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */; };
 		04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */; };
-		04CBC7D32B3EA594002C10D4 /* SizeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D22B3EA594002C10D4 /* SizeListView.swift */; };
-		04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
 		04E285BC2B6382CF00963310 /* ActionRadioButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E285BB2B6382CF00963310 /* ActionRadioButton.swift */; };
-		04E70C0D2B4D2F6F000AFC0F /* FontListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */; };
 		2B4AEB202B5140EB003EE1FB /* SidebarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */; };
 		2B4AEB212B5140EB003EE1FB /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */; };
 		2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */; };
@@ -125,7 +121,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0410C1492B68A76C008C7C9D /* SettingViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = SettingViewController.xib; sourceTree = "<group>"; };
+		A1B0C0DE2E00000000000001 /* AboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutViewController.swift; sourceTree = "<group>"; };
 		0410C14A2B68A76C008C7C9D /* SettingViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingViewController.swift; sourceTree = "<group>"; };
 		044518192B3C14A9000DE79D /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		0445181B2B3C1501000DE79D /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSColor.swift; sourceTree = "<group>"; };
@@ -154,15 +150,11 @@
 		0446D8D82B3D2B550095A107 /* Monoton-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Monoton-Regular.ttf"; sourceTree = "<group>"; };
 		0446D8D92B3D2B550095A107 /* OleoScript-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "OleoScript-Regular.ttf"; sourceTree = "<group>"; };
 		0446D8DA2B3D2B550095A107 /* GrandHotel-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GrandHotel-Regular.ttf"; sourceTree = "<group>"; };
-		0446D8E22B3D2E6B0095A107 /* TextSelectedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSelectedView.swift; sourceTree = "<group>"; };
 		046383042B45A82D00840321 /* RenderableText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RenderableText.swift; sourceTree = "<group>"; };
 		04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextFieldCell.swift; sourceTree = "<group>"; };
 		04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TextAlignmentRadioButton.swift; sourceTree = "<group>"; };
-		04CBC7D22B3EA594002C10D4 /* SizeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SizeListView.swift; sourceTree = "<group>"; };
-		04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontRowView.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
 		04E285BB2B6382CF00963310 /* ActionRadioButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActionRadioButton.swift; sourceTree = "<group>"; };
-		04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FontListView.swift; sourceTree = "<group>"; };
 		2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarMenu.swift; sourceTree = "<group>"; };
 		2B4AEB182B5140EB003EE1FB /* SidebarViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
 		2B4AEB1A2B5140EB003EE1FB /* PremiumViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = PremiumViewController.xib; sourceTree = "<group>"; };
@@ -261,10 +253,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1B0C0DE2E00000000000003 /* AboutView */ = {
+			isa = PBXGroup;
+			children = (
+				A1B0C0DE2E00000000000001 /* AboutViewController.swift */,
+			);
+			path = AboutView;
+			sourceTree = "<group>";
+		};
 		0410C1482B68A76C008C7C9D /* SettingView */ = {
 			isa = PBXGroup;
 			children = (
-				0410C1492B68A76C008C7C9D /* SettingViewController.xib */,
 				0410C14A2B68A76C008C7C9D /* SettingViewController.swift */,
 			);
 			path = SettingView;
@@ -301,12 +300,8 @@
 		04CBC7D12B3EA568002C10D4 /* Font */ = {
 			isa = PBXGroup;
 			children = (
-				04E70C0C2B4D2F6F000AFC0F /* FontListView.swift */,
 				04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */,
 				0446D8AD2B3D1AED0095A107 /* TextBarView.swift */,
-				0446D8E22B3D2E6B0095A107 /* TextSelectedView.swift */,
-				04CBC7D22B3EA594002C10D4 /* SizeListView.swift */,
-				04CBC7D42B3EA6C7002C10D4 /* FontRowView.swift */,
 			);
 			path = Font;
 			sourceTree = "<group>";
@@ -324,6 +319,7 @@
 			isa = PBXGroup;
 			children = (
 				0410C1482B68A76C008C7C9D /* SettingView */,
+				A1B0C0DE2E00000000000003 /* AboutView */,
 				2B4AEB162B5140EB003EE1FB /* Sidebar */,
 				2B4AEB192B5140EB003EE1FB /* PremiumView */,
 			);
@@ -716,7 +712,6 @@
 				0446D8CE2B3D1C7A0095A107 /* Flash.otf in Resources */,
 				2B4AEB222B5140EB003EE1FB /* PremiumViewController.xib in Resources */,
 				0446D8CA2B3D1C7A0095A107 /* Centhana.ttf in Resources */,
-				0410C14B2B68A76C008C7C9D /* SettingViewController.xib in Resources */,
 				0446D8DB2B3D2B560095A107 /* KaushanScript-Regular.ttf in Resources */,
 				554829E1224F222800AA1AB5 /* Colors.xcassets in Resources */,
 				55E785EA222DE90F00A91D79 /* Assets.xcassets in Resources */,
@@ -772,9 +767,7 @@
 				55F110ED224C918300D03388 /* Images.swift in Sources */,
 				55E7860F222E407400A91D79 /* ColorRadioButton.swift in Sources */,
 				554F19192250B8D400BB04C7 /* NotificationDelegate.swift in Sources */,
-				04CBC7D32B3EA594002C10D4 /* SizeListView.swift in Sources */,
 				2B8C309F2B592704002710FC /* WindowList.swift in Sources */,
-				0446D8E32B3D2E6B0095A107 /* TextSelectedView.swift in Sources */,
 				55E78601222DF98600A91D79 /* General.swift in Sources */,
 				556CE775223613B800EE15CE /* Rect.swift in Sources */,
 				55316C7C22599AF500596BEA /* Delegate.swift in Sources */,
@@ -785,6 +778,7 @@
 				2B5D715D2B4D0173001B6818 /* SliderBrushView.swift in Sources */,
 				55B94EDA223772CE00024616 /* Math.swift in Sources */,
 				0410C14C2B68A76C008C7C9D /* SettingViewController.swift in Sources */,
+				A1B0C0DE2E00000000000002 /* AboutViewController.swift in Sources */,
 				55F110E9224C8C2A00D03388 /* Text.swift in Sources */,
 				550F87D22238660900E66E79 /* Point.swift in Sources */,
 				5536EDF6225C33A400D3D2D9 /* AttributedStringGenerator.swift in Sources */,
@@ -797,7 +791,6 @@
 				55F2DD712251D55B009ADE14 /* ScreenDaemon.swift in Sources */,
 				554F1913225049D100BB04C7 /* Screenshotter.swift in Sources */,
 				55F17E77225436D400F9E1D3 /* Cache.swift in Sources */,
-				04E70C0D2B4D2F6F000AFC0F /* FontListView.swift in Sources */,
 				55E78602222DF98600A91D79 /* Create.swift in Sources */,
 				2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */,
 				04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */,
@@ -817,7 +810,6 @@
 				5536EDF0225C107600D3D2D9 /* Storable.swift in Sources */,
 				5536EDEE225C104B00D3D2D9 /* Persistence.swift in Sources */,
 				2B8C30972B578E25002710FC /* AreaDrawingView.swift in Sources */,
-				04CBC7D52B3EA6C7002C10D4 /* FontRowView.swift in Sources */,
 				55F110EB224C8F4700D03388 /* Fonts.swift in Sources */,
 				550B421F231758C900ABC417 /* Application.swift in Sources */,
 				2B8C309A2B591889002710FC /* HighlightWindowViewController.swift in Sources */,

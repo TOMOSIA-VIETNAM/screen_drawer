@@ -46,6 +46,7 @@ final class DrawingViewModel: Watcher {
         NotificationCenter.saveButtonPressed += weak(Function.screenshotRequested)
         NotificationCenter.copyButtonPressed += weak(Function.copyScreenshotRequested)
         NotificationCenter.recordButtonPressed += weak(Function.recordScreenRequested)
+        NotificationCenter.defaultColorChanged += weak(Function.colorPressed)
         ScreenDaemon.shared.screenChanged += weak(Function.screenChanged(screens:))
         screenRecorder.isRecording += weak(Function.onChangeRecording(_:))
     }
@@ -161,8 +162,9 @@ final class DrawingViewModel: Watcher {
 
     func prepare() {
         // Restore the state of the app to last launch
-        if let oldValue = Persistence.lastSelectedColorIndex.value {
-            colorPressed(oldValue)
+        if let index = Persistence.defaultColorIndex.value ?? Persistence.lastSelectedColorIndex.value,
+           Constants.colors.indices.contains(index) {
+            colorPressed(index)
         }
         shapePressed(0)
     }

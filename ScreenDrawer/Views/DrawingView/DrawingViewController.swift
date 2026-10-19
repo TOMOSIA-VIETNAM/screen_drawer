@@ -29,8 +29,6 @@ final class DrawingViewController: NSViewController, Watcher {
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         canvas.actionsRadioGroup.selectedItem += weak(Function.selectAction(action:))
-        canvas.fontListView.selectedItem += weak(Function.update(selectFont:))
-        canvas.sizeListView.selectedItem += weak(Function.update(selectSize:))
         canvas.textBarView.textAlignmentRadioGroup.selectedItem += weak(Function.update(selectTextAlignment:))
         canvas.keyEquivalentHandler.action = weak(Function.performKeyEquivalent)
         canvas.sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
@@ -55,6 +53,7 @@ final class DrawingViewController: NSViewController, Watcher {
             menuSplitVC = vc
             addChild(vc)
             canvas.splitMenuView = vc.view
+            vc.closeRequested += canvas.weak(DrawingView.closeSplitMenuView)
         }
     }
 
@@ -190,16 +189,6 @@ private extension DrawingViewController {
                 if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
             }
         })
-    }
-
-    func update(selectFont: FontFamily) {
-        canvas.textBarView.font = selectFont
-        canvas.renderableTextFocus?.font = selectFont
-    }
-
-    func update(selectSize: Int) {
-        canvas.textBarView.size = selectSize
-        canvas.renderableTextFocus?.size = selectSize
     }
 
     func update(selectTextAlignment: TextAlignment) {

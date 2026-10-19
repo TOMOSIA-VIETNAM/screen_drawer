@@ -9,8 +9,12 @@
 import Cocoa
 
 class MenuSplitViewController: NSSplitViewController {
+    /// Fires when the user picks Close in the sidebar; the owner hides the panel and restores the toolbar around it
+    let closeRequested: Handler<Void> = .init()
+
     private let premiumVC = PremiumViewController()
     private let settingVC = SettingViewController()
+    private let aboutVC = AboutViewController()
     private var sideBarVC: SidebarViewController!
 
     override func viewDidLoad() {
@@ -38,11 +42,13 @@ class MenuSplitViewController: NSSplitViewController {
 //                return NSSplitViewItem(viewController: self.premiumVC)
             case .settings:
                 return NSSplitViewItem(viewController: self.settingVC)
+            case .about:
+                return NSSplitViewItem(viewController: self.aboutVC)
             case .close:
                 updateContent(.settings)
                 self.sideBarVC.sidebar.selectRowIndexes(.init(integer: 0),
                                                         byExtendingSelection: false)
-                self.view.isHidden = true
+                self.closeRequested.send(())
                 return nil
             }
         }()
@@ -51,7 +57,7 @@ class MenuSplitViewController: NSSplitViewController {
         if splitViewItems.count > 1 { splitViewItems.removeLast() }
         NSLayoutConstraint.activate([
             splitItem.viewController.view.widthAnchor.constraint(equalToConstant: 350),
-            splitItem.viewController.view.heightAnchor.constraint(equalToConstant: 500)
+            splitItem.viewController.view.heightAnchor.constraint(equalToConstant: 560)
         ])
         splitItem.viewController.updateViewConstraints()
         addSplitViewItem(splitItem)

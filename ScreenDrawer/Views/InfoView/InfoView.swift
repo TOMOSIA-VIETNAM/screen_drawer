@@ -15,6 +15,27 @@ final class InfoView: NSVisualEffectView, Watcher {
         case github = "qd://github"
     }
 
+    /// Fires when the user clicks the close button
+    let closeRequested: Handler<Void> = .init()
+
+    private lazy var closeButton: NSButton = {
+        let button = NSButton(image: Self.closeImage, target: self, action: #selector(onClickClose))
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isBordered = false
+        button.imageScaling = .scaleProportionallyUpOrDown
+        button.contentTintColor = .lightText
+        button.toolTip = Copy("info.close")
+        button.setAccessibilityLabel(Copy("info.close"))
+        return button
+    }()
+
+    private static var closeImage: NSImage {
+        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: Copy("info.close")) {
+            return image
+        }
+        return NSImage(named: NSImage.stopProgressFreestandingTemplateName)!
+    }
+
     private let mainStack: NSStackView = create {
         $0.spacing = 10
         $0.orientation = .vertical
@@ -39,11 +60,25 @@ final class InfoView: NSVisualEffectView, Watcher {
         blendingMode = .behindWindow
 
         addText()
+        addSubview(closeButton)
 
         NSLayoutConstraint.activate(
-            widthAnchor.constraint(equalToConstant: 500)
+            widthAnchor.constraint(equalToConstant: 500),
+            closeButton.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            closeButton.rightAnchor.constraint(equalTo: rightAnchor, constant: -14),
+            closeButton.widthAnchor.constraint(equalToConstant: 20),
+            closeButton.heightAnchor.constraint(equalToConstant: 20)
         )
     }
+
+    @objc private func onClickClose() {
+        closeRequested.send(())
+    }
+
+    // Swallow clicks on the panel so they don't fall through and start a drawing on the canvas underneath
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseDragged(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {}
 
     private func addText() {
         add(centered: Text(copy: "info.title").font(.title).color(.lightText), customSpace: 30)
@@ -73,11 +108,6 @@ final class InfoView: NSVisualEffectView, Watcher {
         NSLayoutConstraint.activate(
             mainStack.constraintsFillingSuperview(insets: .allEdges(20))
         )
-
-        // This ensures the layout works for multi-linked screenshot descriptions
-        DispatchQueue.main.async {
-            screenshotLabel.invalidateIntrinsicContentSize()
-        }
     }
 
     private func screenshotDescription() -> AttributedStringGenerator {

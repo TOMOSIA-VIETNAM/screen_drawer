@@ -1,5 +1,22 @@
 
 "info.title" = "Screen Draw";
+"info.close" = "Close";
+"settings.saveFolder" = "Save Folder";
+"settings.saveFolder.none" = "No folder selected";
+"settings.saveFolder.change" = "Change…";
+"settings.filenamePrefix" = "File Name Prefix";
+"settings.filenamePrefix.example" = "Example: %@";
+"settings.defaultColor" = "Default Color";
+"settings.defaultColor.info" = "Used when Screen Draw starts";
+"settings.defaultTextFont" = "Default Font";
+"settings.defaultTextFont.info" = "Used for new text";
+"settings.defaultTextSize" = "Default Text Size";
+"settings.defaultTextSize.info" = "Used for new text";
+"color.red" = "Red";
+"color.yellow" = "Yellow";
+"color.green" = "Green";
+"color.blue" = "Blue";
+"color.purple" = "Purple";
 "info.shortcut.esc" = "ESC";
 "info.shortcut.esc.info" = "Clear all drawings\nPress while clear to hide Screen Draw";
 "info.shortcut.numbers" = "1 … 5";
@@ -69,6 +86,10 @@
 "statusMenu.quit" = "Quit Screen Draw";
 
 "sidebar.settings" = "Settings";
+"sidebar.about" = "About";
 "sidebar.close" = "Close";
 
 "settings.saveFolder" = "Save Folder: ";
+
+"about.version" = "Version %@ (%@)";
+"about.description" = "Draw, annotate, screenshot and record right on top of your screen.";
