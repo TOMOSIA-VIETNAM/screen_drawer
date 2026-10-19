@@ -8,47 +8,23 @@
 
 import Cocoa
 
-final class ShapeRadioButton: BaseRadioButton<DrawingViewModel.Shape> {
-    enum Metrics {
-        static let imageInset = NSEdgeInsets.allEdges(8)
-    }
-
+final class ShapeRadioButton: IconRadioButton<DrawingViewModel.Shape> {
     var modified = false {
         didSet { updateIcon() }
     }
 
-    var tintColor: NSColor = .white {
-        didSet { reloadStyle() }
-    }
-
-    private let imageView: NSImageView = create {
-        $0.imageAlignment = .alignCenter
-        $0.imageScaling = .scaleProportionallyDown
-        $0.translatesAutoresizingMaskIntoConstraints = false
-    }
-
     override func setup() {
         super.setup()
-        addSubview(imageView)
-        NSLayoutConstraint.activate(
-            imageView.constraintsFillingSuperview(insets: Metrics.imageInset)
-        )
-        updateIcon()
+        switch representedItem {
+        case .arrow: toolTip = Copy("toolbar.shape.arrow")
+        case .line: toolTip = Copy("toolbar.shape.line")
+        case .rect: toolTip = Copy("toolbar.shape.rect")
+        case .circle: toolTip = Copy("toolbar.shape.circle")
+        case .text: toolTip = Copy("toolbar.shape.text")
+        }
     }
 
-    override func styleNormal() {
-        super.styleNormal()
-        layer?.borderColor = tintColor.cgColor
-        layer?.backgroundColor = NSColor.gray.cgColor
-    }
-
-    override func styleSelected() {
-        super.styleSelected()
-        layer?.borderColor = tintColor.cgColor
-        layer?.backgroundColor = tintColor.cgColor
-    }
-
-    func updateIcon() {
+    override func updateIcon() {
         if modified {
             switch representedItem {
             case .arrow: imageView.image = Image.Shape.arrowModified

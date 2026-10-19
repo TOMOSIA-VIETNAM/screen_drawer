@@ -26,7 +26,6 @@ final class TextAlignmentRadioButton: BaseRadioButton<TextAlignment> {
 
     override func setup() {
         super.setup()
-        layer?.borderWidth = 0
         addSubview(imageView)
         NSLayoutConstraint.activate(
             imageView.constraintsFillingSuperview(insets: Metrics.imageInset)
@@ -38,6 +37,12 @@ final class TextAlignmentRadioButton: BaseRadioButton<TextAlignment> {
         super.styleNormal()
         updateNormalIcon()
         layer?.backgroundColor = NSColor.clear.cgColor
+    }
+
+    override func styleHover() {
+        super.styleHover()
+        updateNormalIcon()
+        layer?.backgroundColor = Color.recommendBarBackground.withAlphaComponent(0.4).cgColor
     }
 
     override func styleSelected() {

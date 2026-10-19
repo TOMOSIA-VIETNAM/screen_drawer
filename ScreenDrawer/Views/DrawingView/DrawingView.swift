@@ -73,6 +73,13 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    /// Splits the drawing tools from the screenshot/record actions in the toolbar
+    private let toolbarSeparator: NSView = create {
+        $0.wantsLayer = true
+        $0.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.2).cgColor
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
     var textBarView: TextBarView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
@@ -102,8 +109,6 @@ final class DrawingView: NSView, Watcher {
     var renderableTextFocus: RenderableText?
     lazy var saveButton: ActionRadioButton = {
         let button = ActionRadioButton(item: .save)
-        button.tintColor = .clear
-        button.layer?.backgroundColor = NSColor.lightGray.cgColor
         button.target = self
         button.action = #selector(onTapSaveButton)
         return button
@@ -111,8 +116,6 @@ final class DrawingView: NSView, Watcher {
 
     lazy var recordButton: ActionRadioButton = {
         let button = ActionRadioButton(item: .record)
-        button.tintColor = .clear
-        button.layer?.backgroundColor = NSColor.lightGray.cgColor
         button.target = self
         button.action = #selector(onTapRecordButton)
         return button
@@ -162,9 +165,13 @@ final class DrawingView: NSView, Watcher {
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         colorsRadioGroup.stack.spacing = 5
         recommendColorView.addSubview(colorsRadioGroup)
+        colorsRadioGroup.buttons.enumerated().forEach { index, button in
+            button.toolTip = Copy("toolbar.color.\(index + 1)")
+        }
 
         shapesRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         menuView.addSubview(shapesRadioGroup)
+        menuView.addSubview(toolbarSeparator)
 
         actionsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
         menuView.addSubview(actionsRadioGroup)
@@ -190,7 +197,12 @@ final class DrawingView: NSView, Watcher {
             shapesRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
             shapesRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0),
 
-            actionsRadioGroup.topAnchor.constraint(equalTo: shapesRadioGroup.bottomAnchor, constant: 10),
+            toolbarSeparator.topAnchor.constraint(equalTo: shapesRadioGroup.bottomAnchor, constant: 12),
+            toolbarSeparator.centerXAnchor.constraint(equalTo: menuView.centerXAnchor),
+            toolbarSeparator.widthAnchor.constraint(equalToConstant: 28),
+            toolbarSeparator.heightAnchor.constraint(equalToConstant: 1),
+
+            actionsRadioGroup.topAnchor.constraint(equalTo: toolbarSeparator.bottomAnchor, constant: 12),
             actionsRadioGroup.leftAnchor.constraint(equalTo: menuView.leftAnchor, constant: 0),
             actionsRadioGroup.bottomAnchor.constraint(equalTo: menuView.bottomAnchor, constant: -10),
             actionsRadioGroup.rightAnchor.constraint(equalTo: menuView.rightAnchor, constant: 0)
@@ -402,9 +414,7 @@ final class DrawingView: NSView, Watcher {
                 splitMenuView.centerYAnchor.constraint(equalTo: centerYAnchor)
             )
         }
-        menuView.layer?.maskedCorners = isShow ?
-            [.layerMinXMinYCorner, .layerMinXMaxYCorner] :
-            [.layerMaxXMaxYCorner, .layerMaxXMinYCorner, .layerMinXMinYCorner, .layerMinXMaxYCorner]
+        menuView.setToolbarCorners(isShow ? [.layerMinXMinYCorner, .layerMinXMaxYCorner] : .all)
         splitMenuView.isHidden = !isShow
     }
 }
@@ -424,6 +434,15 @@ extension DrawingView {
 
         if isTracking && !shortcutView.isHidden {
             shortcutView.isHidden = true
+        }
+    }
+
+    /// Fades the toolbars while the mouse is held down on the canvas so they don't cover what is being annotated
+    func model(isDrawing: Bool) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            menuView.animator().alphaValue = isDrawing ? 0.3 : 1
+            recommendColorView.animator().alphaValue = isDrawing ? 0.3 : 1
         }
     }
 

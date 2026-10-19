@@ -10,7 +10,7 @@ import Cocoa
 
 class BaseRadioButton<Item>: RadioButton<Item> {
     var side: CGFloat = 35
-    var borderWidth: CGFloat = 3
+    var borderWidth: CGFloat = 0
 
     override func setup() {
         wantsLayer = true
@@ -29,16 +29,55 @@ class BaseRadioButton<Item>: RadioButton<Item> {
 
     override func styleNormal() {
         needsDisplay = true
-        alphaValue = 1.0
     }
 
     override func styleHover() {
         needsDisplay = true
-        alphaValue = 0.5
     }
 
     override func styleSelected() {
         needsDisplay = true
-        alphaValue = 1.0
+    }
+}
+
+/// Round toolbar button showing an icon: a faint fill at rest, brighter on hover, filled with `tintColor` when selected
+class IconRadioButton<Item>: BaseRadioButton<Item> {
+    var tintColor: NSColor = .white {
+        didSet { reloadStyle() }
+    }
+
+    var normalFill: NSColor { NSColor.white.withAlphaComponent(0.1) }
+    var hoverFill: NSColor { NSColor.white.withAlphaComponent(0.25) }
+
+    let imageView: NSImageView = create {
+        $0.imageAlignment = .alignCenter
+        $0.imageScaling = .scaleProportionallyDown
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    override func setup() {
+        super.setup()
+        addSubview(imageView)
+        NSLayoutConstraint.activate(
+            imageView.constraintsFillingSuperview(insets: .allEdges(8))
+        )
+        updateIcon()
+    }
+
+    func updateIcon() {}
+
+    override func styleNormal() {
+        super.styleNormal()
+        layer?.backgroundColor = normalFill.cgColor
+    }
+
+    override func styleHover() {
+        super.styleHover()
+        layer?.backgroundColor = hoverFill.cgColor
+    }
+
+    override func styleSelected() {
+        super.styleSelected()
+        layer?.backgroundColor = tintColor.cgColor
     }
 }

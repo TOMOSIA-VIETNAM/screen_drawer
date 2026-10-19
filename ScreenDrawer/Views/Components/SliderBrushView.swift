@@ -8,7 +8,7 @@
 
 import Cocoa
 
-class SliderBrushView: NSView, Watcher {
+class SliderBrushView: NSVisualEffectView, Watcher {
     let onchangedValue: Watchable<CGFloat> = .init(Constants.brushWidth)
 
     private var stackView: NSStackView = create {
@@ -41,12 +41,7 @@ class SliderBrushView: NSView, Watcher {
     }
 
     private func setup() {
-        wantsLayer = true
-        layer?.cornerRadius = 5
-        layer?.masksToBounds = true
-        layer?.backgroundColor = Color.recommendBarBackground.cgColor
-        layer?.borderColor = Color.borderLine.cgColor
-        layer?.borderWidth = 2
+        applyToolbarStyle()
         isHidden = false
         slider.target = self
         slider.action = #selector(sliderValueChanged)

@@ -8,7 +8,7 @@
 
 import Cocoa
 
-class ColorView: NSView {
+class ColorView: NSVisualEffectView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setup()
@@ -20,12 +20,7 @@ class ColorView: NSView {
     }
 
     private func setup() {
-        wantsLayer = true
-        layer?.cornerRadius = 5
-        layer?.masksToBounds = true
-        layer?.backgroundColor = Color.recommendBarBackground.cgColor
-        layer?.borderColor = Color.borderLine.cgColor
-//        layer?.borderWidth = 2
+        applyToolbarStyle()
         isHidden = false
     }
 }
