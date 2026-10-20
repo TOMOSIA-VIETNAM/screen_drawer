@@ -18,7 +18,7 @@ class Renderable: NSView {
     var isModified = false
 
     /// For the Undo menu
-    var actionName: String { die() }
+    var actionName: String { die() } // unreachable: abstract, every subclass overrides it
 
     /// If the receiver has recieved a `mouseMoved(to:)` call since the last time `render()` was called, this will be `true`
     private(set) var didUpdateSinceLastRender = false
@@ -31,6 +31,7 @@ class Renderable: NSView {
         setup()
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }

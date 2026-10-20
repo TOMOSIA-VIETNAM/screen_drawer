@@ -12,23 +12,17 @@ extension URL {
 
     var pathByAddingTildeIfPossible: String {
 
-        var components = absoluteString
-            .replacingOccurrences(of: "file://", with: "")
+        // `path` is already percent-decoded (spaces, accents, CJK...)
+        var components = path
             .components(separatedBy: "/")
             .filter({ !$0.isEmpty })
 
-        var output: String
-
         if components.first == "Users" && components.count >= 2 {
             components.removeFirst(2)
-            output = "~/" + components.joined(separator: "/")
+            return "~/" + components.joined(separator: "/")
         } else {
-            output = components.joined(separator: "/")
+            return "/" + components.joined(separator: "/")
         }
-
-        output = output.replacingOccurrences(of: "%20", with: " ")
-
-        return output
     }
 
 }

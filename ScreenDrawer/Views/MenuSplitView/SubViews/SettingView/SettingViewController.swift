@@ -8,7 +8,21 @@
 
 import Cocoa
 
+/// Where screenshots are saved and how the user changes it: `Screenshotter.shared` in the app, a fake in tests
+protocol SaveFolderProviding: AnyObject {
+    var screenshotDirectory: URL? { get }
+    var screenshotLocationChangedHandler: Handler<Void> { get }
+    @discardableResult func showLocationPicker() -> URL?
+}
+
+extension Screenshotter: SaveFolderProviding {}
+
 class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
+    // Collaborators, replaceable before the view loads so tests never open the folder picker or reach the live canvas
+    var saveFolder: SaveFolderProviding = Screenshotter.shared
+    var defaultColorChanged: Handler<Int> = NotificationCenter.defaultColorChanged
+    var now: () -> Date = Date.init
+
     private let saveFolderLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.lineBreakMode = .byTruncatingHead
@@ -109,7 +123,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         stack.addArrangedSubview(caption(Copy("settings.defaultTextSize.info")))
         stack.addArrangedSubview(textSizePopUp)
 
-        let content = (view as? NSBox)?.contentView ?? view
+        let content = (view as! NSBox).contentView!   // loadView made it a box, and a box always has a content view
         content.addSubview(stack)
         NSLayoutConstraint.activate(
             stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 15),
@@ -120,7 +134,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
 
         updateSaveFolder()
         updateFilenameExample()
-        Screenshotter.shared.screenshotLocationChangedHandler += weak(Function.updateSaveFolder)
+        saveFolder.screenshotLocationChangedHandler += weak(Function.updateSaveFolder)
 
         if let index = Persistence.defaultColorIndex.value, Constants.colors.indices.contains(index) {
             colorsRadioGroup.select(item: index)
@@ -132,7 +146,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
             self?.didSelect(color: color)
         }
 
-        textFontPopUp.selectItem(at: FontFamily.allCases.firstIndex(of: Persistence.preferredFontFamily) ?? 0)
+        textFontPopUp.selectItem(withTitle: Persistence.preferredFontFamily.fontName)
         let size = Persistence.preferredTextSize
         textSizePopUp.selectItem(at: Constants.textSizes.firstIndex(of: size) ?? 0)
     }
@@ -161,14 +175,14 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     }
 
     private func updateSaveFolder() {
-        let path = Screenshotter.shared.screenshotDirectory?.pathByAddingTildeIfPossible
+        let path = saveFolder.screenshotDirectory?.pathByAddingTildeIfPossible
         saveFolderLabel.stringValue = path ?? Copy("settings.saveFolder.none")
         saveFolderLabel.textColor = path == nil ? .secondaryLabelColor : .labelColor
         saveFolderLabel.toolTip = path
     }
 
     private func updateFilenameExample() {
-        let example = "\(Persistence.preferredFilenamePrefix) \(Date().as(.screenshot)).png"
+        let example = "\(Persistence.preferredFilenamePrefix) \(now().as(.screenshot)).png"
         filenameExampleLabel.stringValue = Copy("settings.filenamePrefix.example", example)
     }
 
@@ -180,12 +194,12 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     private func didSelect(color: NSColor) {
         guard let index = Constants.colors.firstIndex(where: { $0.color == color }) else { return }
         Persistence.defaultColorIndex.value = index
-        NotificationCenter.defaultColorChanged.send(index)
+        defaultColorChanged.send(index)
     }
 
     @objc private func didClickChangeFolder() {
         // The picker reports the new folder through `screenshotLocationChangedHandler`
-        Screenshotter.shared.showLocationPicker()
+        saveFolder.showLocationPicker()
     }
 
     @objc private func didChangeTextFont() {

@@ -45,9 +45,9 @@ final class LinkyTextView: NSTextView {
 
     // Try to reproduce iOS behaviour when scrolling is disabled on a UITextView
     override var intrinsicContentSize: NSSize {
-        guard let container = textContainer else { return super.intrinsicContentSize }
-        layoutManager?.ensureLayout(for: container)
-        return layoutManager?.usedRect(for: container).size ?? super.intrinsicContentSize
+        guard let container = textContainer, let layoutManager = layoutManager else { return super.intrinsicContentSize }
+        layoutManager.ensureLayout(for: container)
+        return layoutManager.usedRect(for: container).size
     }
 
     // The text container tracks the view's width, so the wrapped height is only known once Auto Layout

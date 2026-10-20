@@ -46,8 +46,9 @@ For each file in the queue:
 2. **Pick the pattern for the layer** from `references/testing-patterns.md` (pure logic, bindings,
    Persistence, Renderables, `DrawingViewModel`, view controllers, async code, system helpers).
 3. **Write the tests** in `ScreenDrawerTests/<same folder as source>/<File>Tests.swift` and
-   register every new file in the test target in `project.pbxproj` (see setup reference). A file
-   that is not registered silently never runs.
+   register it by running `scripts/sync_test_files.py` from the repo root (it regenerates the test
+   target's file entries in `project.pbxproj` from `ScreenDrawerTests/**/*.swift`). A file that is
+   not registered silently never runs.
 4. **Run just that class** while iterating:
    `scripts/run_tests.sh -only-testing:ScreenDrawerTests/LineTests` (subset runs skip the gate).
 5. **Re-run the full gate** and repeat until the file reports no gap.
@@ -94,6 +95,11 @@ The exclusions file is the pressure valve, so keep it honest:
   prefer excluding a small extracted file over a big mixed one.
 - Each line is `<repo-relative glob>  # <reason>`. The gate fails on entries without a reason and
   warns about stale entries that match no file.
+- For a single line that can never run in a test process (an abstract member's `die()` that every
+  subclass overrides, the `fatalError` inside `die()`, a private constant nothing reads), end the
+  line with `// unreachable: <reason>` instead of excluding the whole file. Only never-run
+  single-line functions/closures starting on that line are dropped; keep the marker rare and report
+  every new one to the user.
 - Never add to the exclusions file, or lower `MIN_COVERAGE`, just to get the gate green without
   telling the user. Any change to the exclusions file goes in your report with its reason.
 

@@ -40,6 +40,8 @@ extension Array: StoredObject  {
     typealias Primitive = Data
 
     func toPrimitive() -> Primitive? {
+        // `JSONSerialization` raises an Objective-C exception (not a Swift error) for non-JSON elements
+        guard JSONSerialization.isValidJSONObject(self) else { return nil }
         return try? JSONSerialization.data(withJSONObject: self, options: [])
     }
 

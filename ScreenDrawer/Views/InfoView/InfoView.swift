@@ -29,24 +29,41 @@ final class InfoView: NSVisualEffectView, Watcher {
         return button
     }()
 
-    private static var closeImage: NSImage {
-        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: Copy("info.close")) {
+    private static var closeImage: NSImage { closeImage(systemSymbolName: "xmark.circle.fill") }
+
+    /// The SF Symbol on macOS 11+, else (older macOS or unknown symbol) the classic stop icon
+    static func closeImage(systemSymbolName: String) -> NSImage {
+        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: systemSymbolName, accessibilityDescription: Copy("info.close")) {
             return image
         }
         return NSImage(named: NSImage.stopProgressFreestandingTemplateName)!
     }
+
+    private var screenshotLabel: LinkyTextView?
+    private var recordingLabel: LinkyTextView?
 
     private let mainStack: NSStackView = create {
         $0.spacing = 10
         $0.orientation = .vertical
     }
 
-    init() {
+    private let saveFolder: SaveFolderProviding
+
+    convenience init() {
+        self.init(saveFolder: Screenshotter.shared)
+    }
+
+    init(saveFolder: SaveFolderProviding) {
+        self.saveFolder = saveFolder
         super.init(frame: .zero)
         setup()
     }
 
-    required init?(coder decoder: NSCoder) { die() }
+    required init?(coder decoder: NSCoder) {
+        saveFolder = Screenshotter.shared
+        super.init(coder: decoder)
+        setup()
+    }
 
     private func setup() {
         wantsLayer = true
@@ -88,21 +105,15 @@ final class InfoView: NSVisualEffectView, Watcher {
         add(shortcutStyle(Copy("info.shortcut.slash")), descriptionStyle(Copy("info.shortcut.slash.info")))
         add(shortcutStyle(Copy("info.shortcut.opt_slash")), descriptionStyle(Copy("info.shortcut.opt_slash.info")))
         add(shortcutStyle(Copy("info.shortcut.hide")), descriptionStyle(Copy("info.shortcut.hide.info")))
-        let recordingLabel = add(shortcutStyle(Copy("info.shortcut.recording")), recordingDescription()).1
+        recordingLabel = add(shortcutStyle(Copy("info.shortcut.recording")), recordingDescription()).1
         add(shortcutStyle(Copy("info.shortcut.quit")), descriptionStyle(Copy("info.shortcut.quit.info")))
         add(shortcutStyle(Copy("info.shortcut.screenshot.clipboard")), descriptionStyle(Copy("info.shortcut.screenshot.clipboard.info")))
-        let screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1
+        screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1
 
 
         add(shortcutStyle(Copy("info.shortcut.esc")), descriptionStyle(Copy("info.shortcut.esc.info")), customSpace: 30)
 
-        Screenshotter.shared.screenshotLocationChangedHandler.value(self) { [weak self] in
-            guard let self = self else { return }
-            screenshotLabel.textStorage?.setAttributedString(self.screenshotDescription().attributedString)
-            recordingLabel.textStorage?.setAttributedString(self.recordingDescription().attributedString)
-            screenshotLabel.invalidateIntrinsicContentSize()
-            recordingLabel.invalidateIntrinsicContentSize()
-        }
+        saveFolder.screenshotLocationChangedHandler += weak(Function.updateSaveLocationDescriptions)
 
         addSubview(mainStack)
         NSLayoutConstraint.activate(
@@ -110,8 +121,15 @@ final class InfoView: NSVisualEffectView, Watcher {
         )
     }
 
+    private func updateSaveLocationDescriptions() {
+        screenshotLabel?.textStorage?.setAttributedString(screenshotDescription().attributedString)
+        recordingLabel?.textStorage?.setAttributedString(recordingDescription().attributedString)
+        screenshotLabel?.invalidateIntrinsicContentSize()
+        recordingLabel?.invalidateIntrinsicContentSize()
+    }
+
     private func screenshotDescription() -> AttributedStringGenerator {
-        let screenshotLocation = Screenshotter.shared.screenshotDirectory?.pathByAddingTildeIfPossible ?? Copy("info.shortcut.screenshot.info.select")
+        let screenshotLocation = saveFolder.screenshotDirectory?.pathByAddingTildeIfPossible ?? Copy("info.shortcut.screenshot.info.select")
         let screenshotDescriptionPrefix = descriptionStyle(Copy("info.shortcut.screenshot.info", screenshotLocation))
         let finalString = screenshotDescriptionPrefix + linkStyle(screenshotLocation, Links.saveLocation.rawValue)
         Log("Screenshot URL updated:", finalString.attributedString.string)
@@ -119,7 +137,7 @@ final class InfoView: NSVisualEffectView, Watcher {
     }
 
     private func recordingDescription() -> AttributedStringGenerator {
-        let screenshotLocation = Screenshotter.shared.screenshotDirectory?.pathByAddingTildeIfPossible ?? Copy("info.shortcut.screenshot.info.select")
+        let screenshotLocation = saveFolder.screenshotDirectory?.pathByAddingTildeIfPossible ?? Copy("info.shortcut.screenshot.info.select")
         let screenshotDescriptionPrefix = descriptionStyle(Copy("info.shortcut.recording.info", screenshotLocation))
         let finalString = screenshotDescriptionPrefix + linkStyle(screenshotLocation, Links.saveLocation.rawValue)
         return finalString
@@ -181,7 +199,7 @@ final class InfoView: NSVisualEffectView, Watcher {
         guard let linkType = Links(rawValue: link) else { return }
 
         switch linkType {
-        case .saveLocation: Screenshotter.shared.showLocationPicker()
+        case .saveLocation: saveFolder.showLocationPicker()
         case .github: return
         }
     }

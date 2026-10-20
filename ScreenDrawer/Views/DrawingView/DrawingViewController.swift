@@ -9,7 +9,7 @@
 import Cocoa
 
 final class DrawingViewController: NSViewController, Watcher {
-    private let model = DrawingViewModel()
+    let model = DrawingViewModel()
     private var isDidAppear = false
     private var colorPanel: NSColorPanel { NSColorPanel.shared }
     private var colorPanelObservation: NSKeyValueObservation?
@@ -19,6 +19,10 @@ final class DrawingViewController: NSViewController, Watcher {
     }
 
     var menuSplitVC: MenuSplitViewController?
+
+    /// Tells the canvas to hide its chrome while a screenshot is taken. Replaceable before the view
+    /// loads, so tests do not have to send the app-wide handler.
+    var configureForScreenshotHandler: Handler<Bool> = Screenshotter.shared.configureForScreenshotHandler
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -40,7 +44,7 @@ final class DrawingViewController: NSViewController, Watcher {
         model.enableModification += canvas.weak(DrawingView.set(modified:))
         model.isTracking += canvas.weak(DrawingView.model(isTracking:))
         model.isTracking += canvas.weak(DrawingView.model(isDrawing:))
-        Screenshotter.shared.configureForScreenshotHandler += canvas.weak(DrawingView.configure(forScreenshot:))
+        configureForScreenshotHandler += canvas.weak(DrawingView.configure(forScreenshot:))
 
         model.view = canvas
 

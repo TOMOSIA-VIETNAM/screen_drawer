@@ -12,7 +12,7 @@ extension NSBezierPath {
     func lastPoints(upTo count: Int) -> [CGPoint] {
         var output: [CGPoint] = []
 
-        for i in 1 ..< elementCount {
+        for i in stride(from: 1, to: elementCount, by: 1) {
             var points = [CGPoint](repeating: .zero, count: 3)
 
             if element(at: elementCount - i, associatedPoints: &points) == .lineTo {
@@ -20,20 +20,6 @@ extension NSBezierPath {
             }
 
             if output.count >= count { break }
-        }
-
-        return output
-    }
-
-    var points: [CGPoint] {
-        var output: [CGPoint] = []
-
-        for i in 1 ..< elementCount {
-            var points = [CGPoint](repeating: .zero, count: 3)
-
-            if element(at: elementCount - i, associatedPoints: &points) == .lineTo {
-                output.append(points[0])
-            }
         }
 
         return output
@@ -72,7 +58,11 @@ extension NSBezierPath {
                     path.closeSubpath()
                     didClosePath = true
                 @unknown default:
-                    break
+                    // macOS 14 added quadratic elements: points[0] is the control point, points[1] the end
+                    if #available(macOS 14, *), pathType == .quadraticCurveTo {
+                        path.addQuadCurve(to: points[1], control: points[0])
+                        didClosePath = false
+                    }
                 }
             }
 

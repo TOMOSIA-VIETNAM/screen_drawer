@@ -21,6 +21,7 @@ final class RenderableCircle: Renderable {
         super.init(path: newPath)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }

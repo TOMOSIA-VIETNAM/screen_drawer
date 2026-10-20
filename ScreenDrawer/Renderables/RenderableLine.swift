@@ -14,9 +14,11 @@ final class RenderableLine: Renderable {
     }
 
     let isArrow: Bool
+    /// Every point the line passes through, in drawing order, starting at the mouse-down origin.
+    /// Plain lines are rebuilt from them as a smooth curve; both kinds use them for hit testing and Shift.
     var interpolationPoints = [CGPoint]()
 
-    private var arrowHead = NSBezierPath()
+    private(set) var arrowHead = NSBezierPath()
 
     override var actionName: String {
         if isArrow {
@@ -36,6 +38,7 @@ final class RenderableLine: Renderable {
         super.init(path: newPath)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }
@@ -57,9 +60,8 @@ final class RenderableLine: Renderable {
         var angle: CGFloat?
 
         if isModified {
-            guard path.points.count >= 2, let firstPoint = path.points.first, let lastPoint = path.points.last else { return }
-            let line = Math.Line(from: firstPoint, to: lastPoint)
-            angle = line.slope
+            guard let origin = interpolationPoints.first, let tip = interpolationPoints.last else { return }
+            angle = Math.Line(from: tip, to: origin).slope
         } else {
             // Only draw the arrow head if we have at least x points to average
             for point in path.lastPoints(upTo: 50) {
@@ -101,21 +103,28 @@ final class RenderableLine: Renderable {
     }
 
     override func mouseMoved(to point: CGPoint) {
-        super.mouseMoved(to: point)
+        interpolationPoints.append(point)
 
         if isArrow {
             path.line(to: point)
         } else {
-            interpolationPoints.append(point)
             path.removeAllPoints()
             path.interpolatePointsWithHermite(interpolationPoints: interpolationPoints)
         }
+
+        // Size the frame after the path includes the new point
+        super.mouseMoved(to: point)
+    }
+
+    override func translate(by distance: CGPoint) {
+        interpolationPoints = interpolationPoints.map { $0.offset(x: distance.x, y: distance.y) }
+        super.translate(by: distance)
     }
 
     override func pathToRender() -> NSBezierPath {
         if isModified {
-            // Make this into a straight line using the first and last points
-            guard let firstPoint = path.points.first, let lastPoint = path.points.last else { return super.pathToRender() }
+            // Make this into a straight line from the origin to the last point
+            guard interpolationPoints.count >= 2, let firstPoint = interpolationPoints.first, let lastPoint = interpolationPoints.last else { return super.pathToRender() }
             let straightPath = NSBezierPath()
             straightPath.move(to: firstPoint)
             straightPath.line(to: lastPoint)
@@ -126,7 +135,7 @@ final class RenderableLine: Renderable {
     }
 
     override func intersects(point: CGPoint) -> Bool {
-        var points = path.points
+        var points = interpolationPoints
         guard points.count >= 2 else { return false }
         var tolerance = lineWidth
 

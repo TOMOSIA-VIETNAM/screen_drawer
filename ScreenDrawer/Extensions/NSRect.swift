@@ -10,16 +10,19 @@ import AppKit
 
 extension NSRect {
     var flippedScreenBounds: NSRect {
-        let screenHeight = NSScreen.screens.first?.frame.maxY ?? 0
-        var flippedBounds = self
-        flippedBounds.origin.y = screenHeight - maxY
-        return flippedBounds
+        flipped(screenFrame: NSScreen.screens.first?.frame)
     }
 
     var flippedWitoutMenuScreenBounds: NSRect {
-        let screenHeight = NSScreen.screens.first?.frame.maxY ?? 0
+        flipped(screenFrame: NSScreen.screens.first?.frame, menuBarHeight: NSApplication.shared.mainMenu?.menuBarHeight)
+    }
+
+    /// Converts between bottom-left (AppKit) and top-left (Quartz) origins relative to the primary screen
+    /// (height 0 when there is none), moving the result down by `menuBarHeight`
+    func flipped(screenFrame: NSRect?, menuBarHeight: CGFloat? = nil) -> NSRect {
+        let screenHeight = screenFrame?.maxY ?? 0
         var flippedBounds = self
-        flippedBounds.origin.y = screenHeight - maxY + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
+        flippedBounds.origin.y = screenHeight - maxY + (menuBarHeight ?? 0)
         return flippedBounds
     }
 }

@@ -25,11 +25,15 @@ class AreaDrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    private var highlightWindowController: HighlightWindowController?
+    /// Finds the on-screen window under a point and lists the on-screen windows; replaceable so tests don't depend on real windows
+    var windowAtPoint: (NSPoint) -> Window? = { WindowList.window(at: $0) }
+    var allWindows: () -> [Window] = { WindowList.all() }
+
+    private(set) var highlightWindowController: HighlightWindowController?
     private var mouseLocation: NSPoint = NSEvent.mouseLocation {
         didSet {
             if isHidden { return }
-            if let window = WindowList.window(at: mouseLocation),
+            if let window = windowAtPoint(mouseLocation),
                superview != nil, !isDrawingRect.value, firstDisplay {
                 highlight(window: window)
             } else {
@@ -59,7 +63,8 @@ class AreaDrawingView: NSView, Watcher {
     }
 
     required init?(coder: NSCoder) {
-        die()
+        super.init(coder: coder)
+        setup()
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -75,16 +80,17 @@ class AreaDrawingView: NSView, Watcher {
         }
     }
 
+    /// Called by the mouse-moved monitors: follows the pointer to highlight the window under it, except while a rect is drawn
+    func trackMouse(at location: NSPoint) {
+        if isDrawingRect.value { return }
+        mouseLocation = location
+    }
+
     private func registerMouseEvents() {
-        NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) {
-            if self.isDrawingRect.value { return $0 }
-            self.mouseLocation = NSEvent.mouseLocation
-            return $0
-        }
-        NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
-            if self.isDrawingRect.value { return }
-            self.mouseLocation = NSEvent.mouseLocation
-        }
+        // One handler for both monitors: mouse moves over this app (local) and over other apps (global)
+        let handler: (NSEvent) -> Void = { [weak self] _ in self?.trackMouse(at: NSEvent.mouseLocation) }
+        NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) { handler($0); return $0 }
+        NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved], handler: handler)
     }
 
     func reset() {
@@ -166,8 +172,7 @@ class AreaDrawingView: NSView, Watcher {
 
     override func mouseUp(with event: NSEvent) {
         if areaFrame.width < 20 || areaFrame.height < 20 {
-            let rect = WindowList
-                .all()
+            let rect = allWindows()
                 .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame
             guard let rect = rect, let convertRect = window?.convertFromScreen(rect) else { return }
             isDragging.value = false

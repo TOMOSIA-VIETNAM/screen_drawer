@@ -17,7 +17,7 @@ extension URLSession {
         var response: URLResponse?
         var error: Error?
 
-        let task = URLSession.shared.dataTask(with: request) {
+        let task = dataTask(with: request) {
             data = $0
             response = $1
             error = $2

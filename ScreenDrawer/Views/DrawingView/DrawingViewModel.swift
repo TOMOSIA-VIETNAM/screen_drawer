@@ -8,6 +8,23 @@
 
 import Cocoa
 
+/// The screen recorder as `DrawingViewModel` uses it, so tests can inject a fake instead of recording the screen.
+protocol ScreenRecording: AnyObject {
+    var isRecording: Watchable<Bool> { get }
+    func record(rect: CGRect?, displayId: CGDirectDisplayID)
+    func stop()
+}
+
+extension ScreenRecorder: ScreenRecording {}
+
+/// The screenshot taker as `DrawingViewModel` uses it, so tests can inject a fake instead of capturing the screen.
+protocol ScreenCapturing: AnyObject {
+    func capture(screen: NSScreen, rect: CGRect?, completion: @escaping () -> Void)
+    func captureToClipboard(screen: NSScreen)
+}
+
+extension Screenshotter: ScreenCapturing {}
+
 final class DrawingViewModel: Watcher {
     enum Action {
         case none, editBrush, pickerColor, screenshot, setting, save, record
@@ -15,6 +32,16 @@ final class DrawingViewModel: Watcher {
 
     enum Shape {
         case arrow, line, rect, circle, text
+    }
+
+    /// The app-wide events the view model reacts to. Injectable so tests can send them without
+    /// reaching every live view model (including the host app's, which would really capture the screen).
+    struct Events {
+        var saveRequested: Handler<Void> = NotificationCenter.saveButtonPressed
+        var copyRequested: Handler<Void> = NotificationCenter.copyButtonPressed
+        var recordRequested: Handler<Void> = NotificationCenter.recordButtonPressed
+        var defaultColorChanged: Handler<Int> = NotificationCenter.defaultColorChanged
+        var screenChanged: Handler<(old: NSScreen?, new: NSScreen?)> = ScreenDaemon.shared.screenChanged
     }
 
     let drawings: Watchable<[Renderable]> = .init([])
@@ -37,17 +64,24 @@ final class DrawingViewModel: Watcher {
     private var drawingInProgress: Renderable?
     private let cache: Cache<NSScreen, [Renderable]>
     weak var view: DrawingView?
-    private let screenRecorder = ScreenRecorder()
+    private let screenRecorder: ScreenRecording
+    private let screenshotter: ScreenCapturing
 
-    init(undoManager: UndoManager = .init(), cache: Cache<NSScreen, [Renderable]> = .init()) {
+    init(undoManager: UndoManager = .init(),
+         cache: Cache<NSScreen, [Renderable]> = .init(),
+         screenRecorder: ScreenRecording = ScreenRecorder(),
+         screenshotter: ScreenCapturing = Screenshotter.shared,
+         events: Events = Events()) {
         self.undoManager = undoManager
         self.cache = cache
+        self.screenRecorder = screenRecorder
+        self.screenshotter = screenshotter
 
-        NotificationCenter.saveButtonPressed += weak(Function.screenshotRequested)
-        NotificationCenter.copyButtonPressed += weak(Function.copyScreenshotRequested)
-        NotificationCenter.recordButtonPressed += weak(Function.recordScreenRequested)
-        NotificationCenter.defaultColorChanged += weak(Function.colorPressed)
-        ScreenDaemon.shared.screenChanged += weak(Function.screenChanged(screens:))
+        events.saveRequested += weak(Function.screenshotRequested)
+        events.copyRequested += weak(Function.copyScreenshotRequested)
+        events.recordRequested += weak(Function.recordScreenRequested)
+        events.defaultColorChanged += weak(Function.colorPressed)
+        events.screenChanged += weak(Function.screenChanged(screens:))
         screenRecorder.isRecording += weak(Function.onChangeRecording(_:))
     }
 
@@ -172,7 +206,7 @@ final class DrawingViewModel: Watcher {
 
 // MARK: - Private
 
-private extension DrawingViewModel {
+extension DrawingViewModel {
     func colorPressed(_ index: Int) {
         Persistence.lastSelectedColorIndex.value = index
         colorKeyboardKeyHandler.send(index)
@@ -251,7 +285,7 @@ private extension DrawingViewModel {
 
 // MARK: - Bindings
 
-private extension DrawingViewModel {
+extension DrawingViewModel {
     func onChangeRecording(_ isRecording: Bool) {
         view?.recordButton.isRecording = isRecording
     }
@@ -294,7 +328,7 @@ private extension DrawingViewModel {
         let areaRect: CGRect? = getAreaRectScreenShot(screen)
         view?.rememberSelectedArea()
         view?.drawingDetectView.isHidden = true
-        Screenshotter.shared.capture(screen: screen, rect: areaRect) { [weak self] in
+        screenshotter.capture(screen: screen, rect: areaRect) { [weak self] in
             guard let self = self else { return }
             self.clearDrawings()
             self.view?.drawingDetectView.areaFrame = .zero
@@ -304,7 +338,7 @@ private extension DrawingViewModel {
 
     func copyScreenshotRequested() {
         guard let screen = view?.window?.screen else { return }
-        Screenshotter.shared.captureToClipboard(screen: screen)
+        screenshotter.captureToClipboard(screen: screen)
     }
 
     func screenChanged(screens: (old: NSScreen?, new: NSScreen?)) {

@@ -30,6 +30,7 @@ final class RadioButtonGroup<Item, Button>: NSView where Button: RadioButton<Ite
         setup()
     }
 
+    @available(*, unavailable)
     required init?(coder decoder: NSCoder) { die() }
 
     private func setup() {

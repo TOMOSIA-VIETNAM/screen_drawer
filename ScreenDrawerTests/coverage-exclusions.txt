@@ -1,0 +1,10 @@
+# Files excluded from the 100% line-coverage gate.
+# Format: <repo-relative glob>  # <why it cannot be covered by a unit test>
+# Every entry needs a reason; coverage_check.py fails on entries without one and warns on
+# entries that match no file. Before adding a line, try to extract the logic into a testable
+# type instead. Review this list whenever a file in it changes.
+
+ScreenDrawer/AppDelegate.swift  # @NSApplicationMain entry point: status-bar menu and global HotKey registration run once at process launch
+ScreenDrawer/Application.swift  # NSApplication subclass; sendEvent routing needs a live event loop
+ScreenDrawer/Helpers/ScreenRecorder.swift  # AVCaptureScreenInput needs screen-recording permission and real hardware
+ScreenDrawer/Helpers/SystemFolderPicker+Modal.swift  # NSOpenPanel.runModal needs a user; the panel it shows is tested via SystemFolderPicker.makePanel

@@ -75,6 +75,7 @@ final class RenderableText: Renderable {
         NSTrackingArea.setup(in: self)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         die()
     }

@@ -46,9 +46,9 @@ final class ActionRadioButton: IconRadioButton<DrawingViewModel.Action> {
         }
     }
 
-    private func updatePulse() {
+    func updatePulse(reduceMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) {
         let key = "recordingPulse"
-        guard isRecording, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+        guard isRecording, !reduceMotion else {
             layer?.removeAnimation(forKey: key)
             return
         }

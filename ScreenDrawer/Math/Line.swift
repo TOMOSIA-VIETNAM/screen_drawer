@@ -28,7 +28,7 @@ extension Math {
         }
 
         var midpoint: CGPoint {
-            CGPoint(x: (a.x - b.x) / 2, y: (a.y - b.y) / 2)
+            CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
         }
         
         func point(distanceFromA: CGFloat) -> CGPoint {
