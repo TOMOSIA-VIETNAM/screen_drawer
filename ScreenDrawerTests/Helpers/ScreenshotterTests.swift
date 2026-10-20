@@ -351,6 +351,22 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertNil(notifications.first?.soundName)
     }
 
+    func test_captureToClipboard_withRect_copiesOnlyThatArea_thenCompletes() throws {
+        let area = CGRect(x: 1, y: 2, width: 5, height: 4)
+        var completions = 0
+
+        sut.captureToClipboard(screen: BFakeScreen(), rect: area) { completions += 1 }
+        waitForConfigureFalse()
+
+        XCTAssertTrue(capturedDisplays.isEmpty)
+        XCTAssertEqual(capturedAreas.count, 1)
+        XCTAssertEqual(capturedAreas.first?.0, 4242)
+        assertEqual(try XCTUnwrap(capturedAreas.first?.1), area)
+        let images = try XCTUnwrap(pasteboard.readObjects(forClasses: [NSImage.self]) as? [NSImage])
+        XCTAssertEqual(images.first?.size, area.size)
+        XCTAssertEqual(completions, 1)
+    }
+
     func test_captureToClipboard_nothingCaptured_restoresChromeAndLeavesPasteboard() {
         image = nil
         pasteboard.clearContents()

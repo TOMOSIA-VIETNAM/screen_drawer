@@ -219,9 +219,10 @@ final class DrawingViewModelTests: XCTestCase {
         XCTAssertEqual(model.drawings.value.count, 1)
     }
 
-    func test_mouseDownOnDrawing_dragInside_translatesIt() {
+    func test_spaceHeld_mouseDownOnDrawing_dragInside_translatesIt() {
         attachView()
         let rect = draw(.rect, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 200, y: 200))
+        model.enableTranslation = true   // Space held
 
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 150, y: 150))) }
         XCTAssertTrue(model.drawingTranslating.value === rect)
@@ -231,9 +232,10 @@ final class DrawingViewModelTests: XCTestCase {
         assertEqual(rect?.path.bounds ?? .null, CGRect(x: 110, y: 120, width: 100, height: 100))
     }
 
-    func test_mouseDownOnDrawing_fastDragPastItsEdge_stillTranslates() {
+    func test_spaceHeld_mouseDownOnDrawing_fastDragPastItsEdge_stillTranslates() {
         attachView()
         let rect = draw(.rect, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 200, y: 200))
+        model.enableTranslation = true   // Space held
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 150, y: 150))) }
 
         model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 400, y: 450)))
@@ -241,9 +243,10 @@ final class DrawingViewModelTests: XCTestCase {
         assertEqual(rect?.path.bounds ?? .null, CGRect(x: 350, y: 400, width: 100, height: 100))
     }
 
-    func test_mouseDownOnLine_dragOffTheStroke_keepsFollowingTheMouse() {
+    func test_spaceHeld_mouseDownOnLine_dragOffTheStroke_keepsFollowingTheMouse() {
         attachView()
         let line = draw(.line, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 300, y: 100)) as? RenderableLine
+        model.enableTranslation = true   // Space held
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 200, y: 105))) }
         XCTAssertTrue(model.drawingTranslating.value === line)
 
@@ -252,6 +255,36 @@ final class DrawingViewModelTests: XCTestCase {
 
         XCTAssertEqual(line?.interpolationPoints.first?.x ?? 0, 160, accuracy: 0.001)
         XCTAssertEqual(line?.interpolationPoints.first?.y ?? 0, 180, accuracy: 0.001)
+    }
+
+    func test_mouseDownOnDrawing_withoutSpace_drawsOverIt() {
+        attachView()
+        let rect = draw(.rect, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 200, y: 200))
+        let bounds = rect?.path.bounds ?? .null
+
+        let line = draw(.line, from: CGPoint(x: 150, y: 150), to: CGPoint(x: 190, y: 160))
+
+        XCTAssertNil(model.drawingTranslating.value)
+        XCTAssertTrue(line is RenderableLine)
+        XCTAssertEqual(model.drawings.value.count, 2)
+        assertEqual(rect?.path.bounds ?? .null, bounds)   // the drawing underneath stays put
+    }
+
+    func test_spacePressedWhileDrawing_movesTheDrawingBeingMade() throws {
+        attachView()
+        model.selectedShape = .rect
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 100, y: 100))) }
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 200, y: 200)))
+        let rect = try XCTUnwrap(model.drawings.value.last)
+        let bounds = rect.path.bounds
+
+        model.spacePressed(isPressed: true)
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 230, y: 210)))
+        assertEqual(rect.path.bounds, bounds.offsetBy(dx: 30, dy: 10))   // moved, not resized
+
+        model.spacePressed(isPressed: false)
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 260, y: 240)))
+        XCTAssertEqual(rect.path.bounds.width, bounds.width + 30, accuracy: 0.001, "drawing again once Space is released")
     }
 
     // MARK: - Mouse up / moved
@@ -280,6 +313,7 @@ final class DrawingViewModelTests: XCTestCase {
     func test_mouseUp_withoutDrawingInProgress_keepsDrawings() {
         attachView()
         draw(.rect, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 200, y: 200))
+        model.enableTranslation = true   // Space held
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 150, y: 150))) } // translation, no new drawing
 
         model.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 150, y: 150)))
@@ -545,7 +579,8 @@ final class DrawingViewModelTests: XCTestCase {
         let area = CGRect(x: 40, y: 50, width: 300, height: 200)
         canvas.drawingDetectView.isHidden = true
         canvas.drawingDetectView.areaFrame = area
-        canvas.drawingDetectView.areaView.frame = area
+        canvas.drawingDetectView.restore(selectionFrame: area.insetBy(dx: -canvas.drawingDetectView.borderWidth / 2,
+                                                                      dy: -canvas.drawingDetectView.borderWidth / 2))
         let recorded = expectation(description: "record called")
         recorder.onRecord = { recorded.fulfill() }
 
@@ -594,7 +629,8 @@ final class DrawingViewModelTests: XCTestCase {
         let screen = try attachViewOnScreen()
         let area = CGRect(x: 40, y: 50, width: 300, height: 200)
         canvas.drawingDetectView.areaFrame = area
-        canvas.drawingDetectView.areaView.frame = area
+        canvas.drawingDetectView.restore(selectionFrame: area.insetBy(dx: -canvas.drawingDetectView.borderWidth / 2,
+                                                                      dy: -canvas.drawingDetectView.borderWidth / 2))
 
         let rect = model.getAreaRectScreenShot(screen)
 
@@ -618,7 +654,7 @@ final class DrawingViewModelTests: XCTestCase {
         model.screenshotRequested()
         model.copyScreenshotRequested()
         XCTAssertTrue(shooter.captureCalls.isEmpty)
-        XCTAssertTrue(shooter.clipboardScreens.isEmpty)
+        XCTAssertTrue(shooter.clipboardCalls.isEmpty)
     }
 
     func test_screenshotRequested_capturesThenClearsOnCompletion() throws {
@@ -626,7 +662,8 @@ final class DrawingViewModelTests: XCTestCase {
         let area = CGRect(x: 10, y: 20, width: 100, height: 80)
         canvas.drawingDetectView.isHidden = false
         canvas.drawingDetectView.areaFrame = area
-        canvas.drawingDetectView.areaView.frame = area
+        canvas.drawingDetectView.restore(selectionFrame: area.insetBy(dx: -canvas.drawingDetectView.borderWidth / 2,
+                                                                      dy: -canvas.drawingDetectView.borderWidth / 2))
         step { model.append(drawing: RenderableRect(origin: .zero)) }
         let shapes = colors(of: model.shapeKeyboardKeyHandler)
 
@@ -646,11 +683,36 @@ final class DrawingViewModelTests: XCTestCase {
         XCTAssertEqual(shapes(), [0])
     }
 
-    func test_copyScreenshotRequested_capturesToClipboard() throws {
+    func test_copyScreenshotRequested_withoutArea_copiesWholeScreen() throws {
         let screen = try attachViewOnScreen()
+        canvas.drawingDetectView.areaFrame = .zero
         model.copyScreenshotRequested()
-        XCTAssertEqual(shooter.clipboardScreens.count, 1)
-        XCTAssertTrue(shooter.clipboardScreens.first === screen)
+        XCTAssertEqual(shooter.clipboardCalls.count, 1)
+        XCTAssertTrue(shooter.clipboardCalls.first?.screen === screen)
+        XCTAssertNil(shooter.clipboardCalls.first?.rect)
+    }
+
+    func test_copyScreenshotRequested_withArea_copiesThatArea_andKeepsDrawingsAndSelection() throws {
+        let screen = try attachViewOnScreen()
+        let area = CGRect(x: 10, y: 20, width: 100, height: 80)
+        canvas.drawingDetectView.isHidden = false
+        canvas.drawingDetectView.areaFrame = area
+        canvas.drawingDetectView.restore(selectionFrame: area.insetBy(dx: -canvas.drawingDetectView.borderWidth / 2,
+                                                                      dy: -canvas.drawingDetectView.borderWidth / 2))
+        step { model.append(drawing: RenderableRect(origin: .zero)) }
+
+        model.copyScreenshotRequested()
+
+        XCTAssertEqual(shooter.clipboardCalls.count, 1)
+        assertEqual(shooter.clipboardCalls.first?.rect ?? .null, model.getAreaRectScreenShot(screen) ?? .zero)
+        XCTAssertTrue(canvas.drawingDetectView.isHidden, "selection overlay hidden while capturing")
+        XCTAssertNotNil(Persistence.lastSelectedArea.value, "selected area remembered")
+
+        step { shooter.clipboardCalls.first?.completion() }
+
+        XCTAssertFalse(canvas.drawingDetectView.isHidden, "selection overlay back after capture")
+        assertEqual(canvas.drawingDetectView.areaFrame, area)
+        XCTAssertEqual(model.drawings.value.count, 1)
     }
 
     // MARK: - App-wide event bindings
@@ -665,7 +727,7 @@ final class DrawingViewModelTests: XCTestCase {
     func test_copyEvent_copiesScreenshot() throws {
         _ = try attachViewOnScreen()
         events.copyRequested.send()
-        XCTAssertEqual(shooter.clipboardScreens.count, 1)
+        XCTAssertEqual(shooter.clipboardCalls.count, 1)
     }
 
     func test_recordEvent_startsRecording() throws {
@@ -696,7 +758,8 @@ final class DrawingViewModelTests: XCTestCase {
         let screen = try attachViewOnScreen()
         let area = CGRect(x: 40, y: 50, width: 300, height: 200)
         canvas.drawingDetectView.areaFrame = area
-        canvas.drawingDetectView.areaView.frame = area
+        canvas.drawingDetectView.restore(selectionFrame: area.insetBy(dx: -canvas.drawingDetectView.borderWidth / 2,
+                                                                      dy: -canvas.drawingDetectView.borderWidth / 2))
         let mainMenu = NSApplication.shared.mainMenu
         NSApplication.shared.mainMenu = nil
         defer { NSApplication.shared.mainMenu = mainMenu }

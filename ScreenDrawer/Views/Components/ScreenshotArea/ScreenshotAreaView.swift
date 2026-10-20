@@ -18,6 +18,8 @@ class ScreenshotAreaView: NSView, Watcher {
     private var currentPoint: NSPoint = .zero
     var resizeFrame: CGRect = .zero
     var areaFrame: CGRect = .zero
+    /// Sent when a move or resize drag ends, so the new selection can be remembered
+    let selectionChanged: Handler<Void> = .init()
 
     var backgroundView: NSView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -117,6 +119,8 @@ class ScreenshotAreaView: NSView, Watcher {
         resizeView.addSubview(rightTopDotView)
         resizeView.addSubview(rightCenterDotView)
         resizeView.addSubview(rightBottomDotView)
+        // Drawing inside the area is the default; only the area action turns moving and resizing on
+        disableGesture(true)
     }
 
     func updateNewFrame(_ frame: CGRect) {
@@ -130,6 +134,11 @@ class ScreenshotAreaView: NSView, Watcher {
     /// The selection including its resize border. Pass it to `restore(selectionFrame:)` to recreate the same area.
     var selectionFrame: CGRect {
         resizeView.frame
+    }
+
+    /// The bright hole in the dimmed background: what is drawn in, captured and recorded
+    var captureFrame: CGRect {
+        selectionFrame.insetBy(dx: borderWidth / 2, dy: borderWidth / 2)
     }
 
     func restore(selectionFrame frame: CGRect) {
@@ -154,10 +163,17 @@ class ScreenshotAreaView: NSView, Watcher {
                                 height: frame.size.height - borderWidth * 2)
         updateDashBorder()
         updateDotView(frame)
-        backgroundView.addHoleView(frame: CGRect(x: frame.origin.x + borderWidth / 2,
-                                                 y: frame.origin.y + borderWidth / 2,
-                                                 width: frame.size.width - borderWidth,
-                                                 height: frame.size.height - borderWidth))
+        backgroundView.addHoleView(frame: captureFrame)
+    }
+
+    /// Whether drags move and resize the selection (the area action) instead of drawing inside it (a shape tool)
+    var isEditing: Bool {
+        panGesture.isEnabled
+    }
+
+    /// Whether a window point falls inside the area that is captured
+    func areaContains(windowPoint: NSPoint) -> Bool {
+        captureFrame.contains(convert(windowPoint, from: nil))
     }
 
     func disableGesture(_ isDisable: Bool) {
@@ -204,6 +220,8 @@ class ScreenshotAreaView: NSView, Watcher {
             layoutSelection()
 
             currentPoint = point
+        case .ended:
+            selectionChanged.send()
         default:
             break
         }
@@ -225,6 +243,7 @@ class ScreenshotAreaView: NSView, Watcher {
             resizeView(for: resizeType, with: translation)
         case .ended:
             resizeFrame = resizeView.frame
+            selectionChanged.send()
         default:
             resizeType = .none
         }
@@ -271,8 +290,10 @@ class ScreenshotAreaView: NSView, Watcher {
             let newX = resizeFrame.origin.x
             resizeView.frame = .init(x: newX, y: newY, width: newWidth, height: newHeight)
         default:
-            break
+            return
         }
+        // Setting the frame does not lay out this view again: without it the captured area would keep its old frame
+        layoutSelection()
     }
 }
 

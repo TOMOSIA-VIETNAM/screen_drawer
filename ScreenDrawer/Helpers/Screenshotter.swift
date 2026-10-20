@@ -80,26 +80,26 @@ final class Screenshotter: Watcher {
         }
     }
 
-    func captureToClipboard(screen: NSScreen) {
+    /// Copies the screen, or `rect` of it when given, to the pasteboard; `completion` runs once the canvas chrome is back
+    func captureToClipboard(screen: NSScreen, rect: CGRect? = nil, completion: @escaping () -> Void = {}) {
         removeDeliveredNotifications()
 
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            guard let screenshot = self.getImage(of: screen) else {
+            defer {
                 // Bring the canvas chrome back even when nothing could be captured
                 self.configureForScreenshotHandler.send(false)
-                return
+                completion()
             }
-            let image = NSImage(cgImage: screenshot, size: screen.frame.size)
+            guard let screenshot = self.getImage(of: screen, rect: rect) else { return }
+            let image = NSImage(cgImage: screenshot, size: rect?.size ?? screen.frame.size)
             self.playSound()
 
             self.pasteboard.clearContents()
             self.pasteboard.writeObjects([image])
 
             self.showCopySuccessNotification()
-
-            self.configureForScreenshotHandler.send(false)
         }
     }
 
@@ -123,31 +123,20 @@ final class Screenshotter: Watcher {
             }
         }
 
-        var createScreenshot: CGImage?
-        if let rect = rect {
-            createScreenshot = getImageArea(of: screen, rect: rect)
-        } else {
-            createScreenshot = getImage(of: screen)
-        }
-        guard let screenshot = createScreenshot else { return }
+        guard let screenshot = getImage(of: screen, rect: rect) else { return }
 
         guard let destination = CGImageDestinationCreateWithURL(destinationURL as CFURL, kUTTypePNG, 1, nil) else { return }
         CGImageDestinationAddImage(destination, screenshot, nil)
         success = CGImageDestinationFinalize(destination)
     }
 
-    private func getImage(of screen: NSScreen) -> CGImage? {
+    private func getImage(of screen: NSScreen, rect: CGRect?) -> CGImage? {
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        guard let screenshot = captureDisplay(displayId) else { return nil }
-        return screenshot
-    }
-
-    private func getImageArea(of screen: NSScreen, rect: CGRect) -> CGImage? {
-        guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
-        let displayId = CGDirectDisplayID(identifier.int32Value)
-        guard let screenshot = captureDisplayArea(displayId, rect) else { return nil }
-        return screenshot
+        if let rect = rect {
+            return captureDisplayArea(displayId, rect)
+        }
+        return captureDisplay(displayId)
     }
 
     private func showSuccessNotification(for location: URL) {

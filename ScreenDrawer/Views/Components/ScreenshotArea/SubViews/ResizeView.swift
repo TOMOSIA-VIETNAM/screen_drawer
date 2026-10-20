@@ -28,6 +28,7 @@ class ResizeView: NSView {
         NSCursor.arrow.set()
     }
 
+    /// Sets (never pushes) the cursor: this runs on every mouse move, and pushes without pops pile up on the cursor stack
     func cursorCornerPosition(_ locationInView: CGPoint) {
         let sensitiveArea: CGFloat = 10
         let nearTop = locationInView.y > frame.maxY - sensitiveArea
@@ -36,18 +37,18 @@ class ResizeView: NSView {
         let nearLeft = locationInView.x < frame.minX + sensitiveArea
 
         if nearTop || nearBottom {
-            NSCursor.resizeUpDown.push()
+            NSCursor.resizeUpDown.set()
             if nearTop && nearLeft || nearBottom && nearRight {
                 let image = NSCursor.resizeUpDown.image.imageRotatedByDegreess(degrees: 45)
-                NSCursor(image: image, hotSpot: .init(x: image.size.width / 2, y: image.size.height / 2)).push()
+                NSCursor(image: image, hotSpot: .init(x: image.size.width / 2, y: image.size.height / 2)).set()
             } else if nearTop && nearRight || nearBottom && nearLeft {
                 let image = NSCursor.resizeUpDown.image.imageRotatedByDegreess(degrees: 135)
-                NSCursor(image: image, hotSpot: .init(x: image.size.width / 2, y: image.size.height / 2)).push()
+                NSCursor(image: image, hotSpot: .init(x: image.size.width / 2, y: image.size.height / 2)).set()
             }
         } else if nearRight || nearLeft {
-            NSCursor.resizeLeftRight.push()
+            NSCursor.resizeLeftRight.set()
         } else {
-            NSCursor.openHand.push()
+            NSCursor.openHand.set()
         }
     }
 }

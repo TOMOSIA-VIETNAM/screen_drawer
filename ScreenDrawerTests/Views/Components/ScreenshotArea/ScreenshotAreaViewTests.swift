@@ -168,9 +168,13 @@ final class ScreenshotAreaViewTests: XCTestCase {
 
     func test_panGesture_otherStates_doNothing() {
         sut.restore(selectionFrame: CGRect(x: 100, y: 100, width: 200, height: 200))
+        var changes = 0
+        sut.selectionChanged.value(self) { changes += 1 }
         pan(.began, at: NSPoint(x: 10, y: 10))
+        pan(.cancelled, at: NSPoint(x: 90, y: 90))
         pan(.ended, at: NSPoint(x: 90, y: 90))
         assertEqual(sut.resizeView.frame.origin, CGPoint(x: 100, y: 100))
+        XCTAssertEqual(changes, 1, "only the end of the drag is announced")
     }
 
     func test_resize_eachEdgeAndCorner() {
@@ -188,6 +192,13 @@ final class ScreenshotAreaViewTests: XCTestCase {
         for (grab, expected) in cases {
             assertEqual(resizeSelection(grabbing: grab, by: NSPoint(x: 30, y: 30)), expected)
         }
+    }
+
+    func test_resize_movesAreaHandlesAndHoleWithTheBorder() {
+        let frame = resizeSelection(grabbing: NSPoint(x: 195, y: 195), by: NSPoint(x: 30, y: 30))
+
+        assertEqual(sut.areaFrame, frame)
+        assertEqual(sut.areaView.frame, frame.insetBy(dx: sut.borderWidth, dy: sut.borderWidth))
     }
 
     func test_resize_neverShrinksBelowFiftyPoints() {
@@ -209,6 +220,50 @@ final class ScreenshotAreaViewTests: XCTestCase {
         resize(.cancelled)
         resize(.changed, by: NSPoint(x: 30, y: 0))
         assertEqual(sut.resizeView.frame, CGRect(x: 100, y: 100, width: 200, height: 200))
+    }
+
+    func test_moveOrResizeEnded_announcesSelectionChange() {
+        var changes = 0
+        sut.selectionChanged.value(self) { changes += 1 }
+        sut.restore(selectionFrame: CGRect(x: 100, y: 100, width: 200, height: 200))
+
+        pan(.began, at: NSPoint(x: 10, y: 10))
+        pan(.changed, at: NSPoint(x: 20, y: 20))
+        XCTAssertEqual(changes, 0, "only once the drag ends")
+        pan(.ended, at: NSPoint(x: 20, y: 20))
+        XCTAssertEqual(changes, 1)
+
+        resize(.began, at: NSPoint(x: 195, y: 100))
+        resize(.ended)
+        XCTAssertEqual(changes, 2)
+    }
+
+    func test_captureFrame_isTheHoleInTheBackground() throws {
+        sut.restore(selectionFrame: CGRect(x: 100, y: 100, width: 200, height: 200))
+        sut.layout()
+
+        assertEqual(sut.captureFrame, CGRect(x: 105, y: 105, width: 190, height: 190))
+        let mask = try XCTUnwrap(sut.backgroundView.layer?.mask as? CAShapeLayer)
+        XCTAssertTrue(mask.path?.contains(CGPoint(x: 103, y: 200), using: .evenOdd) == true, "dimmed outside the hole")
+        XCTAssertFalse(mask.path?.contains(CGPoint(x: 107, y: 200), using: .evenOdd) == true, "bright inside the hole")
+    }
+
+    func test_isEditing_followsGestures_andStartsOff() {
+        XCTAssertFalse(sut.isEditing, "a new area is ready to draw in")
+        sut.disableGesture(false)
+        XCTAssertTrue(sut.isEditing)
+    }
+
+    func test_areaContains_onlyPointsInsideTheHole() {
+        let window = NSWindow(contentRect: sut.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.contentView?.addSubview(sut)
+        sut.restore(selectionFrame: CGRect(x: 100, y: 100, width: 200, height: 200))
+        sut.layout()
+
+        XCTAssertTrue(sut.areaContains(windowPoint: NSPoint(x: 200, y: 200)))
+        XCTAssertTrue(sut.areaContains(windowPoint: NSPoint(x: 106, y: 200)), "the whole bright hole counts")
+        XCTAssertFalse(sut.areaContains(windowPoint: NSPoint(x: 102, y: 200)), "on the outer resize border")
+        XCTAssertFalse(sut.areaContains(windowPoint: NSPoint(x: 50, y: 50)))
     }
 
     func test_getResizeType_mapsBorderZones() {

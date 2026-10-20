@@ -129,22 +129,121 @@ final class DrawingViewControllerTests: XCTestCase {
     func test_mouseDragged_areaHidden_forwardsToModel() {
         load()
         canvas.drawingDetectView.isHidden = true
+        controller.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 300, y: 100)))
         controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 321, y: 123)))
         assertEqual(model.currentMouseLocation, CGPoint(x: 321, y: 123))
     }
 
-    func test_mouseDragged_areaShown_forwardsOnlyInsideSelectedArea() {
+    func test_mouseDragged_withoutMouseDown_isIgnored() {
+        load()
+        canvas.drawingDetectView.isHidden = true
+        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 321, y: 123)))
+        assertEqual(model.currentMouseLocation, .zero)
+    }
+
+    /// Shows the saved area at (200, 200) in drawing mode (a shape tool selected) and returns a point inside it.
+    private func showAreaForDrawing() -> CGPoint {
         Persistence.lastSelectedArea.value = NSStringFromRect(CGRect(x: 200, y: 200, width: 300, height: 200))
         load()
         XCTAssertTrue(canvas.restoreLastSelectedArea())
+        canvas.drawInSelectedArea()
         canvas.layoutSubtreeIfNeeded()
-        let inside = windowPoint(centerOf: canvas.drawingDetectView.areaView)
+        return windowPoint(centerOf: canvas.drawingDetectView.areaView)
+    }
+
+    /// Sends a mouse event through the window, so hit-testing, gesture recognizers and the responder chain run as in the app
+    private func send(_ type: NSEvent.EventType, at point: CGPoint) {
+        let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                       windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+        window.sendEvent(event)
+        // Let the bindings' main-queue blocks run between events, as they do in the app
+        RunLoop.current.run(until: Date().addingTimeInterval(0.02))
+    }
+
+    func test_dragThroughWindow_insideArea_drawsEveryShape() {
+        let inside = showAreaForDrawing()
+        window.orderFrontRegardless()   // an off-screen window is never sent the events
+        controller.viewDidAppear()
+        drainMainQueue()
+        XCTAssertFalse(canvas.drawingDetectView.isEditing)
+
+        // Each shape starts on empty canvas: pressing on an existing drawing moves it instead
+        let shapes: [DrawingViewModel.Shape] = [.line, .arrow, .rect, .circle]
+        for (index, shape) in shapes.enumerated() {
+            model.selectedShape = shape
+            let before = model.drawings.value.count
+            let start = inside.offset(x: -120, y: CGFloat(index) * 40 - 80)
+            send(.leftMouseDown, at: start)
+            send(.leftMouseDragged, at: start.offset(x: 15, y: 5))
+            send(.leftMouseDragged, at: start.offset(x: 30, y: 10))
+            send(.leftMouseUp, at: start.offset(x: 30, y: 10))
+            XCTAssertEqual(model.drawings.value.count, before + 1, "\(shape) drawn")
+        }
+    }
+
+    func test_showingAppAgain_keepsDrawingInsideArea() {
+        let inside = showAreaForDrawing()
+        window.orderFrontRegardless()
+        controller.viewDidAppear()
+        drainMainQueue()
+
+        NotificationCenter.selectScreenDrawNotification.send()   // ⌥⇥ or the status menu
+        drainMainQueue()
+
+        XCTAssertFalse(canvas.drawingDetectView.isEditing, "showing the app must not switch the area to move/resize")
+        model.selectedShape = .line
+        send(.leftMouseDown, at: inside)
+        send(.leftMouseDragged, at: inside.offset(x: 40, y: 20))
+        send(.leftMouseUp, at: inside.offset(x: 40, y: 20))
+        XCTAssertEqual(model.drawings.value.count, 1)
+    }
+
+    func test_mouseDown_areaShown_outsideArea_doesNotDraw() {
+        _ = showAreaForDrawing()
+        model.selectedShape = .rect
+
+        controller.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5)))
+        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 40, y: 40)))
+        controller.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 40, y: 40)))
+
+        XCTAssertTrue(model.drawings.value.isEmpty)
+        assertEqual(model.currentMouseLocation, .zero)
+    }
+
+    func test_mouseDrag_startedInsideArea_keepsDrawingWhenLeavingIt() {
+        let inside = showAreaForDrawing()
+        XCTAssertFalse(canvas.drawingDetectView.isEditing, "a shape tool is selected: drags draw")
+
+        controller.mouseDown(with: makeDMouseEvent(at: inside))
+        XCTAssertTrue(model.isTracking.value)
+        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 5, y: 5)))
+        assertEqual(model.currentMouseLocation, CGPoint(x: 5, y: 5))
+
+        controller.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 5, y: 5)))
+        XCTAssertFalse(model.isTracking.value)
+    }
+
+    func test_mouseDrag_whileEditingArea_movesItWithoutDrawing() {
+        let inside = showAreaForDrawing()
+        canvas.drawingDetectView.disableGesture(false)
+        XCTAssertTrue(canvas.drawingDetectView.isEditing)
+
+        controller.mouseDown(with: makeDMouseEvent(at: inside))
+        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: inside.offset(x: 20, y: 20)))
+
+        XCTAssertFalse(model.isTracking.value)
+        XCTAssertTrue(model.drawings.value.isEmpty)
+    }
+
+    func test_mouseMoved_insideArea_showsBrushOnlyWhenDrawing() {
+        let inside = showAreaForDrawing()
         XCTAssertTrue(canvas.hitTest(inside) === canvas.drawingDetectView.areaView)
 
-        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 5, y: 5)))
-        assertEqual(model.currentMouseLocation, .zero)
+        controller.mouseMoved(with: makeDMouseEvent(.mouseMoved, at: inside))
+        assertEqual(model.currentMouseLocation, inside)
 
-        controller.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: inside))
+        canvas.drawingDetectView.disableGesture(false)
+        controller.mouseMoved(with: makeDMouseEvent(.mouseMoved, at: inside.offset(x: 10, y: 0)))
         assertEqual(model.currentMouseLocation, inside)
     }
 
@@ -312,13 +411,59 @@ final class DrawingViewControllerTests: XCTestCase {
         XCTAssertTrue(canvas.drawingDetectView.isHidden)
     }
 
-    func test_selectAction_screenshot_withSavedArea_restoresIt() {
+    func test_selectAction_screenshot_withSavedArea_restoresItReadyToDraw() {
         Persistence.lastSelectedArea.value = NSStringFromRect(CGRect(x: 100, y: 100, width: 200, height: 150))
         load()
         controller.viewDidAppear()
         canvas.actionsRadioGroup.selectedItem.value = .screenshot
         drainMainQueue()
         XCTAssertFalse(canvas.drawingDetectView.isHidden)
+        XCTAssertTrue(canvas.areaDrawingView.superview == nil || canvas.areaDrawingView.isHidden)
+        assertEqual(canvas.drawingDetectView.selectionFrame, CGRect(x: 100, y: 100, width: 200, height: 150))
+        XCTAssertFalse(canvas.drawingDetectView.isEditing, "back to the shape tool")
+        XCTAssertEqual(model.selectedAction, DrawingViewModel.Action.none)
+    }
+
+    func test_selectAction_screenshot_whileAreaShown_keepsItAndEditsIt() {
+        Persistence.lastSelectedArea.value = NSStringFromRect(CGRect(x: 100, y: 100, width: 200, height: 150))
+        load()
+        controller.viewDidAppear()
+        canvas.actionsRadioGroup.selectedItem.value = .screenshot
+        drainMainQueue()
+        // Moved since it was saved: selecting the action again must not bring back another area
+        canvas.drawingDetectView.restore(selectionFrame: CGRect(x: 300, y: 200, width: 200, height: 150))
+
+        canvas.actionsRadioGroup.selectedItem.value = .screenshot
+        drainMainQueue()
+
+        XCTAssertFalse(canvas.drawingDetectView.isHidden)
+        XCTAssertTrue(canvas.areaDrawingView.superview == nil || canvas.areaDrawingView.isHidden, "no new area is asked for")
+        assertEqual(canvas.drawingDetectView.selectionFrame, CGRect(x: 300, y: 200, width: 200, height: 150))
+        XCTAssertTrue(canvas.drawingDetectView.isEditing)
+    }
+
+    func test_selectAction_screenshotWithOption_asksForNewAreaEvenWhenOneIsShown() {
+        Persistence.lastSelectedArea.value = NSStringFromRect(CGRect(x: 100, y: 100, width: 200, height: 150))
+        load()
+        controller.viewDidAppear()
+        canvas.actionsRadioGroup.selectedItem.value = .screenshot
+        drainMainQueue()
+        XCTAssertFalse(canvas.drawingDetectView.isHidden)
+
+        controller.isOptionPressed = { true }
+        canvas.actionsRadioGroup.selectedItem.value = .screenshot
+        drainMainQueue()
+
+        XCTAssertTrue(canvas.drawingDetectView.isHidden)
+        XCTAssertFalse(canvas.areaDrawingView.isHidden)
+    }
+
+    func test_selectAction_otherActionWithOption_doesNotAskForArea() {
+        load()
+        controller.viewDidAppear()
+        controller.isOptionPressed = { true }
+        canvas.actionsRadioGroup.selectedItem.value = .editBrush
+        drainMainQueue()
         XCTAssertTrue(canvas.areaDrawingView.superview == nil || canvas.areaDrawingView.isHidden)
     }
 

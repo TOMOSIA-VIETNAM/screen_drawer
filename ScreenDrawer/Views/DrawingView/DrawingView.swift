@@ -241,12 +241,12 @@ final class DrawingView: NSView, Watcher {
         recommendColorView.isHidden = true
         drawingDetectView.isHidden = true
         areaDrawingView.isDrawingRect += weak(Function.isDrawingsAreaView(_:))
+        drawingDetectView.selectionChanged += weak(Function.rememberSelectedArea)
     }
 
     func showScreenDraw() {
         menuView.isHidden = false
         recommendColorView.isHidden = false
-        drawingDetectView.disableGesture(false)
         if let location = window?.mouseLocationOutsideOfEventStream {
             moveBrush(to: location)
         }
@@ -272,7 +272,8 @@ final class DrawingView: NSView, Watcher {
     }
 
     private func isDrawingsAreaView(_ isDrawing: Bool) {
-        if !isDrawing && areaDrawingView.firstDisplay {
+        // An empty area means the click selected nothing: keep asking for one
+        if !isDrawing && areaDrawingView.firstDisplay && !areaDrawingView.areaFrame.isEmpty {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.displayAreaDrawingView(false)
@@ -282,6 +283,7 @@ final class DrawingView: NSView, Watcher {
                 self.addSubview(self.drawingDetectView, positioned: .below, relativeTo: nil)
                 self.areaDrawingView.reset()
                 self.rememberSelectedArea()
+                self.drawInSelectedArea()
             }
         }
     }
@@ -301,6 +303,16 @@ final class DrawingView: NSView, Watcher {
         drawingDetectView.isHidden = false
         addSubview(drawingDetectView, positioned: .below, relativeTo: nil)
         return true
+    }
+
+    /// Lets drags move and resize the selected area; only the area action does this, a shape tool turns it off again
+    func editSelectedArea() {
+        drawingDetectView.disableGesture(false)
+    }
+
+    /// Goes back to the selected shape tool so drags draw inside the area instead of moving it
+    func drawInSelectedArea() {
+        shapesRadioGroup.select(shapesRadioGroup.selectedItem.value)
     }
 
     func rememberSelectedArea() {

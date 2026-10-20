@@ -77,11 +77,25 @@ final class AreaDrawingViewTests: XCTestCase {
         showInWindow()
         sut.trackMouse(at: NSPoint(x: 150, y: 150))
         let first = try XCTUnwrap(sut.highlightWindowController)
+        let other = Window(frame: CGRect(x: 500, y: 100, width: 200, height: 200), applicationName: "Another", refNumber: 4343)
+        sut.windowAtPoint = { _ in other }
+
+        sut.trackMouse(at: NSPoint(x: 560, y: 160))
+
+        XCTAssertFalse(sut.highlightWindowController === first)
+        XCTAssertEqual(sut.highlightWindowController?.windownNumber, 4343)
+        XCTAssertEqual(first.window?.isVisible, false)
+    }
+
+    func test_trackMouse_withinSameWindow_keepsHighlight() throws {
+        showInWindow()
+        sut.trackMouse(at: NSPoint(x: 150, y: 150))
+        let first = try XCTUnwrap(sut.highlightWindowController)
 
         sut.trackMouse(at: NSPoint(x: 160, y: 160))
 
-        XCTAssertFalse(sut.highlightWindowController === first)
-        XCTAssertEqual(first.window?.isVisible, false)
+        XCTAssertTrue(sut.highlightWindowController === first, "no new highlight window per mouse move")
+        XCTAssertEqual(first.window?.isVisible, true)
     }
 
     func test_trackMouse_viewWithoutWindow_stillHighlights() {
@@ -240,25 +254,36 @@ final class AreaDrawingViewTests: XCTestCase {
         XCTAssertFalse(sut.isDragging.value)
     }
 
-    func test_mouseUp_clickWithNothingHighlighted_keepsWaiting() {
+    private func assertStartedOver(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertFalse(sut.isDrawingRect.value, "not stuck drawing", file: file, line: line)
+        XCTAssertFalse(sut.isDragging.value, file: file, line: line)
+        assertEqual(sut.areaFrame, .zero, file: file, line: line)
+        assertEqual(sut.rectangle, .zero, file: file, line: line)
+    }
+
+    func test_mouseUp_clickWithNothingHighlighted_startsOver() {
         showInWindow()
+        sut.windowAtPoint = { _ in nil }
         sut.mouseDown(with: mouse(.leftMouseDown, 150, 150))
         sut.draw(sut.bounds)
         sut.mouseUp(with: mouse(.leftMouseUp, 150, 150))
-        XCTAssertTrue(sut.isDrawingRect.value)
-        assertEqual(sut.rectangle, .zero)
+        assertStartedOver()
+
+        sut.windowAtPoint = { [target] _ in target }
+        sut.trackMouse(at: NSPoint(x: 150, y: 150))
+        XCTAssertNotNil(sut.highlightWindowController, "the pointer highlights windows again")
     }
 
-    func test_mouseUp_clickOnWindowThatClosed_keepsWaiting() {
+    func test_mouseUp_clickOnWindowThatClosed_startsOver() {
         showInWindow()
         sut.trackMouse(at: NSPoint(x: 150, y: 150))
         sut.allWindows = { [] }
         sut.mouseDown(with: mouse(.leftMouseDown, 150, 150))
         sut.mouseUp(with: mouse(.leftMouseUp, 150, 150))
-        XCTAssertTrue(sut.isDrawingRect.value)
+        assertStartedOver()
     }
 
-    func test_mouseUp_clickWhenViewHasNoWindow_keepsWaiting() {
+    func test_mouseUp_clickWhenViewHasNoWindow_startsOver() {
         let container = NSView()
         container.addSubview(sut)
         sut.firstDisplay = true
@@ -266,8 +291,7 @@ final class AreaDrawingViewTests: XCTestCase {
         XCTAssertNotNil(sut.highlightWindowController)
         sut.mouseDown(with: mouse(.leftMouseDown, 150, 150))
         sut.mouseUp(with: mouse(.leftMouseUp, 150, 150))
-        XCTAssertTrue(sut.isDrawingRect.value)
-        assertEqual(sut.areaFrame, .zero)
+        assertStartedOver()
     }
 
     func test_reset_clearsSelection() {

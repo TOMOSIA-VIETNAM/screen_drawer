@@ -29,6 +29,12 @@ final class ScreenRecorder: NSObject {
             }
         }
 
+        screenshotDirectory = Screenshotter.shared.screenshotDirectory ?? askForDirectory()
+        guard let directory = screenshotDirectory else {
+            LogError("No folder to save the recording into")
+            return
+        }
+
         guard let input = AVCaptureScreenInput(displayID: displayId) else {
             Log("ScreenRecorder cannot create AVCaptureScreenInput")
             return
@@ -51,18 +57,6 @@ final class ScreenRecorder: NSObject {
             session.addOutput(output)
         }
 
-        screenshotDirectory = Screenshotter.shared.screenshotDirectory
-
-        if screenshotDirectory == nil {
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.screenshotDirectory = Screenshotter.shared.showLocationPicker()
-            }
-        }
-        guard let directory = screenshotDirectory else {
-            LogError("Not Find path")
-            return
-        }
         _ = directory.startAccessingSecurityScopedResource()
 
         let videoUrl = directory
@@ -84,6 +78,12 @@ final class ScreenRecorder: NSObject {
         }
         screenshotDirectory?.stopAccessingSecurityScopedResource()
         isRecording.send(false)
+    }
+
+    /// Shows the folder picker on the main thread and waits for the answer, since `record` runs on a background queue
+    private func askForDirectory() -> URL? {
+        let pick = { Screenshotter.shared.showLocationPicker() }
+        return Thread.isMainThread ? pick() : DispatchQueue.main.sync(execute: pick)
     }
 }
 

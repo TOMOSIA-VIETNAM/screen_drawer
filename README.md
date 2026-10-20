@@ -34,6 +34,7 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 | `⌘Z` | Hoàn tác |
 | `⌘C` | Sao chép ảnh chụp màn hình vào bộ nhớ tạm |
 | `⌘S` | Lưu ảnh chụp màn hình vào thư mục đã chọn |
+| `⌥`-click nút chọn vùng | Bỏ vùng đã lưu và chọn vùng mới |
 | `/` | Bật/tắt bảng phím tắt (được ghi nhớ) |
 | `⌥/` | Bật/tắt thanh công cụ (được ghi nhớ) |
 | `⌘,` | Mở Tuỳ chọn |

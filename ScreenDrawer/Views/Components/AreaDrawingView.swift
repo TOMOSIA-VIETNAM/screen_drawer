@@ -35,7 +35,10 @@ class AreaDrawingView: NSView, Watcher {
             if isHidden { return }
             if let window = windowAtPoint(mouseLocation),
                superview != nil, !isDrawingRect.value, firstDisplay {
-                highlight(window: window)
+                // The pointer moves within the same window most of the time: keep its highlight instead of rebuilding it
+                if window.windowNumber != highlightWindowController?.windownNumber {
+                    highlight(window: window)
+                }
             } else {
                 removeHighlight()
             }
@@ -174,16 +177,20 @@ class AreaDrawingView: NSView, Watcher {
         if areaFrame.width < 20 || areaFrame.height < 20 {
             let rect = allWindows()
                 .first { $0.windowNumber == (highlightWindowController?.windownNumber ?? -1) }?.frame
-            guard let rect = rect, let convertRect = window?.convertFromScreen(rect) else { return }
-            isDragging.value = false
-            isDrawingRect.value = false
+            guard let rect = rect, let convertRect = window?.convertFromScreen(rect) else {
+                // Nothing to select: start over, so the pointer highlights windows again
+                reset()
+                isDragging.value = false
+                isDrawingRect.value = false
+                return
+            }
             areaView.frame = convertRect
             areaFrame = convertRect
             backgroundView.addHoleView(frame: convertRect)
+            isDragging.value = false
+            isDrawingRect.value = false
             return
         }
-        isDragging.value = false
-        isDrawingRect.value = false
         if let startPoint = startPoint, let endPoint = endPoint {
             let rect = NSRect(x: min(startPoint.x, endPoint.x),
                               y: min(startPoint.y, endPoint.y),
@@ -192,6 +199,9 @@ class AreaDrawingView: NSView, Watcher {
             rectangle = rect
             areaFrame = rect
         }
+        // The area is final before watchers hear that drawing stopped
+        isDragging.value = false
+        isDrawingRect.value = false
 
         startPoint = nil
         endPoint = nil
