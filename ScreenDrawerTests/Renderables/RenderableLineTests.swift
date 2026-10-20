@@ -152,16 +152,48 @@ final class RenderableLineTests: XCTestCase {
         XCTAssertFalse(arrow.intersects(point: CGPoint(x: 55, y: 120)))
     }
 
-    func test_intersects_modified_usesOnlyStraightChordWithTightTolerance() {
+    func test_intersects_modified_usesOnlyStraightChord() {
         let arrow = RenderableLine(origin: .zero, isArrow: true)
         arrow.mouseMoved(to: CGPoint(x: 10, y: 0))
         arrow.mouseMoved(to: CGPoint(x: 50, y: 40))
         arrow.mouseMoved(to: CGPoint(x: 90, y: 0))
         arrow.isModified = true
 
-        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 50, y: 0)))   // on the chord (10,0)-(90,0)
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 50, y: 0)))   // on the chord (0,0)-(90,0)
+        XCTAssertTrue(arrow.intersects(point: CGPoint(x: 50, y: 5)))   // a few points off the chord
         XCTAssertFalse(arrow.intersects(point: CGPoint(x: 50, y: 40))) // a drawn vertex off the chord
-        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 50, y: 5)))  // within lineWidth but not 0.1
+    }
+
+    func test_intersects_shortStraightLine_isGrabbableAlongItsWholeLength() {
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 50, y: 0))
+        line.isModified = true
+
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 5, y: 7)))
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 25, y: -7)))
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 55, y: 0)))   // just past the end cap
+        XCTAssertFalse(line.intersects(point: CGPoint(x: 25, y: 10)))
+        XCTAssertFalse(line.intersects(point: CGPoint(x: 60, y: 0)))
+    }
+
+    func test_intersects_thickLine_widensWithTheStroke() {
+        let line = RenderableLine(origin: .zero, isArrow: false)
+        line.mouseMoved(to: CGPoint(x: 100, y: 0))
+        line.lineWidth = 30
+
+        XCTAssertTrue(line.intersects(point: CGPoint(x: 50, y: 18)))
+        XCTAssertFalse(line.intersects(point: CGPoint(x: 50, y: 20)))
+    }
+
+    func test_intersects_renderedArrowHead_isHit() {
+        let arrow = makeHorizontalArrow()
+        let besideHead = CGPoint(x: 90, y: 114) // 14 points from the shaft, inside the head's wings
+        XCTAssertFalse(arrow.intersects(point: besideHead), "no head before the first render")
+
+        _ = cRenderBitmap { arrow.render() }
+
+        XCTAssertTrue(arrow.intersects(point: besideHead))
+        XCTAssertFalse(arrow.intersects(point: CGPoint(x: 50, y: 114)))
     }
 
     func test_intersects_lineDrawnWithoutShift_hitsItsStroke() {

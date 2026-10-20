@@ -111,10 +111,6 @@ final class DrawingView: NSView, Watcher {
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    var textBarView: TextBarView = create {
-        $0.translatesAutoresizingMaskIntoConstraints = false
-    }
-
     var areaDrawingView: AreaDrawingView = create {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.isHidden = true
@@ -129,7 +125,6 @@ final class DrawingView: NSView, Watcher {
     }
 
     var splitMenuView: NSView?
-    var renderableTextFocus: RenderableText?
     lazy var saveButton: ActionRadioButton = {
         let button = ActionRadioButton(item: .save)
         button.target = self
@@ -338,16 +333,11 @@ final class DrawingView: NSView, Watcher {
                 renderText?.didBeginEditing = { [weak self] in
                     guard let self = self, let renderText = renderText else { return }
                     self.isEditingText = true
-                    self.renderableTextFocus = renderText
-                    self.displayTextBarView(true)
-                    self.textBarView.textAlignment = renderText.textAlign
                 }
 
                 renderText?.didEndEditing = { [weak self] in
                     guard let self = self else { return }
                     self.isEditingText = false
-                    self.renderableTextFocus = renderText
-                    self.displayTextBarView(false)
                 }
 
                 if let renderText = renderText, renderText.superview == nil {
@@ -374,16 +364,6 @@ final class DrawingView: NSView, Watcher {
     // Stop the bell sound from playing on known key presses that the system doesn't know we will handle
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         return keyEquivalentHandler.execute(event)
-    }
-
-    func displayTextBarView(_ isShow: Bool) {
-        textBarView.removeFromSuperview()
-        if textBarView.superview == nil {
-            addSubview(textBarView, positioned: .above, relativeTo: self)
-            textBarView.frame.origin = CGPoint(x: menuView.frame.maxX + 40,
-                                               y: menuView.frame.minY)
-        }
-        textBarView.isHidden = !isShow
     }
 
     func displayAreaDrawingView(_ isShow: Bool) {
@@ -442,16 +422,6 @@ extension DrawingView {
         needsDisplay = true
     }
 
-    /// Fades the toolbars while the mouse is held down on the canvas so they don't cover what is being annotated
-    func model(isDrawing: Bool) {
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.2
-            menuView.animator().alphaValue = isDrawing ? 0.3 : 1
-            closeButton.animator().alphaValue = isDrawing ? 0.3 : 1
-            recommendColorView.animator().alphaValue = isDrawing ? 0.3 : 1
-        }
-    }
-
     func keyboardPressedSlash() {
         shortcutView.isHidden = !shortcutView.isHidden
         Persistence.infoMessageHidden.value = shortcutView.isHidden
@@ -467,7 +437,6 @@ extension DrawingView {
         recommendColorView.isHidden = isScreenshot
         brush.isHidden = isScreenshot
         cursorHalo.isHidden = isScreenshot
-        textBarView.isHidden = true
     }
 
     func keyboard(selectedColor index: Int) {

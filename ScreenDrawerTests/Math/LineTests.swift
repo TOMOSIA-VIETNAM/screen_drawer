@@ -29,6 +29,18 @@ final class LineTests: XCTestCase {
         assertEqual(line.midpoint, CGPoint(x: 4, y: 7))
     }
 
+    func test_distanceToPoint_measuresToTheNearestPointOfTheSegment() {
+        let line = Math.Line(from: .zero, to: CGPoint(x: 10, y: 0))
+        XCTAssertEqual(line.distance(to: CGPoint(x: 5, y: 3)), 3, accuracy: 0.0001)   // beside the segment
+        XCTAssertEqual(line.distance(to: CGPoint(x: -3, y: 4)), 5, accuracy: 0.0001)  // past end a
+        XCTAssertEqual(line.distance(to: CGPoint(x: 13, y: -4)), 5, accuracy: 0.0001) // past end b
+    }
+
+    func test_distanceToPoint_zeroLengthSegment_isDistanceToThatPoint() {
+        let line = Math.Line(from: CGPoint(x: 1, y: 1), to: CGPoint(x: 1, y: 1))
+        XCTAssertEqual(line.distance(to: CGPoint(x: 4, y: 5)), 5, accuracy: 0.0001)
+    }
+
     func test_pointDistanceFromA_movesAlongSlopeFromA() {
         let line = Math.Line(from: CGPoint(x: 10, y: 0), to: .zero)
         assertEqual(line.point(distanceFromA: 5), CGPoint(x: 15, y: 0))

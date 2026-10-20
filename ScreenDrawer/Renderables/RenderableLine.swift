@@ -134,30 +134,19 @@ final class RenderableLine: Renderable {
         }
     }
 
+    /// A thin stroke is hard to grab, so a click within a few points of it counts as a hit
     override func intersects(point: CGPoint) -> Bool {
-        var points = interpolationPoints
-        guard points.count >= 2 else { return false }
-        var tolerance = lineWidth
+        guard interpolationPoints.count >= 2, let first = interpolationPoints.first, let last = interpolationPoints.last else { return false }
+        let tolerance = max(lineWidth / 2 + 4, 8)
 
-        if isModified {
-            // Straight line mode, only use the first and last points
-            points = [points.first!, points.last!]
-            // Reduce the tolerance as the distance formula below behaves differently with points that are so far from eachother
-            tolerance = 0.1
+        if isArrow, !arrowHead.isEmpty, arrowHead.bounds.insetBy(dx: -tolerance, dy: -tolerance).contains(point) {
+            return true
         }
 
-        for (ida, idb) in (0 ..< points.count - 1).map({ ($0, $0 + 1) }) {
-            let ida = points[ida]
-            let idb = points[idb]
-            let segmentLength = Math.Line(from: ida, to: idb).length
-            let partialLengthA = Math.Line(from: ida, to: point).length
-            let partialLengthB = Math.Line(from: idb, to: point).length
-            let computedLength = partialLengthA + partialLengthB
-            if computedLength >= (segmentLength - tolerance) && computedLength <= (segmentLength + tolerance) {
-                return true
-            }
+        // Straight line mode only draws the chord from the first to the last point
+        let points = isModified ? [first, last] : interpolationPoints
+        return zip(points, points.dropFirst()).contains {
+            Math.Line(from: $0, to: $1).distance(to: point) <= tolerance
         }
-
-        return false
     }
 }

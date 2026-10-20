@@ -30,12 +30,6 @@ final class RenderableText: Renderable {
         }
     }
 
-    var textAlign: TextAlignment = .left {
-        didSet {
-            textView.alignment = textAlign.alignment
-        }
-    }
-
     override func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
         if isEditing {

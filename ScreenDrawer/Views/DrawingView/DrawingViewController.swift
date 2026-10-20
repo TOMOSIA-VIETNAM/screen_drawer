@@ -33,7 +33,6 @@ final class DrawingViewController: NSViewController, Watcher {
         canvas.colorsRadioGroup.selectedItem += weak(Function.update(selectedColor:))
         canvas.shapesRadioGroup.selectedItem += weak(Function.update(selectedShape:))
         canvas.actionsRadioGroup.selectedItem += weak(Function.selectAction(action:))
-        canvas.textBarView.textAlignmentRadioGroup.selectedItem += weak(Function.update(selectTextAlignment:))
         canvas.keyEquivalentHandler.action = weak(Function.performKeyEquivalent)
         canvas.sliderBrushView.onchangedValue += weak(Function.update(brushWidth:))
         model.drawings += canvas.weak(DrawingView.redraw(renderables:))
@@ -43,7 +42,6 @@ final class DrawingViewController: NSViewController, Watcher {
         model.optionSlashKeyboardKeyHandler += canvas.weak(DrawingView.keyboardPressedOptionSlash)
         model.enableModification += canvas.weak(DrawingView.set(modified:))
         model.isTracking += canvas.weak(DrawingView.model(isTracking:))
-        model.isTracking += canvas.weak(DrawingView.model(isDrawing:))
         configureForScreenshotHandler += canvas.weak(DrawingView.configure(forScreenshot:))
 
         model.view = canvas
@@ -155,7 +153,6 @@ private extension DrawingViewController {
         guard isDidAppear else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.canvas.displayTextBarView(false)
             self.canvas.displaySliderBrushView(false)
             self.canvas.displaySplitMenuView(false)
             self.canvas.displayAreaDrawingView(false)
@@ -172,7 +169,6 @@ private extension DrawingViewController {
         guard isDidAppear else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.canvas.displayTextBarView(false)
             self.canvas.displaySliderBrushView(action == .editBrush)
             self.canvas.displaySplitMenuView(action == .setting)
             self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
@@ -193,10 +189,6 @@ private extension DrawingViewController {
                 if !pannel.isVisible { self.model.view?.shapesRadioGroup.select(self.model.selectedShape) }
             }
         })
-    }
-
-    func update(selectTextAlignment: TextAlignment) {
-        canvas.renderableTextFocus?.textAlign = selectTextAlignment
     }
 
     func showPickerColor() {

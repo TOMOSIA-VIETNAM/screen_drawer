@@ -131,9 +131,8 @@ final class DrawingViewModel: Watcher {
         let delta = CGPoint(x: currentMouseLocation.x - previousLocation.x, y: currentMouseLocation.y - previousLocation.y)
 
         if let drawingTranslating = drawingTranslating.value {
-            if drawingTranslating.intersects(point: currentMouseLocation) {
-                drawingTranslating.translate(by: delta)
-            }
+            // Once grabbed, the drawing follows the mouse until it is released, however fast it moves
+            drawingTranslating.translate(by: delta)
         } else {
             // Add a waypoint to the new path
             drawingInProgress?.mouseMoved(to: currentMouseLocation)

@@ -215,21 +215,17 @@ final class DrawingViewTests: XCTestCase {
     }
 
     func test_configureForScreenshot_hidesChrome_thenRestoresIt() {
-        view.displayTextBarView(true)
-
         view.configure(forScreenshot: true)
         XCTAssertTrue(view.eMenuView.isHidden)
         XCTAssertTrue(view.eColorView.isHidden)
         XCTAssertTrue(view.eBrush.isHidden)
         XCTAssertTrue(view.eCursorHalo.isHidden)
-        XCTAssertTrue(view.textBarView.isHidden)
 
         view.configure(forScreenshot: false)
         XCTAssertFalse(view.eMenuView.isHidden)
         XCTAssertFalse(view.eColorView.isHidden)
         XCTAssertFalse(view.eBrush.isHidden)
         XCTAssertFalse(view.eCursorHalo.isHidden)
-        XCTAssertTrue(view.textBarView.isHidden)
     }
 
     func test_hideRecommendColor_setsColorBarVisibility() {
@@ -422,20 +418,6 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertEqual(view.constraints.filter { $0.firstItem === slider }.count, 2)
     }
 
-    func test_displayTextBarView_placesBarBesideToolbar_andToggles() {
-        view.eMenuView.frame = NSRect(x: 40, y: 200, width: 60, height: 300)
-
-        view.displayTextBarView(true)
-        XCTAssertTrue(view.textBarView.superview === view)
-        XCTAssertFalse(view.textBarView.isHidden)
-        assertEqual(view.textBarView.frame.origin, CGPoint(x: 140, y: 200))
-
-        view.displayTextBarView(false)
-        XCTAssertTrue(view.textBarView.superview === view)
-        XCTAssertTrue(view.textBarView.isHidden)
-        XCTAssertEqual(view.subviews.filter { $0 === view.textBarView }.count, 1)
-    }
-
     func test_getHeightMenuView_isToolbarHeight() {
         view.eMenuView.frame = NSRect(x: 0, y: 0, width: 60, height: 321)
 
@@ -458,7 +440,6 @@ final class DrawingViewTests: XCTestCase {
         view.mouseMoved(with: eMouseEvent(.mouseMoved, at: CGPoint(x: 210, y: 320)))
         XCTAssertEqual(view.currentMouseLocation, CGPoint(x: 210, y: 320))
         let text = RenderableText(origin: .zero)
-        text.textAlign = .center
         view.redraw(renderables: [text])
 
         eWithGraphicsContext { view.draw(view.bounds) }
@@ -468,12 +449,9 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertTrue(text.isPlaced)
         assertEqual(text.frame.origin, CGPoint(x: 210, y: 320))
         XCTAssertTrue(view.isEditingText)
-        XCTAssertTrue(view.renderableTextFocus === text)
-        XCTAssertFalse(view.textBarView.isHidden)
-        XCTAssertEqual(view.textBarView.textAlignment, .center)
     }
 
-    func test_draw_textEndsEditing_hidesTextBar() {
+    func test_draw_textEndsEditing_stopsEditing() {
         let text = RenderableText(origin: .zero)
         view.redraw(renderables: [text])
         eWithGraphicsContext { view.draw(view.bounds) }
@@ -481,13 +459,10 @@ final class DrawingViewTests: XCTestCase {
         text.didEndEditing?()
 
         XCTAssertFalse(view.isEditingText)
-        XCTAssertTrue(view.renderableTextFocus === text)
-        XCTAssertTrue(view.textBarView.isHidden)
     }
 
-    func test_draw_placedText_beginningToEditLater_showsTextBarWithItsAlignment() {
+    func test_draw_placedText_beginningToEditLater_startsEditing() {
         let text = RenderableText(origin: .zero)
-        text.textAlign = .right
         text.isPlaced = true
         view.redraw(renderables: [text])
         eWithGraphicsContext { view.draw(view.bounds) }
@@ -496,7 +471,6 @@ final class DrawingViewTests: XCTestCase {
         text.didBeginEditing?()
 
         XCTAssertTrue(view.isEditingText)
-        XCTAssertEqual(view.textBarView.textAlignment, .right)
     }
 
     func test_draw_placedText_isAddedWithoutMovingOrEditing() {
@@ -588,22 +562,11 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertFalse(view.eCursorHalo.isHidden)
     }
 
-    func test_modelIsDrawing_fadesToolbars_thenRestoresThem() {
-        view.model(isDrawing: true)
-        waitForAnimation()
-        XCTAssertEqual(view.eMenuView.alphaValue, 0.3, accuracy: 0.001)
-        XCTAssertEqual(view.eCloseButton.alphaValue, 0.3, accuracy: 0.001)
-        XCTAssertEqual(view.eColorView.alphaValue, 0.3, accuracy: 0.001)
-
-        view.model(isDrawing: false)
-        waitForAnimation()
-        XCTAssertEqual(view.eMenuView.alphaValue, 1, accuracy: 0.001)
-        XCTAssertEqual(view.eCloseButton.alphaValue, 1, accuracy: 0.001)
-        XCTAssertEqual(view.eColorView.alphaValue, 1, accuracy: 0.001)
-    }
-
-    private func waitForAnimation() {
-        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "animation")], timeout: 0.4)
+    func test_modelIsTracking_keepsToolbarsOpaque() {
+        view.model(isTracking: true)
+        XCTAssertEqual(view.eMenuView.alphaValue, 1)
+        XCTAssertEqual(view.eCloseButton.alphaValue, 1)
+        XCTAssertEqual(view.eColorView.alphaValue, 1)
     }
 
     // MARK: - Selection bindings

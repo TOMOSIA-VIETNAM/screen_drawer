@@ -205,7 +205,6 @@ final class DrawingViewControllerTests: XCTestCase {
 
         handler.send(true)
         XCTAssertTrue(menu.isHidden)
-        XCTAssertTrue(canvas.textBarView.isHidden)
 
         handler.send(false)
         XCTAssertFalse(menu.isHidden)
@@ -245,14 +244,6 @@ final class DrawingViewControllerTests: XCTestCase {
         XCTAssertEqual(model.brushWidth, 12)
     }
 
-    func test_textAlignment_updatesFocusedText() {
-        load()
-        let text = RenderableText(origin: .zero)
-        canvas.renderableTextFocus = text
-        canvas.textBarView.textAlignmentRadioGroup.selectedItem.value = .center
-        XCTAssertEqual(text.textAlign, .center)
-    }
-
     func test_selectShape_beforeAppear_updatesModelOnly() {
         load()
         model.selectedAction = .setting
@@ -278,7 +269,6 @@ final class DrawingViewControllerTests: XCTestCase {
         XCTAssertFalse(model.enableModification.value)
         XCTAssertTrue(canvas.sliderBrushView.isHidden)
         XCTAssertTrue(canvas.splitMenuView?.isHidden ?? false)
-        XCTAssertTrue(canvas.textBarView.isHidden)
         XCTAssertTrue(canvas.areaDrawingView.isHidden)
 
         canvas.shapesRadioGroup.selectedItem.value = .arrow
