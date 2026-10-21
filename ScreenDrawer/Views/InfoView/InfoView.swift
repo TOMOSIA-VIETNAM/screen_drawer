@@ -104,6 +104,7 @@ final class InfoView: NSVisualEffectView, Watcher {
         let recordingRow = add(globalShortcut(.record), recordingDescription())
         shortcutLabels[.record] = recordingRow.0
         recordingLabel = recordingRow.1
+        shortcutLabels[.passThrough] = add(globalShortcut(.passThrough), descriptionStyle(Copy("info.shortcut.passThrough.info"))).0
         add(shortcutStyle(Copy("info.shortcut.quit")), descriptionStyle(Copy("info.shortcut.quit.info")))
         add(shortcutStyle(Copy("info.shortcut.screenshot.clipboard")), descriptionStyle(Copy("info.shortcut.screenshot.clipboard.info")))
         screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1

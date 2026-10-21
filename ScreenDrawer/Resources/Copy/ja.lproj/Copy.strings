@@ -21,6 +21,7 @@
 "info.shortcut.screenshot.info.select" = ". . .";
 
 "info.shortcut.recording.info" = "画面収録の保存先: ";
+"info.shortcut.passThrough.info" = "描画を残したまま下のアプリをクリック";
 
 "drawing.undo.drawAction" = "%2$@ に %1$@ を描画";
 "drawing.undo.clearAction" = "%@ の描画をすべて消去";
@@ -60,6 +61,7 @@
 
 "statusMenu.show" = "Screen Draw を表示";
 "statusMenu.hide" = "Screen Draw を非表示";
+"statusMenu.passThrough" = "クリックスルー";
 "statusMenu.shortcuts" = "ショートカットを表示";
 "statusMenu.changeSaveFolder" = "保存先フォルダを変更";
 "statusMenu.preferences" = "環境設定";
@@ -86,6 +88,7 @@
 "settings.shortcuts.info" = "どのアプリでも使えます。クリックして、⌥ または ⌃ を含む新しい組み合わせを押してください（Esc で取消）。";
 "settings.shortcuts.toggleApp" = "Screen Draw を表示／非表示";
 "settings.shortcuts.record" = "収録の開始／停止";
+"settings.shortcuts.passThrough" = "クリックスルーのオン／オフ";
 "settings.shortcuts.recording" = "ショートカットを入力…";
 "settings.shortcuts.restoreDefaults" = "デフォルトのショートカットに戻す";
 "color.red" = "赤";

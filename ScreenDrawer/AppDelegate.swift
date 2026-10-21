@@ -11,11 +11,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Watcher {
     var statusBarItem: NSStatusItem!
 
     let showMenuItem = NSMenuItem()
+    let passThroughMenuItem = NSMenuItem()
     let shorcutsMenuItem = NSMenuItem()
     let changeSaveMenuItem = NSMenuItem()
     let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
     var isShowApp: Bool = false
+    /// The app in front before Screen Draw last came forward; click-through hands the keyboard back to it
+    private var previousApp: NSRunningApplication?
 
     class var shared: AppDelegate {
         return NSApplication.shared.delegate as! AppDelegate
@@ -30,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Watcher {
         GlobalShortcuts.shared.start(handlers: [
             .toggleApp: { AppDelegate.shared.onClickShowSreenDraw() },
             .record: { NotificationCenter.recordButtonPressed.send() },
+            .passThrough: { AppDelegate.shared.onClickPassThrough() },
         ])
 
         configStatusBarMenu()
@@ -86,8 +90,14 @@ extension AppDelegate {
             showMenuItem.title = Copy("statusMenu.show")
             showMenuItem.target = self
             showMenuItem.action = #selector(onClickShowSreenDraw)
-            updateShowMenuItemShortcut(.toggleApp)
-            GlobalShortcuts.shared.shortcutChanged += weak(Function.updateShowMenuItemShortcut)
+
+            passThroughMenuItem.title = Copy("statusMenu.passThrough")
+            passThroughMenuItem.target = self
+            passThroughMenuItem.action = #selector(onClickPassThrough)
+            NotificationCenter.isPassThrough += weak(Function.updatePassThroughMenuItem)
+
+            GlobalShortcuts.Action.allCases.forEach(updateMenuItemShortcut)
+            GlobalShortcuts.shared.shortcutChanged += weak(Function.updateMenuItemShortcut)
 
             shorcutsMenuItem.title = Copy("statusMenu.shortcuts")
             shorcutsMenuItem.target = self
@@ -111,6 +121,7 @@ extension AppDelegate {
 
             let mainMenu = NSMenu()
             mainMenu.addItem(showMenuItem)
+            mainMenu.addItem(passThroughMenuItem)
             mainMenu.addItem(shorcutsMenuItem)
             mainMenu.addItem(preferencesMenuItem)
             mainMenu.addItem(quitMenuItem)
@@ -124,19 +135,39 @@ extension AppDelegate {
         statusBarItem.button?.title = text.map { " \($0)" } ?? ""
     }
 
-    /// Shows the show/hide hotkey next to its menu item; the item does not handle the key itself, the global hotkey does
-    private func updateShowMenuItemShortcut(_ action: GlobalShortcuts.Action) {
-        guard action == .toggleApp else { return }
-        let keyCombo = GlobalShortcuts.shared.keyCombo(for: .toggleApp)
-        showMenuItem.keyEquivalent = keyCombo.key?.description.lowercased() ?? ""
-        showMenuItem.keyEquivalentModifierMask = keyCombo.modifiers
+    /// Shows a global hotkey next to its menu item; the item does not handle the key itself, the global hotkey does
+    private func updateMenuItemShortcut(_ action: GlobalShortcuts.Action) {
+        let menuItem: NSMenuItem
+        switch action {
+        case .toggleApp: menuItem = showMenuItem
+        case .passThrough: menuItem = passThroughMenuItem
+        case .record: return
+        }
+        let keyCombo = GlobalShortcuts.shared.keyCombo(for: action)
+        menuItem.keyEquivalent = keyCombo.key?.description.lowercased() ?? ""
+        menuItem.keyEquivalentModifierMask = keyCombo.modifiers
+    }
+
+    private func updatePassThroughMenuItem(_ isOn: Bool) {
+        passThroughMenuItem.state = isOn ? .on : .off
+    }
+
+    /// Brings Screen Draw forward, remembering which app was in front so click-through can return to it
+    private func activateScreenDraw() {
+        let frontmost = NSWorkspace.shared.frontmostApplication
+        if frontmost != NSRunningApplication.current {
+            previousApp = frontmost
+        }
+        NSApplication.shared.activate(ignoringOtherApps: true)
     }
 
     @objc func onClickShowSreenDraw() {
         if isShowApp {
+            // Shown again later, the canvas takes clicks as usual
+            NotificationCenter.isPassThrough.value = false
             NSApplication.shared.hide(self)
         } else {
-            NSApplication.shared.activate(ignoringOtherApps: true)
+            activateScreenDraw()
             NotificationCenter.selectScreenDrawNotification.send()
         }
         isShowApp.toggle()
@@ -154,6 +185,24 @@ extension AppDelegate {
     func hideScreenDraw() {
         if isShowApp {
             onClickShowSreenDraw()
+        }
+    }
+
+    /// Turns click-through on (showing Screen Draw first if needed) or off, which makes the canvas drawable again
+    @objc func onClickPassThrough() {
+        if NotificationCenter.isPassThrough.value {
+            NotificationCenter.isPassThrough.value = false
+            activateScreenDraw()
+            NotificationCenter.selectScreenDrawNotification.send()
+        } else {
+            showScreenDrawIfNeeded()
+            NotificationCenter.isPassThrough.value = true
+            // Keys go back to the app the user was working in, not only clicks
+            if let previousApp = previousApp, !previousApp.isTerminated {
+                previousApp.activate(options: [])
+            } else {
+                NSApplication.shared.deactivate()
+            }
         }
     }
 

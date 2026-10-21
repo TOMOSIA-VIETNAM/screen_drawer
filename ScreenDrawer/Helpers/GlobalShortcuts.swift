@@ -19,12 +19,13 @@ extension KeyCombo: StoredObject {
 /// The shortcuts that work while Screen Draw is in the background; the user can change them in Preferences
 final class GlobalShortcuts {
     enum Action: CaseIterable {
-        case toggleApp, record
+        case toggleApp, record, passThrough
 
         var defaultKeyCombo: KeyCombo {
             switch self {
             case .toggleApp: return KeyCombo(key: .tab, modifiers: [.option])
             case .record: return KeyCombo(key: .r, modifiers: [.option])
+            case .passThrough: return KeyCombo(key: .p, modifiers: [.option])
             }
         }
     }
@@ -44,7 +45,9 @@ final class GlobalShortcuts {
     private var handlers: [Action: () -> Void] = [:]
     private var hotKeys: [Action: HotKeyRegistration] = [:]
 
-    init(stores: [Action: Storable<KeyCombo>] = [.toggleApp: Persistence.toggleAppShortcut, .record: Persistence.recordShortcut],
+    init(stores: [Action: Storable<KeyCombo>] = [.toggleApp: Persistence.toggleAppShortcut,
+                                                 .record: Persistence.recordShortcut,
+                                                 .passThrough: Persistence.passThroughShortcut],
          register: @escaping (KeyCombo, @escaping () -> Void) -> HotKeyRegistration = { HotKey(keyCombo: $0, keyDownHandler: $1) }) {
         self.stores = stores
         self.register = register
@@ -62,7 +65,7 @@ final class GlobalShortcuts {
     }
 
     /// Saves `keyCombo` (`nil` restores the default) for `action` and re-registers it.
-    /// Returns `false`, changing nothing, when the other action already uses that combination.
+    /// Returns `false`, changing nothing, when another action already uses that combination.
     @discardableResult
     func setKeyCombo(_ keyCombo: KeyCombo?, for action: Action) -> Bool {
         let keyCombo = keyCombo ?? action.defaultKeyCombo
@@ -78,7 +81,7 @@ final class GlobalShortcuts {
     /// Puts every shortcut back to its default
     func restoreDefaults() {
         Action.allCases.forEach { stores[$0]?.value = nil }
-        // Release them all before registering, since the user may have swapped the two combinations
+        // Release them all before registering, since the user may have swapped combinations
         hotKeys.removeAll()
         Action.allCases.forEach {
             registerHotKey($0)

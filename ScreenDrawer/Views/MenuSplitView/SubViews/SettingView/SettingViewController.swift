@@ -184,6 +184,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         switch action {
         case .toggleApp: name = Copy("settings.shortcuts.toggleApp")
         case .record: name = Copy("settings.shortcuts.record")
+        case .passThrough: name = Copy("settings.shortcuts.passThrough")
         }
 
         let label = NSTextField(labelWithString: name)
@@ -200,7 +201,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     }
 
     private func didRecord(_ keyCombo: KeyCombo, for action: GlobalShortcuts.Action) {
-        // Refused when the other shortcut already uses it; on success `updateShortcut` shows the new one
+        // Refused when another shortcut already uses it; on success `updateShortcut` shows the new one
         if !shortcuts.setKeyCombo(keyCombo, for: action) {
             NSSound.beep()
         }

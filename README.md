@@ -13,6 +13,7 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 - Đổi kích thước hình chữ nhật/hình tròn bằng cách nhấp đúp vào hình
 - Chụp toàn màn hình hoặc một vùng chọn, lưu vào thư mục hoặc sao chép vào bộ nhớ tạm
 - Quay màn hình và lưu thành file video
+- Chế độ click xuyên: nét vẽ vẫn hiện trên màn hình nhưng chuột và bàn phím thao tác với app bên dưới
 - Hỗ trợ nhiều màn hình: nét vẽ được lưu riêng cho từng màn hình
 - Tuỳ chọn (Preferences): thư mục lưu, tiền tố tên file, màu mặc định, font và cỡ chữ mặc định
 - Hỗ trợ tiếng Anh, tiếng Việt, tiếng Nhật và tiếng Trung giản thể
@@ -23,6 +24,7 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 | --- | --- |
 | `⌥⇥` | Hiện/Ẩn Screen Draw (dùng được ở mọi nơi, đổi được trong Preferences) |
 | `⌥R` | Bắt đầu/Dừng quay màn hình (dùng được ở mọi nơi, đổi được trong Preferences) |
+| `⌥P` | Bật/Tắt click xuyên: giữ nét vẽ, click và gõ phím vào app bên dưới (dùng được ở mọi nơi, đổi được trong Preferences) |
 | `1` … `5` | Chọn màu từ 1 đến 5 |
 | `L` | Đường thẳng (giữ `Shift` để vẽ thẳng) |
 | `A` | Mũi tên (giữ `Shift` để vẽ thẳng) |
