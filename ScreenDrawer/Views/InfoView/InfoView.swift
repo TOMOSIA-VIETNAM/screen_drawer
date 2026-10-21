@@ -1,11 +1,3 @@
-//
-//  InfoView.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 30/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 final class InfoView: NSVisualEffectView, Watcher {
@@ -41,6 +33,7 @@ final class InfoView: NSVisualEffectView, Watcher {
 
     private var screenshotLabel: LinkyTextView?
     private var recordingLabel: LinkyTextView?
+    private var shortcutLabels: [GlobalShortcuts.Action: NSTextField] = [:]
 
     private let mainStack: NSStackView = create {
         $0.spacing = 10
@@ -48,19 +41,22 @@ final class InfoView: NSVisualEffectView, Watcher {
     }
 
     private let saveFolder: SaveFolderProviding
+    private let shortcuts: GlobalShortcuts
 
     convenience init() {
         self.init(saveFolder: Screenshotter.shared)
     }
 
-    init(saveFolder: SaveFolderProviding) {
+    init(saveFolder: SaveFolderProviding, shortcuts: GlobalShortcuts = .shared) {
         self.saveFolder = saveFolder
+        self.shortcuts = shortcuts
         super.init(frame: .zero)
         setup()
     }
 
     required init?(coder decoder: NSCoder) {
         saveFolder = Screenshotter.shared
+        shortcuts = .shared
         super.init(coder: decoder)
         setup()
     }
@@ -104,8 +100,10 @@ final class InfoView: NSVisualEffectView, Watcher {
         add(shortcutStyle(Copy("info.shortcut.backspace")), descriptionStyle(Copy("info.shortcut.backspace.info")))
         add(shortcutStyle(Copy("info.shortcut.slash")), descriptionStyle(Copy("info.shortcut.slash.info")))
         add(shortcutStyle(Copy("info.shortcut.opt_slash")), descriptionStyle(Copy("info.shortcut.opt_slash.info")))
-        add(shortcutStyle(Copy("info.shortcut.hide")), descriptionStyle(Copy("info.shortcut.hide.info")))
-        recordingLabel = add(shortcutStyle(Copy("info.shortcut.recording")), recordingDescription()).1
+        shortcutLabels[.toggleApp] = add(globalShortcut(.toggleApp), descriptionStyle(Copy("info.shortcut.hide.info"))).0
+        let recordingRow = add(globalShortcut(.record), recordingDescription())
+        shortcutLabels[.record] = recordingRow.0
+        recordingLabel = recordingRow.1
         add(shortcutStyle(Copy("info.shortcut.quit")), descriptionStyle(Copy("info.shortcut.quit.info")))
         add(shortcutStyle(Copy("info.shortcut.screenshot.clipboard")), descriptionStyle(Copy("info.shortcut.screenshot.clipboard.info")))
         screenshotLabel = add(shortcutStyle(Copy("info.shortcut.screenshot")), screenshotDescription()).1
@@ -114,6 +112,7 @@ final class InfoView: NSVisualEffectView, Watcher {
         add(shortcutStyle(Copy("info.shortcut.esc")), descriptionStyle(Copy("info.shortcut.esc.info")), customSpace: 30)
 
         saveFolder.screenshotLocationChangedHandler += weak(Function.updateSaveLocationDescriptions)
+        shortcuts.shortcutChanged += weak(Function.updateShortcut)
 
         addSubview(mainStack)
         NSLayoutConstraint.activate(
@@ -126,6 +125,14 @@ final class InfoView: NSVisualEffectView, Watcher {
         recordingLabel?.textStorage?.setAttributedString(recordingDescription().attributedString)
         screenshotLabel?.invalidateIntrinsicContentSize()
         recordingLabel?.invalidateIntrinsicContentSize()
+    }
+
+    private func updateShortcut(_ action: GlobalShortcuts.Action) {
+        shortcutLabels[action]?.attributedStringValue = globalShortcut(action).attributedString
+    }
+
+    private func globalShortcut(_ action: GlobalShortcuts.Action) -> Text {
+        shortcutStyle(shortcuts.keyCombo(for: action).description)
     }
 
     private func screenshotDescription() -> AttributedStringGenerator {

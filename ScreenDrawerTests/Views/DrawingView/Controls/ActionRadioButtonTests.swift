@@ -1,10 +1,4 @@
-//
-//  ActionRadioButtonTests.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
+import HotKey
 import XCTest
 @testable import Screen_Draw
 
@@ -19,12 +13,26 @@ final class ActionRadioButtonTests: XCTestCase {
             (.pickerColor, Copy("toolbar.action.pickerColor")),
             (.setting, Copy("toolbar.action.setting")),
             (.save, Copy("toolbar.action.save")),
-            (.record, Copy("toolbar.action.record")),
+            (.record, Copy("toolbar.action.record", "⌥R")),
             (.none, nil),
         ]
         for (action, toolTip) in expected {
             XCTAssertEqual(ActionRadioButton(item: action).toolTip, toolTip, "\(action)")
         }
+    }
+
+    func test_recordToolTip_followsChangedShortcut() {
+        let sandbox = PersistenceSandbox(keys: ["qd.toggleAppShortcut", "qd.recordShortcut"])
+        defer {
+            sandbox.restore()
+            GlobalShortcuts.shared.shortcutChanged.send(.record)
+        }
+        let button = ActionRadioButton(item: .record)
+
+        // The shared instance has no handlers in the test host, so this registers no real hotkey
+        GlobalShortcuts.shared.setKeyCombo(gControlOptionX, for: .record)
+
+        XCTAssertEqual(button.toolTip, Copy("toolbar.action.record", "⌃⌥X"))
     }
 
     func test_setup_showsIcon_perAction() {

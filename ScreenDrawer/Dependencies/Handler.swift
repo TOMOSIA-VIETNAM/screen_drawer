@@ -1,11 +1,3 @@
-//
-//  Handler.swift
-//  AppReviews
-//
-//  Created by Max Chuquimia on 25/2/19.
-//  Copyright © 2019 Chuquimian Productions. All rights reserved.
-//
-
 import Foundation
 
 class Handler<T> {

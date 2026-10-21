@@ -1,11 +1,3 @@
-//
-//  Watchable.swift
-//  AppReviews
-//
-//  Created by Max Chuquimia on 21/2/19.
-//  Copyright © 2019 Chuquimian Productions. All rights reserved.
-//
-
 import Foundation
 
 final class Watchable<T>: Handler<T>  {

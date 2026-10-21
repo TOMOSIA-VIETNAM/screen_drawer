@@ -11,7 +11,6 @@
 "info.shortcut.slash.info" = "显示/隐藏此提示（会记住设置）";
 "info.shortcut.opt_slash" = "⌥/";
 "info.shortcut.opt_slash.info" = "显示/隐藏工具栏（会记住设置）";
-"info.shortcut.hide" = "⌥⇥";
 "info.shortcut.hide.info" = "显示/隐藏 Screen Draw";
 "info.shortcut.quit" = "⌘Q";
 "info.shortcut.quit.info" = "退出 Screen Draw";
@@ -21,7 +20,6 @@
 "info.shortcut.screenshot.info" = "截图保存至 ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
-"info.shortcut.recording" = "⌥R";
 "info.shortcut.recording.info" = "录屏保存至 ";
 
 "drawing.undo.drawAction" = "在 %2$@ 上绘制%1$@";
@@ -42,7 +40,7 @@
 "toolbar.action.pickerColor" = "自定义颜色";
 "toolbar.action.setting" = "设置";
 "toolbar.action.save" = "保存截图 (⌘S)";
-"toolbar.action.record" = "录制屏幕 (⌥R)";
+"toolbar.action.record" = "录制屏幕 (%@)";
 "toolbar.color.1" = "红色 (1)";
 "toolbar.color.2" = "黄色 (2)";
 "toolbar.color.3" = "绿色 (3)";
@@ -84,6 +82,12 @@
 "settings.defaultTextFont.info" = "用于新文字";
 "settings.defaultTextSize" = "默认文字大小";
 "settings.defaultTextSize.info" = "用于新文字";
+"settings.shortcuts" = "全局快捷键";
+"settings.shortcuts.info" = "在任何应用中都可使用。点击后按下包含 ⌥ 或 ⌃ 的新组合键（按 Esc 取消）。";
+"settings.shortcuts.toggleApp" = "显示/隐藏 Screen Draw";
+"settings.shortcuts.record" = "开始/停止录制";
+"settings.shortcuts.recording" = "请按快捷键…";
+"settings.shortcuts.restoreDefaults" = "恢复默认快捷键";
 "color.red" = "红色";
 "color.yellow" = "黄色";
 "color.green" = "绿色";

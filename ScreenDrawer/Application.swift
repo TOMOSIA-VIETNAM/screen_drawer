@@ -1,11 +1,3 @@
-//
-//  Application.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 29/8/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 @objc(CustomApplication)

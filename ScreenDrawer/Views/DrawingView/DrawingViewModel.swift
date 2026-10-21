@@ -1,11 +1,3 @@
-//
-//  DrawingViewModel.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 5/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 /// The screen recorder as `DrawingViewModel` uses it, so tests can inject a fake instead of recording the screen.
@@ -298,7 +290,7 @@ extension DrawingViewModel {
         guard let screen = view?.window?.screen else { return }
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        let areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
+        let areaRect: CGRect? = getAreaRectScreenShot(screen)
 
         if !screenRecorder.isRecording.value {
             view?.rememberSelectedArea()

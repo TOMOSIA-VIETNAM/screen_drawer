@@ -1,11 +1,3 @@
-//
-//  SidebarMenu.swift
-//  QuickDraw
-//
-//  Created by Kii on 5/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 enum SidebarMenu: String, CaseIterable {

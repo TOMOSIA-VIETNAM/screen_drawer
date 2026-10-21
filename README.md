@@ -21,8 +21,8 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 
 | Phím | Chức năng |
 | --- | --- |
-| `⌥⇥` | Hiện/Ẩn Screen Draw (dùng được ở mọi nơi) |
-| `⌥R` | Bắt đầu/Dừng quay màn hình (dùng được ở mọi nơi) |
+| `⌥⇥` | Hiện/Ẩn Screen Draw (dùng được ở mọi nơi, đổi được trong Preferences) |
+| `⌥R` | Bắt đầu/Dừng quay màn hình (dùng được ở mọi nơi, đổi được trong Preferences) |
 | `1` … `5` | Chọn màu từ 1 đến 5 |
 | `L` | Đường thẳng (giữ `Shift` để vẽ thẳng) |
 | `A` | Mũi tên (giữ `Shift` để vẽ thẳng) |

@@ -1,10 +1,3 @@
-//
-//  AreaDrawingViewTests.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import XCTest
 @testable import Screen_Draw
 

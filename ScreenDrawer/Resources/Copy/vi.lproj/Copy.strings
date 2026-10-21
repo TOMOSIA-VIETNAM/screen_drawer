@@ -11,7 +11,6 @@
 "info.shortcut.slash.info" = "Bật/tắt thông báo này (được ghi nhớ)";
 "info.shortcut.opt_slash" = "⌥/";
 "info.shortcut.opt_slash.info" = "Bật/tắt thanh công cụ (được ghi nhớ)";
-"info.shortcut.hide" = "⌥⇥";
 "info.shortcut.hide.info" = "Hiện/Ẩn Screen Draw";
 "info.shortcut.quit" = "⌘Q";
 "info.shortcut.quit.info" = "Thoát Screen Draw";
@@ -21,7 +20,6 @@
 "info.shortcut.screenshot.info" = "Lưu ảnh chụp màn hình vào ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
-"info.shortcut.recording" = "⌥R";
 "info.shortcut.recording.info" = "Quay màn hình và lưu vào ";
 
 "drawing.undo.drawAction" = "Vẽ %@ trên %@";
@@ -42,7 +40,7 @@
 "toolbar.action.pickerColor" = "Màu tuỳ chỉnh";
 "toolbar.action.setting" = "Cài đặt";
 "toolbar.action.save" = "Lưu ảnh chụp (⌘S)";
-"toolbar.action.record" = "Quay màn hình (⌥R)";
+"toolbar.action.record" = "Quay màn hình (%@)";
 "toolbar.color.1" = "Đỏ (1)";
 "toolbar.color.2" = "Vàng (2)";
 "toolbar.color.3" = "Xanh lá (3)";
@@ -84,6 +82,12 @@
 "settings.defaultTextFont.info" = "Dùng cho chữ mới";
 "settings.defaultTextSize" = "Cỡ chữ mặc định";
 "settings.defaultTextSize.info" = "Dùng cho chữ mới";
+"settings.shortcuts" = "Phím tắt toàn cục";
+"settings.shortcuts.info" = "Dùng được trong mọi app. Bấm vào một ô rồi nhấn tổ hợp mới có ⌥ hoặc ⌃ (Esc để huỷ).";
+"settings.shortcuts.toggleApp" = "Hiện/Ẩn Screen Draw";
+"settings.shortcuts.record" = "Bắt đầu/Dừng quay";
+"settings.shortcuts.recording" = "Nhấn phím tắt…";
+"settings.shortcuts.restoreDefaults" = "Khôi phục phím tắt mặc định";
 "color.red" = "Đỏ";
 "color.yellow" = "Vàng";
 "color.green" = "Xanh lá";

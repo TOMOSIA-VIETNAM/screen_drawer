@@ -1,11 +1,3 @@
-//
-//  ScreenDaemon.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 1/4/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 final class ScreenDaemon {

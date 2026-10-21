@@ -1,10 +1,3 @@
-//
-//  BHelpers.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Cocoa
 
 /// An `NSScreen` with a chosen frame and device description, so tests never depend on the attached displays

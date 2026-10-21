@@ -1,10 +1,3 @@
-//
-//  Assertions.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import XCTest
 
 func assertEqual(_ p: CGPoint, _ q: CGPoint, accuracy: CGFloat = 0.0001, file: StaticString = #filePath, line: UInt = #line) {

@@ -1,11 +1,3 @@
-//
-//  MenuView.swift
-//  ScreenDrawer
-//
-//  Created by Mac on 28/12/2023.
-//  Copyright © 2023 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 class MenuView: NSVisualEffectView {

@@ -1,10 +1,3 @@
-//
-//  PersistenceSandbox.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Foundation
 
 /// Saves the given `qd.*` keys before a test and restores them afterwards, so running the tests

@@ -1,11 +1,3 @@
-//
-//  ScreenshotAreaView.swift
-//  ScreenDrawer
-//
-//  Created by kii on 04/01/2024.
-//  Copyright © 2024 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 enum ResizeType {

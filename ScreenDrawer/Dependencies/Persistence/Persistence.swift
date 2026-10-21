@@ -1,12 +1,5 @@
-//
-//  Persistence.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 9/4/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Foundation
+import HotKey
 
 enum Persistence {
 
@@ -43,5 +36,9 @@ enum Persistence {
 
     /// `NSStringFromRect` of the last selected area, in the drawing window's coordinates
     static var lastSelectedArea: Storable<String> = "qd.lastSelectedArea"
+
+    /// Global shortcuts chosen in Preferences; `nil` means the default (see `GlobalShortcuts.Action.defaultKeyCombo`)
+    static var toggleAppShortcut: Storable<KeyCombo> = "qd.toggleAppShortcut"
+    static var recordShortcut: Storable<KeyCombo> = "qd.recordShortcut"
 
 }

@@ -1,10 +1,3 @@
-//
-//  SystemFolderPicker+Modal.swift
-//  ScreenDrawer
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Cocoa
 
 // A modal panel cannot run in a unit test (excluded from coverage): keep this wrapper as thin as possible.

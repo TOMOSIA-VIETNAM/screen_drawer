@@ -1,11 +1,3 @@
-//
-//  ShapeRadioButton.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 28/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 final class ActionRadioButton: IconRadioButton<DrawingViewModel.Action> {
@@ -29,9 +21,15 @@ final class ActionRadioButton: IconRadioButton<DrawingViewModel.Action> {
         case .pickerColor: toolTip = Copy("toolbar.action.pickerColor")
         case .setting: toolTip = Copy("toolbar.action.setting")
         case .save: toolTip = Copy("toolbar.action.save")
-        case .record: toolTip = Copy("toolbar.action.record")
+        case .record:
+            updateRecordToolTip()
+            GlobalShortcuts.shared.shortcutChanged.value(self) { [weak self] _ in self?.updateRecordToolTip() }
         case .none: toolTip = nil
         }
+    }
+
+    private func updateRecordToolTip() {
+        toolTip = Copy("toolbar.action.record", GlobalShortcuts.shared.keyCombo(for: .record).description)
     }
 
     override func updateIcon() {

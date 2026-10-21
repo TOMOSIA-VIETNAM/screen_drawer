@@ -1,12 +1,5 @@
-//
-//  Screenshotter.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 31/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
+import UserNotifications
 
 final class Screenshotter: Watcher {
     static let shared = Screenshotter()
@@ -18,10 +11,9 @@ final class Screenshotter: Watcher {
     typealias FolderPicker = (_ title: String) -> (confirmed: Bool, url: URL?)
 
     private var bookmarkStore: Storable<Data>
-    private let captureDisplay: (CGDirectDisplayID) -> CGImage?
-    private let captureDisplayArea: (CGDirectDisplayID, CGRect) -> CGImage?
+    private let captureImage: SystemScreenCapture.CaptureImage
     private let pickFolder: FolderPicker
-    private let deliverNotification: (NSUserNotification) -> Void
+    private let deliverNotification: (UNNotificationRequest) -> Void
     private let removeDeliveredNotifications: () -> Void
     private let shutterSound: NSSound?
     private let revealInFinder: ([URL]) -> Void
@@ -30,18 +22,16 @@ final class Screenshotter: Watcher {
 
     /// The defaults are the real system services; unit tests inject fakes so nothing is captured, shown or saved for real
     init(bookmarkStore: Storable<Data> = Persistence.screenshotBookmark,
-         captureDisplay: @escaping (CGDirectDisplayID) -> CGImage? = CGDisplayCreateImage,
-         captureDisplayArea: @escaping (CGDirectDisplayID, CGRect) -> CGImage? = CGDisplayCreateImage,
+         captureImage: @escaping SystemScreenCapture.CaptureImage = SystemScreenCapture.captureImage,
          pickFolder: @escaping FolderPicker = SystemFolderPicker().run,
-         deliverNotification: @escaping (NSUserNotification) -> Void = NSUserNotificationCenter.default.deliver,
-         removeDeliveredNotifications: @escaping () -> Void = NSUserNotificationCenter.default.removeAllDeliveredNotifications,
+         deliverNotification: @escaping (UNNotificationRequest) -> Void = SystemNotifications.deliver,
+         removeDeliveredNotifications: @escaping () -> Void = SystemNotifications.removeDelivered,
          shutterSound: NSSound? = NSSound(named: "shutter"),
          revealInFinder: @escaping ([URL]) -> Void = NSWorkspace.shared.activateFileViewerSelecting,
          pasteboard: NSPasteboard = .general,
          now: @escaping () -> Date = Date.init) {
         self.bookmarkStore = bookmarkStore
-        self.captureDisplay = captureDisplay
-        self.captureDisplayArea = captureDisplayArea
+        self.captureImage = captureImage
         self.pickFolder = pickFolder
         self.deliverNotification = deliverNotification
         self.removeDeliveredNotifications = removeDeliveredNotifications
@@ -74,9 +64,11 @@ final class Screenshotter: Watcher {
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + waitTime) {
-            self.capture(screen: screen, to: directory, named: filename, rect: rect)
-            self.configureForScreenshotHandler.send(false)
-            completion()
+            self.getImage(of: screen, rect: rect) { screenshot in
+                self.save(screenshot, to: directory, named: filename)
+                self.configureForScreenshotHandler.send(false)
+                completion()
+            }
         }
     }
 
@@ -87,23 +79,25 @@ final class Screenshotter: Watcher {
         configureForScreenshotHandler.send(true)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            defer {
-                // Bring the canvas chrome back even when nothing could be captured
-                self.configureForScreenshotHandler.send(false)
-                completion()
+            self.getImage(of: screen, rect: rect) { screenshot in
+                defer {
+                    // Bring the canvas chrome back even when nothing could be captured
+                    self.configureForScreenshotHandler.send(false)
+                    completion()
+                }
+                guard let screenshot = screenshot else { return }
+                let image = NSImage(cgImage: screenshot, size: rect?.size ?? screen.frame.size)
+                self.playSound()
+
+                self.pasteboard.clearContents()
+                self.pasteboard.writeObjects([image])
+
+                self.showCopySuccessNotification()
             }
-            guard let screenshot = self.getImage(of: screen, rect: rect) else { return }
-            let image = NSImage(cgImage: screenshot, size: rect?.size ?? screen.frame.size)
-            self.playSound()
-
-            self.pasteboard.clearContents()
-            self.pasteboard.writeObjects([image])
-
-            self.showCopySuccessNotification()
         }
     }
 
-    private func capture(screen: NSScreen, to directory: URL, named filename: String, rect: CGRect?) {
+    private func save(_ screenshot: CGImage?, to directory: URL, named filename: String) {
         let destinationURL = directory
             .appendingPathComponent(filename)
             .appendingPathExtension("png")
@@ -123,46 +117,37 @@ final class Screenshotter: Watcher {
             }
         }
 
-        guard let screenshot = getImage(of: screen, rect: rect) else { return }
+        guard let screenshot = screenshot else { return }
 
         guard let destination = CGImageDestinationCreateWithURL(destinationURL as CFURL, kUTTypePNG, 1, nil) else { return }
         CGImageDestinationAddImage(destination, screenshot, nil)
         success = CGImageDestinationFinalize(destination)
     }
 
-    private func getImage(of screen: NSScreen, rect: CGRect?) -> CGImage? {
-        guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return nil }
-        let displayId = CGDirectDisplayID(identifier.int32Value)
-        if let rect = rect {
-            return captureDisplayArea(displayId, rect)
-        }
-        return captureDisplay(displayId)
+    /// Hands `completion` the screen, or `rect` of it, on the main queue; `nil` when it could not be captured
+    private func getImage(of screen: NSScreen, rect: CGRect?, completion: @escaping (CGImage?) -> Void) {
+        guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return completion(nil) }
+        captureImage(CGDirectDisplayID(identifier.int32Value), rect, completion)
     }
 
     private func showSuccessNotification(for location: URL) {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.success", location.pathByAddingTildeIfPossible)
-        notification.soundName = nil
-        notification.identifier = NotificationDelegate.Identifier.screenshotSuccess.rawValue
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.success", location.pathByAddingTildeIfPossible), id: .screenshotSuccess)
     }
 
     private func showCopySuccessNotification() {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.success.clipboard")
-        notification.soundName = nil
-        notification.identifier = NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.success.clipboard"), id: .copyScreenshotSuccess)
     }
 
     private func showFailedNotification() {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.error")
-        notification.soundName = nil
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.error"), id: .screenshotFailed)
+    }
+
+    /// A silent banner; posting again with the same `id` replaces the previous one
+    private func showNotification(_ body: String, id: NotificationDelegate.Identifier) {
+        let content = UNMutableNotificationContent()
+        content.title = Copy("screenshot.notification.title")
+        content.body = body
+        deliverNotification(UNNotificationRequest(identifier: id.rawValue, content: content, trigger: nil))
     }
 
     private func playSound() {

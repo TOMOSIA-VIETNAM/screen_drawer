@@ -1,11 +1,3 @@
-//
-//  CustomTextFieldCell.swift
-//  ScreenDrawer
-//
-//  Created by Mac on 29/12/2023.
-//  Copyright © 2023 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 class CustomTextFieldCell: NSTextFieldCell {

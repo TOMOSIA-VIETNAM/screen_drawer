@@ -1,12 +1,5 @@
-//
-//  SettingViewController.swift
-//  ScreenDrawer
-//
-//  Created by kii on 02/01/2024.
-//  Copyright © 2024 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
+import HotKey
 
 /// Where screenshots are saved and how the user changes it: `Screenshotter.shared` in the app, a fake in tests
 protocol SaveFolderProviding: AnyObject {
@@ -21,6 +14,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     // Collaborators, replaceable before the view loads so tests never open the folder picker or reach the live canvas
     var saveFolder: SaveFolderProviding = Screenshotter.shared
     var defaultColorChanged: Handler<Int> = NotificationCenter.defaultColorChanged
+    var shortcuts: GlobalShortcuts = .shared
     var now: () -> Date = Date.init
 
     private let saveFolderLabel: NSTextField = {
@@ -75,6 +69,10 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         return popUp
     }()
 
+    private var shortcutRecorders: [GlobalShortcuts.Action: ShortcutRecorder] = [:]
+
+    private lazy var restoreShortcutsButton = NSButton(title: Copy("settings.shortcuts.restoreDefaults"), target: self, action: #selector(didClickRestoreShortcuts))
+
     override func loadView() {
         view = NSBox.preferencesPanel()
         setup()
@@ -122,6 +120,13 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         stack.addArrangedSubview(title(Copy("settings.defaultTextSize")))
         stack.addArrangedSubview(caption(Copy("settings.defaultTextSize.info")))
         stack.addArrangedSubview(textSizePopUp)
+        stack.setCustomSpacing(24, after: textSizePopUp)
+
+        stack.addArrangedSubview(title(Copy("settings.shortcuts")))
+        stack.addArrangedSubview(caption(Copy("settings.shortcuts.info")))
+        GlobalShortcuts.Action.allCases.forEach { stack.addArrangedSubview(shortcutRow(for: $0)) }
+        stack.addArrangedSubview(restoreShortcutsButton)
+        shortcuts.shortcutChanged += weak(Function.updateShortcut)
 
         let content = (view as! NSBox).contentView!   // loadView made it a box, and a box always has a content view
         content.addSubview(stack)
@@ -174,6 +179,37 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         return row
     }
 
+    private func shortcutRow(for action: GlobalShortcuts.Action) -> NSStackView {
+        let name: String
+        switch action {
+        case .toggleApp: name = Copy("settings.shortcuts.toggleApp")
+        case .record: name = Copy("settings.shortcuts.record")
+        }
+
+        let label = NSTextField(labelWithString: name)
+        label.widthAnchor.constraint(equalToConstant: 180).isActive = true
+
+        let recorder = ShortcutRecorder(keyCombo: shortcuts.keyCombo(for: action))
+        recorder.setAccessibilityLabel(name)
+        recorder.recorded.value(self) { [weak self] keyCombo in self?.didRecord(keyCombo, for: action) }
+        // The hotkeys would otherwise catch the very combination being typed
+        recorder.recordingChanged.value(self) { [weak self] isRecording in self?.shortcuts.isPaused = isRecording }
+        shortcutRecorders[action] = recorder
+
+        return row(label, recorder)
+    }
+
+    private func didRecord(_ keyCombo: KeyCombo, for action: GlobalShortcuts.Action) {
+        // Refused when the other shortcut already uses it; on success `updateShortcut` shows the new one
+        if !shortcuts.setKeyCombo(keyCombo, for: action) {
+            NSSound.beep()
+        }
+    }
+
+    private func updateShortcut(_ action: GlobalShortcuts.Action) {
+        shortcutRecorders[action]?.keyCombo = shortcuts.keyCombo(for: action)
+    }
+
     private func updateSaveFolder() {
         let path = saveFolder.screenshotDirectory?.pathByAddingTildeIfPossible
         saveFolderLabel.stringValue = path ?? Copy("settings.saveFolder.none")
@@ -200,6 +236,10 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     @objc private func didClickChangeFolder() {
         // The picker reports the new folder through `screenshotLocationChangedHandler`
         saveFolder.showLocationPicker()
+    }
+
+    @objc private func didClickRestoreShortcuts() {
+        shortcuts.restoreDefaults()
     }
 
     @objc private func didChangeTextFont() {

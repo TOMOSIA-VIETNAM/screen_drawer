@@ -1,17 +1,10 @@
-//
-//  AppDelegate.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 5/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 import HotKey
 import SwiftUI
+import UserNotifications
 
 @NSApplicationMain
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, Watcher {
     let notificationDelegate = NotificationDelegate()
     var statusBar: NSStatusBar!
     var statusBarItem: NSStatusItem!
@@ -21,8 +14,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let changeSaveMenuItem = NSMenuItem()
     let preferencesMenuItem = NSMenuItem()
     let quitMenuItem = NSMenuItem()
-    var hotKey: HotKey?
-    var recordingHotKey: HotKey?
     var isShowApp: Bool = false
 
     class var shared: AppDelegate {
@@ -32,18 +23,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // Unit tests run inside this app: skip hiding the app, global hotkeys and the status-bar menu.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
-        NSUserNotificationCenter.default.delegate = notificationDelegate
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+        NotificationDelegate.requestAuthorization()
         NSApplication.shared.hide(self)
-        hotKey = HotKey(key: .tab, modifiers: [.option])
-        hotKey?.keyDownHandler = {
-            AppDelegate.shared.onClickShowSreenDraw()
-        }
+        GlobalShortcuts.shared.start(handlers: [
+            .toggleApp: { AppDelegate.shared.onClickShowSreenDraw() },
+            .record: { NotificationCenter.recordButtonPressed.send() },
+        ])
 
-        recordingHotKey = HotKey(key: .r, modifiers: [.option])
-        recordingHotKey?.keyDownHandler = {
-            NotificationCenter.recordButtonPressed.send()
-        }
-        
         configStatusBarMenu()
     }
 
@@ -93,9 +80,9 @@ extension AppDelegate {
 
             showMenuItem.title = Copy("statusMenu.show")
             showMenuItem.target = self
-            showMenuItem.keyEquivalent = "⇥"
-            showMenuItem.keyEquivalentModifierMask = .option
             showMenuItem.action = #selector(onClickShowSreenDraw)
+            updateShowMenuItemShortcut(.toggleApp)
+            GlobalShortcuts.shared.shortcutChanged += weak(Function.updateShowMenuItemShortcut)
 
             shorcutsMenuItem.title = Copy("statusMenu.shortcuts")
             shorcutsMenuItem.target = self
@@ -125,6 +112,14 @@ extension AppDelegate {
 
             statusBarItem.menu = mainMenu
         }
+    }
+
+    /// Shows the show/hide hotkey next to its menu item; the item does not handle the key itself, the global hotkey does
+    private func updateShowMenuItemShortcut(_ action: GlobalShortcuts.Action) {
+        guard action == .toggleApp else { return }
+        let keyCombo = GlobalShortcuts.shared.keyCombo(for: .toggleApp)
+        showMenuItem.keyEquivalent = keyCombo.key?.description.lowercased() ?? ""
+        showMenuItem.keyEquivalentModifierMask = keyCombo.modifiers
     }
 
     @objc func onClickShowSreenDraw() {
