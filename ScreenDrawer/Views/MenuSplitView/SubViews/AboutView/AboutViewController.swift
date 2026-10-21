@@ -1,10 +1,3 @@
-//
-//  AboutViewController.swift
-//  ScreenDrawer
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Cocoa
 
 class AboutViewController: NSViewController {

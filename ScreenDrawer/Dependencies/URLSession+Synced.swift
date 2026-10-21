@@ -1,11 +1,3 @@
-//
-//  URLSession+Synced.swift
-//  AppReviews
-//
-//  Created by Max Chuquimia on 22/2/19.
-//  Copyright © 2019 Chuquimian Productions. All rights reserved.
-//
-
 import Foundation
 
 extension URLSession {

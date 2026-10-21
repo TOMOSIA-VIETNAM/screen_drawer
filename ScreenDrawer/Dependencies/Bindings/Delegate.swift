@@ -1,11 +1,3 @@
-//
-//  Delegate.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 7/4/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Foundation
 
 final class Delegate<Arguments, ReturnValue> {

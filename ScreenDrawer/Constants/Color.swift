@@ -1,11 +1,3 @@
-//
-//  Color.swift
-//  ScreenDrawer
-//
-//  Created by Mac on 27/12/2023.
-//  Copyright © 2023 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 struct Color {

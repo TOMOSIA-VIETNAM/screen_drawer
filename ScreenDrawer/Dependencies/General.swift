@@ -1,11 +1,3 @@
-//
-//  General.swift
-//  AppReviews
-//
-//  Created by Max Chuquimia on 27/2/19.
-//  Copyright © 2019 Chuquimian Productions. All rights reserved.
-//
-
 import Foundation
 
 func die(file: String = #file, function: String = #function, line: Int = #line) -> Never { fatalError("\(file):\(function):\(line)") } // unreachable: ends the test process

@@ -1,11 +1,3 @@
-//
-//  ScreenRecorder.swift
-//  ScreenDrawer
-//
-//  Created by kii on 19/02/2024.
-//  Copyright © 2024 Max Chuquimia. All rights reserved.
-//
-
 import AppKit
 import AVFoundation
 import Foundation

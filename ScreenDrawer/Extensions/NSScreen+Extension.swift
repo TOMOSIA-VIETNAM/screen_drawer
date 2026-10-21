@@ -1,11 +1,3 @@
-//
-//  NSScreen+Extension.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 3/4/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 // https://gist.github.com/salexkidd/bcbea2372e92c6e5b04cbd7f48d9b204

@@ -1,10 +1,3 @@
-//
-//  AHelpers.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Foundation
 
 /// Runs `body` and returns everything it printed to standard output.

@@ -1,11 +1,3 @@
-//
-//  NSLayoutConstraint+Extension.swift
-//  QuickDraw
-//
-//  Created by Max Chuquimia on 14/3/19.
-//  Copyright © 2019 Max Chuquimia. All rights reserved.
-//
-
 import Cocoa
 
 extension NSView {

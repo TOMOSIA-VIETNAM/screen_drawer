@@ -1,10 +1,3 @@
-//
-//  DrawingViewModelTests.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Carbon.HIToolbox
 import XCTest
 @testable import Screen_Draw

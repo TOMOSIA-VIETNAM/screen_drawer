@@ -1,10 +1,3 @@
-//
-//  CHelpers.swift
-//  ScreenDrawerTests
-//
-//  Copyright © 2026 TOMOSIA. All rights reserved.
-//
-
 import Cocoa
 
 /// A pan gesture whose state, location and translation are set by the test, so the gesture's
