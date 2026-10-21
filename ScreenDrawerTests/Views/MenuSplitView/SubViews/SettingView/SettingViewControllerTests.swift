@@ -1,3 +1,4 @@
+import HotKey
 import XCTest
 @testable import Screen_Draw
 
@@ -6,6 +7,7 @@ final class SettingViewControllerTests: XCTestCase {
     private var saveFolder: FFakeSaveFolder!
     private var colorChanged: Handler<Int>!
     private var sentColors: [Int] = []
+    private var shortcutsFixture: GShortcutsFixture!
     private let fixedDate = Date(timeIntervalSince1970: 1_700_000_000)
 
     override func setUp() {
@@ -14,12 +16,15 @@ final class SettingViewControllerTests: XCTestCase {
         saveFolder = FFakeSaveFolder()
         colorChanged = Handler<Int>()
         sentColors = []
+        shortcutsFixture = GShortcutsFixture()
         colorChanged.value(self) { [weak self] in self?.sentColors.append($0) }
     }
 
     override func tearDown() {
         sandbox.restore()
         sandbox = nil
+        shortcutsFixture.restore()
+        shortcutsFixture = nil
         saveFolder = nil
         colorChanged = nil
         super.tearDown()
@@ -29,6 +34,7 @@ final class SettingViewControllerTests: XCTestCase {
         let controller = SettingViewController()
         controller.saveFolder = saveFolder
         controller.defaultColorChanged = colorChanged
+        controller.shortcuts = shortcutsFixture.shortcuts
         let date = fixedDate
         controller.now = { date }
         _ = controller.view
@@ -83,6 +89,7 @@ final class SettingViewControllerTests: XCTestCase {
         let controller = SettingViewController()
         XCTAssertTrue(controller.saveFolder === Screenshotter.shared)
         XCTAssertTrue(controller.defaultColorChanged === NotificationCenter.defaultColorChanged)
+        XCTAssertTrue(controller.shortcuts === GlobalShortcuts.shared)
         XCTAssertLessThan(abs(controller.now().timeIntervalSinceNow), 5)
     }
 
@@ -94,7 +101,8 @@ final class SettingViewControllerTests: XCTestCase {
         XCTAssertEqual(box?.borderColor, .gridColor)
         let strings = textFields(controller).map { $0.stringValue }
         ["settings.saveFolder", "settings.filenamePrefix", "settings.defaultColor", "settings.defaultColor.info",
-         "settings.defaultTextFont", "settings.defaultTextFont.info", "settings.defaultTextSize", "settings.defaultTextSize.info"]
+         "settings.defaultTextFont", "settings.defaultTextFont.info", "settings.defaultTextSize", "settings.defaultTextSize.info",
+         "settings.shortcuts", "settings.shortcuts.info", "settings.shortcuts.toggleApp", "settings.shortcuts.record"]
             .forEach { XCTAssertTrue(strings.contains(Copy($0)), $0) }
     }
 
@@ -254,6 +262,60 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     // MARK: - Panel background
+
+    // MARK: - Global shortcuts
+
+    private func recorders(_ controller: SettingViewController) -> [ShortcutRecorder] {
+        fDescendants(of: controller.view, ShortcutRecorder.self)
+    }
+
+    func test_shortcuts_showCurrentCombinations_labelledByAction() {
+        shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .record)
+        let recorders = recorders(makeLoaded())
+        XCTAssertEqual(recorders.map(\.title), ["⌥⇥", "⌃⌥X"])
+        XCTAssertEqual(recorders.map { $0.accessibilityLabel() }, [Copy("settings.shortcuts.toggleApp"), Copy("settings.shortcuts.record")])
+    }
+
+    func test_recordingNewShortcut_savesAndShowsIt() throws {
+        let controller = makeLoaded()
+        let recorder = try XCTUnwrap(recorders(controller).first)
+
+        recorder.recorded.send(gControlOptionX)
+
+        XCTAssertEqual(shortcutsFixture.shortcuts.keyCombo(for: .toggleApp), gControlOptionX)
+        XCTAssertEqual(recorder.title, "⌃⌥X")
+    }
+
+    func test_recordingTheOtherShortcutsCombination_isRefused() throws {
+        let controller = makeLoaded()
+        let recorder = try XCTUnwrap(recorders(controller).first)
+
+        recorder.recorded.send(GlobalShortcuts.Action.record.defaultKeyCombo)
+
+        XCTAssertEqual(shortcutsFixture.shortcuts.keyCombo(for: .toggleApp), GlobalShortcuts.Action.toggleApp.defaultKeyCombo)
+        XCTAssertEqual(recorder.title, "⌥⇥")
+    }
+
+    func test_whileRecording_globalShortcutsArePaused() throws {
+        let controller = makeLoaded()
+        let recorder = try XCTUnwrap(recorders(controller).last)
+
+        recorder.recordingChanged.send(true)
+        XCTAssertTrue(shortcutsFixture.shortcuts.isPaused)
+        recorder.recordingChanged.send(false)
+        XCTAssertFalse(shortcutsFixture.shortcuts.isPaused)
+    }
+
+    func test_restoreDefaultsButton_resetsBothShortcuts() throws {
+        let controller = makeLoaded()
+        shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .toggleApp)
+        let button = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.shortcuts.restoreDefaults") })
+
+        try trigger(button)
+
+        XCTAssertEqual(shortcutsFixture.shortcuts.keyCombo(for: .toggleApp), GlobalShortcuts.Action.toggleApp.defaultKeyCombo)
+        XCTAssertEqual(recorders(controller).map(\.title), ["⌥⇥", "⌥R"])
+    }
 
     func test_preferencesPanel_isLightCustomBox() {
         let box = NSBox.preferencesPanel()

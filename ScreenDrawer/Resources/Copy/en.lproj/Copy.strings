@@ -12,6 +12,12 @@
 "settings.defaultTextFont.info" = "Used for new text";
 "settings.defaultTextSize" = "Default Text Size";
 "settings.defaultTextSize.info" = "Used for new text";
+"settings.shortcuts" = "Global Shortcuts";
+"settings.shortcuts.info" = "Work in any app. Click one, then press a new combination that includes ⌥ or ⌃ (Esc cancels).";
+"settings.shortcuts.toggleApp" = "Show/Hide Screen Draw";
+"settings.shortcuts.record" = "Start/Stop recording";
+"settings.shortcuts.recording" = "Type shortcut…";
+"settings.shortcuts.restoreDefaults" = "Restore Default Shortcuts";
 "color.red" = "Red";
 "color.yellow" = "Yellow";
 "color.green" = "Green";
@@ -29,7 +35,6 @@
 "info.shortcut.slash.info" = "Toggle this message (persisted)";
 "info.shortcut.opt_slash" = "⌥/";
 "info.shortcut.opt_slash.info" = "Toggle toolbar visibility (persisted)";
-"info.shortcut.hide" = "⌥⇥";
 "info.shortcut.hide.info" = "Show/Hide Screen Draw";
 "info.shortcut.quit" = "⌘Q";
 "info.shortcut.quit.info" = "Quit Screen Draw";
@@ -39,7 +44,6 @@
 "info.shortcut.screenshot.info" = "Save a screenshot to ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
-"info.shortcut.recording" = "⌥R";
 "info.shortcut.recording.info" = "Record screen to ";
 
 "drawing.undo.drawAction" = "Draw %@ on %@";
@@ -60,7 +64,7 @@
 "toolbar.action.pickerColor" = "Custom color";
 "toolbar.action.setting" = "Settings";
 "toolbar.action.save" = "Save screenshot (⌘S)";
-"toolbar.action.record" = "Record screen (⌥R)";
+"toolbar.action.record" = "Record screen (%@)";
 "toolbar.color.1" = "Red (1)";
 "toolbar.color.2" = "Yellow (2)";
 "toolbar.color.3" = "Green (3)";

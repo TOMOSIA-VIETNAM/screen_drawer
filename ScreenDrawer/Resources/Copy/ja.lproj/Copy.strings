@@ -11,7 +11,6 @@
 "info.shortcut.slash.info" = "このメッセージの表示切替（設定を保持）";
 "info.shortcut.opt_slash" = "⌥/";
 "info.shortcut.opt_slash.info" = "ツールバーの表示切替（設定を保持）";
-"info.shortcut.hide" = "⌥⇥";
 "info.shortcut.hide.info" = "Screen Draw を表示／非表示";
 "info.shortcut.quit" = "⌘Q";
 "info.shortcut.quit.info" = "Screen Draw を終了";
@@ -21,7 +20,6 @@
 "info.shortcut.screenshot.info" = "スクリーンショットの保存先: ";
 "info.shortcut.screenshot.info.select" = ". . .";
 
-"info.shortcut.recording" = "⌥R";
 "info.shortcut.recording.info" = "画面収録の保存先: ";
 
 "drawing.undo.drawAction" = "%2$@ に %1$@ を描画";
@@ -42,7 +40,7 @@
 "toolbar.action.pickerColor" = "カスタムカラー";
 "toolbar.action.setting" = "設定";
 "toolbar.action.save" = "スクリーンショットを保存 (⌘S)";
-"toolbar.action.record" = "画面を収録 (⌥R)";
+"toolbar.action.record" = "画面を収録 (%@)";
 "toolbar.color.1" = "赤 (1)";
 "toolbar.color.2" = "黄 (2)";
 "toolbar.color.3" = "緑 (3)";
@@ -84,6 +82,12 @@
 "settings.defaultTextFont.info" = "新しいテキストに使用";
 "settings.defaultTextSize" = "デフォルトの文字サイズ";
 "settings.defaultTextSize.info" = "新しいテキストに使用";
+"settings.shortcuts" = "グローバルショートカット";
+"settings.shortcuts.info" = "どのアプリでも使えます。クリックして、⌥ または ⌃ を含む新しい組み合わせを押してください（Esc で取消）。";
+"settings.shortcuts.toggleApp" = "Screen Draw を表示／非表示";
+"settings.shortcuts.record" = "収録の開始／停止";
+"settings.shortcuts.recording" = "ショートカットを入力…";
+"settings.shortcuts.restoreDefaults" = "デフォルトのショートカットに戻す";
 "color.red" = "赤";
 "color.yellow" = "黄";
 "color.green" = "緑";

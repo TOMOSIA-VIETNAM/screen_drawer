@@ -1,8 +1,10 @@
+import HotKey
 import XCTest
 @testable import Screen_Draw
 
 final class InfoViewTests: XCTestCase {
     private var saveFolder: FFakeSaveFolder!
+    private var shortcutsFixture: GShortcutsFixture!
 
     private final class ResponderSpy: NSResponder {
         var mouseEvents = 0
@@ -14,9 +16,12 @@ final class InfoViewTests: XCTestCase {
     override func setUp() {
         super.setUp()
         saveFolder = FFakeSaveFolder()
+        shortcutsFixture = GShortcutsFixture()
     }
 
     override func tearDown() {
+        shortcutsFixture.restore()
+        shortcutsFixture = nil
         saveFolder = nil
         super.tearDown()
     }
@@ -34,13 +39,26 @@ final class InfoViewTests: XCTestCase {
     }
 
     func test_init_showsTitleAndAllShortcuts() {
-        let view = InfoView(saveFolder: saveFolder)
+        let view = InfoView(saveFolder: saveFolder, shortcuts: shortcutsFixture.shortcuts)
         let shortcuts = fDescendants(of: view, NSTextField.self).map { $0.stringValue }
-        ["numbers", "letters", "backspace", "slash", "opt_slash", "hide", "recording", "quit", "screenshot.clipboard", "screenshot", "esc"]
+        ["numbers", "letters", "backspace", "slash", "opt_slash", "quit", "screenshot.clipboard", "screenshot", "esc"]
             .forEach { XCTAssertTrue(shortcuts.contains(Copy("info.shortcut.\($0)")), $0) }
+        XCTAssertTrue(shortcuts.contains("⌥⇥"))
+        XCTAssertTrue(shortcuts.contains("⌥R"))
         let title = linkyTexts(view).first
         XCTAssertEqual(title?.string, Copy("info.title"))
         XCTAssertEqual(title?.alignment, .center)
+    }
+
+    func test_globalShortcutChanged_updatesItsLabelOnly() {
+        let view = InfoView(saveFolder: saveFolder, shortcuts: shortcutsFixture.shortcuts)
+
+        shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .record)
+
+        let shortcuts = fDescendants(of: view, NSTextField.self).map { $0.stringValue }
+        XCTAssertTrue(shortcuts.contains("⌃⌥X"))
+        XCTAssertFalse(shortcuts.contains("⌥R"))
+        XCTAssertTrue(shortcuts.contains("⌥⇥"))
     }
 
     func test_init_convenience_usesScreenshotter() {
