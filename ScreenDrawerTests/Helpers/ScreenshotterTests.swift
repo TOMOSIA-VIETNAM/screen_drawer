@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 @testable import Screen_Draw
 
@@ -19,7 +20,7 @@ final class ScreenshotterTests: XCTestCase {
     private var pickerTitles: [String] = []
     private var capturedDisplays: [CGDirectDisplayID] = []
     private var capturedAreas: [(CGDirectDisplayID, CGRect)] = []
-    private var notifications: [NSUserNotification] = []
+    private var notifications: [UNNotificationRequest] = []
     private var removeCount = 0
     private var sound: BSpySound!
     private var revealed: [[URL]] = []
@@ -102,9 +103,10 @@ final class ScreenshotterTests: XCTestCase {
 
     private func assertFailureNotification(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertEqual(notifications.count, 1, file: file, line: line)
-        XCTAssertEqual(notifications.last?.title, Copy("screenshot.notification.title"), file: file, line: line)
-        XCTAssertEqual(notifications.last?.informativeText, Copy("screenshot.notification.error"), file: file, line: line)
-        XCTAssertNil(notifications.last?.identifier, file: file, line: line)
+        XCTAssertEqual(notifications.last?.content.title, Copy("screenshot.notification.title"), file: file, line: line)
+        XCTAssertEqual(notifications.last?.content.body, Copy("screenshot.notification.error"), file: file, line: line)
+        XCTAssertEqual(notifications.last?.identifier, NotificationDelegate.Identifier.screenshotFailed.rawValue, file: file, line: line)
+        XCTAssertNil(notifications.last?.trigger, "shown straight away", file: file, line: line)
     }
 
     private func pngSize(at url: URL) -> CGSize? {
@@ -213,11 +215,12 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertEqual(sound.playCount, 1)
         XCTAssertEqual(notifications.count, 1)
         let notification = try XCTUnwrap(notifications.first)
-        XCTAssertEqual(notification.title, Copy("screenshot.notification.title"))
-        XCTAssertEqual(notification.informativeText,
+        XCTAssertEqual(notification.content.title, Copy("screenshot.notification.title"))
+        XCTAssertEqual(notification.content.body,
                        Copy("screenshot.notification.success", try XCTUnwrap(sut.lastScreenshotLocation).pathByAddingTildeIfPossible))
         XCTAssertEqual(notification.identifier, NotificationDelegate.Identifier.screenshotSuccess.rawValue)
-        XCTAssertNil(notification.soundName)
+        XCTAssertNil(notification.content.sound)
+        XCTAssertNil(notification.trigger)
     }
 
     func test_capture_withRect_capturesOnlyThatArea() throws {
@@ -314,7 +317,7 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertTrue(capturedDisplays.isEmpty)
         XCTAssertTrue(capturedAreas.isEmpty)
         XCTAssertEqual(notifications.count, 2)
-        XCTAssertTrue(notifications.allSatisfy { $0.informativeText == Copy("screenshot.notification.error") })
+        XCTAssertTrue(notifications.allSatisfy { $0.content.body == Copy("screenshot.notification.error") })
     }
 
     func test_capture_unwritableFolder_fails() {
@@ -344,10 +347,10 @@ final class ScreenshotterTests: XCTestCase {
         XCTAssertEqual(images.count, 1)
         XCTAssertEqual(images.first?.size, NSSize(width: 8, height: 6))
         XCTAssertEqual(notifications.count, 1)
-        XCTAssertEqual(notifications.first?.title, Copy("screenshot.notification.title"))
-        XCTAssertEqual(notifications.first?.informativeText, Copy("screenshot.notification.success.clipboard"))
+        XCTAssertEqual(notifications.first?.content.title, Copy("screenshot.notification.title"))
+        XCTAssertEqual(notifications.first?.content.body, Copy("screenshot.notification.success.clipboard"))
         XCTAssertEqual(notifications.first?.identifier, NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue)
-        XCTAssertNil(notifications.first?.soundName)
+        XCTAssertNil(notifications.first?.content.sound)
     }
 
     func test_captureToClipboard_withRect_copiesOnlyThatArea_thenCompletes() throws {

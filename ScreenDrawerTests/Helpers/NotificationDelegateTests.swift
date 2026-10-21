@@ -1,5 +1,26 @@
+import UserNotifications
 import XCTest
 @testable import Screen_Draw
+
+/// `UNNotification` and `UNNotificationResponse` have no public initializer: these subclasses are decoded from an
+/// empty archive and override the one property the delegate reads.
+private final class FakeNotification: UNNotification {
+    var fakeRequest: UNNotificationRequest!
+    override var request: UNNotificationRequest { fakeRequest }
+}
+
+private final class FakeResponse: UNNotificationResponse {
+    var fakeNotification: UNNotification!
+    override var notification: UNNotification { fakeNotification }
+}
+
+private func decodedFromEmptyArchive<T: NSObject & NSCoding>(_ type: T.Type) throws -> T {
+    let archiver = NSKeyedArchiver(requiringSecureCoding: false)
+    archiver.finishEncoding()
+    let coder = try NSKeyedUnarchiver(forReadingFrom: archiver.encodedData)
+    coder.requiresSecureCoding = false
+    return try XCTUnwrap(T(coder: coder))
+}
 
 final class NotificationDelegateTests: XCTestCase {
 
@@ -20,34 +41,51 @@ final class NotificationDelegateTests: XCTestCase {
         super.tearDown()
     }
 
-    private func notification(id: String?) -> NSUserNotification {
-        let notification = NSUserNotification()
-        notification.identifier = id
+    private func notification(id: String) throws -> FakeNotification {
+        let notification = try decodedFromEmptyArchive(FakeNotification.self)
+        notification.fakeRequest = UNNotificationRequest(identifier: id, content: UNNotificationContent(), trigger: nil)
         return notification
     }
 
-    func test_shouldPresent_alwaysTrue() {
-        XCTAssertTrue(delegate.userNotificationCenter(.default, shouldPresent: notification(id: nil)))
+    private func clickNotification(id: String) throws {
+        let response = try decodedFromEmptyArchive(FakeResponse.self)
+        response.fakeNotification = try notification(id: id)
+        var completed = 0
+        delegate.userNotificationCenter(.current(), didReceive: response) { completed += 1 }
+        XCTAssertEqual(completed, 1, "the system must be told the response was handled")
     }
 
-    func test_didActivate_screenshotSuccess_sendsScreenshotPressed() {
-        delegate.userNotificationCenter(.default, didActivate: notification(id: NotificationDelegate.Identifier.screenshotSuccess.rawValue))
+    func test_willPresent_showsBannerEvenWhileScreenDrawIsActive() throws {
+        var options: [UNNotificationPresentationOptions] = []
+        delegate.userNotificationCenter(.current(), willPresent: try notification(id: "any")) { options.append($0) }
+        XCTAssertEqual(options, [.banner])
+    }
+
+    func test_didReceive_screenshotSuccess_sendsScreenshotPressed() throws {
+        try clickNotification(id: NotificationDelegate.Identifier.screenshotSuccess.rawValue)
         XCTAssertEqual(pressedCount, 1)
     }
 
-    func test_didActivate_copySuccess_sendsNothing() {
-        delegate.userNotificationCenter(.default, didActivate: notification(id: NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue))
-        XCTAssertEqual(pressedCount, 0)
-    }
-
-    func test_didActivate_unknownOrMissingIdentifier_sendsNothing() {
-        delegate.userNotificationCenter(.default, didActivate: notification(id: "something-else"))
-        delegate.userNotificationCenter(.default, didActivate: notification(id: nil))
+    func test_didReceive_otherNotifications_sendNothing() throws {
+        try clickNotification(id: NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue)
+        try clickNotification(id: NotificationDelegate.Identifier.screenshotFailed.rawValue)
+        try clickNotification(id: "something-else")
+        try clickNotification(id: "")
         XCTAssertEqual(pressedCount, 0)
     }
 
     func test_identifiers_areDistinct() {
-        XCTAssertNotEqual(NotificationDelegate.Identifier.screenshotSuccess.rawValue,
-                          NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue)
+        let ids: [NotificationDelegate.Identifier] = [.screenshotSuccess, .copyScreenshotSuccess, .screenshotFailed]
+        XCTAssertEqual(Set(ids.map(\.rawValue)).count, ids.count)
+    }
+
+    func test_requestAuthorization_asksForBannersOnly() {
+        var asked: [UNAuthorizationOptions] = []
+        NotificationDelegate.requestAuthorization { options, completion in
+            asked.append(options)
+            completion(false, NSError(domain: "test", code: 1))
+            completion(true, nil)
+        }
+        XCTAssertEqual(asked, [.alert])
     }
 }

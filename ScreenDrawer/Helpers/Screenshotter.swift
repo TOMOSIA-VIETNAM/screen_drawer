@@ -1,4 +1,5 @@
 import Cocoa
+import UserNotifications
 
 final class Screenshotter: Watcher {
     static let shared = Screenshotter()
@@ -12,7 +13,7 @@ final class Screenshotter: Watcher {
     private var bookmarkStore: Storable<Data>
     private let captureImage: SystemScreenCapture.CaptureImage
     private let pickFolder: FolderPicker
-    private let deliverNotification: (NSUserNotification) -> Void
+    private let deliverNotification: (UNNotificationRequest) -> Void
     private let removeDeliveredNotifications: () -> Void
     private let shutterSound: NSSound?
     private let revealInFinder: ([URL]) -> Void
@@ -23,8 +24,8 @@ final class Screenshotter: Watcher {
     init(bookmarkStore: Storable<Data> = Persistence.screenshotBookmark,
          captureImage: @escaping SystemScreenCapture.CaptureImage = SystemScreenCapture.captureImage,
          pickFolder: @escaping FolderPicker = SystemFolderPicker().run,
-         deliverNotification: @escaping (NSUserNotification) -> Void = NSUserNotificationCenter.default.deliver,
-         removeDeliveredNotifications: @escaping () -> Void = NSUserNotificationCenter.default.removeAllDeliveredNotifications,
+         deliverNotification: @escaping (UNNotificationRequest) -> Void = SystemNotifications.deliver,
+         removeDeliveredNotifications: @escaping () -> Void = SystemNotifications.removeDelivered,
          shutterSound: NSSound? = NSSound(named: "shutter"),
          revealInFinder: @escaping ([URL]) -> Void = NSWorkspace.shared.activateFileViewerSelecting,
          pasteboard: NSPasteboard = .general,
@@ -130,29 +131,23 @@ final class Screenshotter: Watcher {
     }
 
     private func showSuccessNotification(for location: URL) {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.success", location.pathByAddingTildeIfPossible)
-        notification.soundName = nil
-        notification.identifier = NotificationDelegate.Identifier.screenshotSuccess.rawValue
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.success", location.pathByAddingTildeIfPossible), id: .screenshotSuccess)
     }
 
     private func showCopySuccessNotification() {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.success.clipboard")
-        notification.soundName = nil
-        notification.identifier = NotificationDelegate.Identifier.copyScreenshotSuccess.rawValue
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.success.clipboard"), id: .copyScreenshotSuccess)
     }
 
     private func showFailedNotification() {
-        let notification = NSUserNotification()
-        notification.title = Copy("screenshot.notification.title")
-        notification.informativeText = Copy("screenshot.notification.error")
-        notification.soundName = nil
-        deliverNotification(notification)
+        showNotification(Copy("screenshot.notification.error"), id: .screenshotFailed)
+    }
+
+    /// A silent banner; posting again with the same `id` replaces the previous one
+    private func showNotification(_ body: String, id: NotificationDelegate.Identifier) {
+        let content = UNMutableNotificationContent()
+        content.title = Copy("screenshot.notification.title")
+        content.body = body
+        deliverNotification(UNNotificationRequest(identifier: id.rawValue, content: content, trigger: nil))
     }
 
     private func playSound() {

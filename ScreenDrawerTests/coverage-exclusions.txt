@@ -8,4 +8,5 @@ ScreenDrawer/AppDelegate.swift  # @NSApplicationMain entry point: status-bar men
 ScreenDrawer/Application.swift  # NSApplication subclass; sendEvent routing needs a live event loop
 ScreenDrawer/Helpers/ScreenRecorder.swift  # SCStream/AVCaptureScreenInput need screen-recording permission and real hardware
 ScreenDrawer/Helpers/SystemScreenCapture.swift  # ScreenCaptureKit/CGDisplayCreateImage need screen-recording permission; Screenshotter injects a fake in its place
+ScreenDrawer/Helpers/SystemNotifications.swift  # the real UNUserNotificationCenter would post banners or ask for permission on the developer's Mac; tests inject fakes in its place
 ScreenDrawer/Helpers/SystemFolderPicker+Modal.swift  # NSOpenPanel.runModal needs a user; the panel it shows is tested via SystemFolderPicker.makePanel

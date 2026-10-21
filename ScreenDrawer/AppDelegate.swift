@@ -1,6 +1,7 @@
 import Cocoa
 import HotKey
 import SwiftUI
+import UserNotifications
 
 @NSApplicationMain
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -24,7 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // Unit tests run inside this app: skip hiding the app, global hotkeys and the status-bar menu.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
-        NSUserNotificationCenter.default.delegate = notificationDelegate
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+        NotificationDelegate.requestAuthorization()
         NSApplication.shared.hide(self)
         hotKey = HotKey(key: .tab, modifiers: [.option])
         hotKey?.keyDownHandler = {
