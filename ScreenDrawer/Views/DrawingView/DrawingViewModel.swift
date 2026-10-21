@@ -290,7 +290,7 @@ extension DrawingViewModel {
         guard let screen = view?.window?.screen else { return }
         guard let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else { return }
         let displayId = CGDirectDisplayID(identifier.int32Value)
-        let areaRect: CGRect? = getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
+        let areaRect: CGRect? = getAreaRectScreenShot(screen)
 
         if !screenRecorder.isRecording.value {
             view?.rememberSelectedArea()

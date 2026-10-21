@@ -6,5 +6,6 @@
 
 ScreenDrawer/AppDelegate.swift  # @NSApplicationMain entry point: status-bar menu and global HotKey registration run once at process launch
 ScreenDrawer/Application.swift  # NSApplication subclass; sendEvent routing needs a live event loop
-ScreenDrawer/Helpers/ScreenRecorder.swift  # AVCaptureScreenInput needs screen-recording permission and real hardware
+ScreenDrawer/Helpers/ScreenRecorder.swift  # SCStream/AVCaptureScreenInput need screen-recording permission and real hardware
+ScreenDrawer/Helpers/SystemScreenCapture.swift  # ScreenCaptureKit/CGDisplayCreateImage need screen-recording permission; Screenshotter injects a fake in its place
 ScreenDrawer/Helpers/SystemFolderPicker+Modal.swift  # NSOpenPanel.runModal needs a user; the panel it shows is tested via SystemFolderPicker.makePanel

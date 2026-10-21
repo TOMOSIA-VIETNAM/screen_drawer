@@ -56,6 +56,7 @@
 		2B8C309F2B592704002710FC /* WindowList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C309E2B592704002710FC /* WindowList.swift */; };
 		2B8F256F2B69E07100A641FF /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8F256E2B69E07100A641FF /* MainWindowController.swift */; };
 		2BAC38FA2B833DF8008EC93E /* ScreenRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */; };
+		253178224A914FF4A2275B16 /* SystemScreenCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85FA52520B84425384C28289 /* SystemScreenCapture.swift */; };
 		2BE07B052B46876B00255792 /* ScreenshotAreaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */; };
 		2BE07B072B46A3D900255792 /* NSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07B062B46A3D900255792 /* NSView.swift */; };
 		5501899D2234E062000E4EC1 /* Circle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5501899C2234E062000E4EC1 /* Circle.swift */; };
@@ -264,6 +265,7 @@
 		2B8F256E2B69E07100A641FF /* MainWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
 		2BAC38F52B830A23008EC93E /* ScreenDrawerDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScreenDrawerDebug.entitlements; sourceTree = "<group>"; };
 		2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecorder.swift; sourceTree = "<group>"; };
+		85FA52520B84425384C28289 /* SystemScreenCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemScreenCapture.swift; sourceTree = "<group>"; };
 		2BE07B042B46876B00255792 /* ScreenshotAreaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAreaView.swift; sourceTree = "<group>"; };
 		2BE07B062B46A3D900255792 /* NSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSView.swift; sourceTree = "<group>"; };
 		5501899C2234E062000E4EC1 /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -699,6 +701,7 @@
 				55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */,
 				55F17E76225436D400F9E1D3 /* Cache.swift */,
 				2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */,
+				85FA52520B84425384C28289 /* SystemScreenCapture.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -1341,6 +1344,7 @@
 				5501899D2234E062000E4EC1 /* Circle.swift in Sources */,
 				55E78603222DF98600A91D79 /* Watcher.swift in Sources */,
 				2BAC38FA2B833DF8008EC93E /* ScreenRecorder.swift in Sources */,
+				253178224A914FF4A2275B16 /* SystemScreenCapture.swift in Sources */,
 				0446D8D32B3D1C880095A107 /* Font.swift in Sources */,
 				55A840B822489E50009093B8 /* RadioButton.swift in Sources */,
 				0445181C2B3C1501000DE79D /* NSColor.swift in Sources */,

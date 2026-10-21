@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import Foundation
+import ScreenCaptureKit
 
 final class ScreenRecorder: NSObject {
     private var input: AVCaptureScreenInput?
@@ -8,10 +9,16 @@ final class ScreenRecorder: NSObject {
     private let session = AVCaptureSession()
     var isRecording: Watchable<Bool> = .init(false)
     var screenshotDirectory: URL?
+    /// The movie being written by the current recording
+    private var videoUrl: URL?
+    /// Stops whichever capture `record` started; the movie file is complete once `didFinishRecording(to:)` runs
+    private var stopCapture: (() -> Void)?
+
     override init() {
         super.init()
     }
 
+    /// `rect` is in points, top-left origin, relative to the display
     func record(rect: CGRect?, displayId: CGDirectDisplayID) {
         if #available(macOS 10.15, *) {
             if !CGPreflightScreenCaptureAccess() {
@@ -27,48 +34,25 @@ final class ScreenRecorder: NSObject {
             return
         }
 
-        guard let input = AVCaptureScreenInput(displayID: displayId) else {
-            Log("ScreenRecorder cannot create AVCaptureScreenInput")
-            return
-        }
-
-        self.input = input
-        input.scaleFactor = 1.0
-        input.capturesCursor = true
-        input.capturesMouseClicks = true
-        
-        if let rect = rect {
-            input.cropRect = rect
-        }
-        
-        session.sessionPreset = .high
-        if session.canAddInput(input) {
-            session.addInput(input)
-        }
-        if session.canAddOutput(output) {
-            session.addOutput(output)
-        }
-
+        // Kept until the movie file is complete, see `didFinishRecording(to:)`
         _ = directory.startAccessingSecurityScopedResource()
 
         let videoUrl = directory
             .appendingPathComponent("\(Persistence.preferredFilenamePrefix) Recording \(Date().as(.screenshot))")
             .appendingPathExtension("mov")
+        self.videoUrl = videoUrl
 
-        session.commitConfiguration()
-        session.startRunning()
-        output.startRecording(to: videoUrl, recordingDelegate: self)
-        isRecording.send(true)
+        // AVCaptureScreenInput is deprecated on macOS 15 and keeps asking for permission there
+        if #available(macOS 15.0, *) {
+            recordWithScreenCaptureKit(rect: rect, displayId: displayId, to: videoUrl)
+        } else {
+            recordWithAVCapture(rect: rect, displayId: displayId, to: videoUrl)
+        }
     }
 
     func stop() {
-        output.stopRecording()
-        session.stopRunning()
-        session.removeOutput(output)
-        if let input = input {
-            session.removeInput(input)
-        }
-        screenshotDirectory?.stopAccessingSecurityScopedResource()
+        stopCapture?()
+        stopCapture = nil
         isRecording.send(false)
     }
 
@@ -77,15 +61,117 @@ final class ScreenRecorder: NSObject {
         let pick = { Screenshotter.shared.showLocationPicker() }
         return Thread.isMainThread ? pick() : DispatchQueue.main.sync(execute: pick)
     }
+
+    /// The capture ended: `url` is the finished movie, `nil` when nothing could be recorded
+    private func didFinishRecording(to url: URL?) {
+        DispatchQueue.main.async {
+            self.screenshotDirectory?.stopAccessingSecurityScopedResource()
+            if let url = url {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            }
+        }
+    }
+
+    private func didStartRecording(stop: @escaping () -> Void) {
+        stopCapture = stop
+        isRecording.send(true)
+    }
 }
 
+// MARK: - ScreenCaptureKit (macOS 15+)
+
+@available(macOS 15.0, *)
+extension ScreenRecorder: SCRecordingOutputDelegate {
+    private func recordWithScreenCaptureKit(rect: CGRect?, displayId: CGDirectDisplayID, to url: URL) {
+        SystemScreenCapture.streamSetup(display: displayId, rect: rect, showsCursor: true) { setup in
+            guard let (filter, configuration) = setup else { return self.didFinishRecording(to: nil) }
+            configuration.showMouseClicks = true
+
+            let recordingConfiguration = SCRecordingOutputConfiguration()
+            recordingConfiguration.outputURL = url
+            recordingConfiguration.outputFileType = .mov
+            let recordingOutput = SCRecordingOutput(configuration: recordingConfiguration, delegate: self)
+
+            let stream = SCStream(filter: filter, configuration: configuration, delegate: nil)
+            do {
+                try stream.addRecordingOutput(recordingOutput)
+            } catch {
+                LogError(error)
+                return self.didFinishRecording(to: nil)
+            }
+
+            stream.startCapture { error in
+                if let error = error {
+                    LogError(error)
+                    return self.didFinishRecording(to: nil)
+                }
+                Log("Start Recording")
+                // The closure keeps the stream, and with it the recording output, alive until stopped
+                self.didStartRecording { stream.stopCapture() }
+            }
+        }
+    }
+
+    func recordingOutputDidFinishRecording(_ recordingOutput: SCRecordingOutput) {
+        Log("Stop Recording")
+        didFinishRecording(to: videoUrl)
+    }
+
+    func recordingOutput(_ recordingOutput: SCRecordingOutput, didFailWithError error: Error) {
+        LogError(error)
+        didFinishRecording(to: nil)
+    }
+}
+
+// MARK: - AVFoundation (before macOS 15)
+
 extension ScreenRecorder: AVCaptureFileOutputRecordingDelegate {
+    private func recordWithAVCapture(rect: CGRect?, displayId: CGDirectDisplayID, to url: URL) {
+        guard let input = AVCaptureScreenInput(displayID: displayId) else {
+            Log("ScreenRecorder cannot create AVCaptureScreenInput")
+            didFinishRecording(to: nil)
+            return
+        }
+
+        self.input = input
+        input.scaleFactor = 1.0
+        input.capturesCursor = true
+        input.capturesMouseClicks = true
+
+        if let rect = rect {
+            // AVCaptureScreenInput crops with a bottom-left origin; flipping reads the screens and menu bar, which belong to the main thread
+            let flip = { rect.flippedWitoutMenuScreenBounds }
+            input.cropRect = Thread.isMainThread ? flip() : DispatchQueue.main.sync(execute: flip)
+        }
+
+        session.sessionPreset = .high
+        if session.canAddInput(input) {
+            session.addInput(input)
+        }
+        if session.canAddOutput(output) {
+            session.addOutput(output)
+        }
+
+        session.commitConfiguration()
+        session.startRunning()
+        output.startRecording(to: url, recordingDelegate: self)
+        didStartRecording { [weak self] in
+            guard let self = self else { return }
+            self.output.stopRecording()
+            self.session.stopRunning()
+            self.session.removeOutput(self.output)
+            if let input = self.input {
+                self.session.removeInput(input)
+            }
+        }
+    }
+
     func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) {
         Log("Start Recording")
     }
 
     func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo outputFileURL: URL, from connections: [AVCaptureConnection], error: Error?) {
         Log("Stop Recording")
-        NSWorkspace.shared.activateFileViewerSelecting([outputFileURL])
+        didFinishRecording(to: outputFileURL)
     }
 }

@@ -52,8 +52,14 @@ final class ScreenshotterTests: XCTestCase {
     private func makeScreenshotter() -> Screenshotter {
         let screenshotter = Screenshotter(
             bookmarkStore: store,
-            captureDisplay: { [unowned self] in self.capturedDisplays.append($0); return self.image },
-            captureDisplayArea: { [unowned self] in self.capturedAreas.append(($0, $1)); return self.image },
+            captureImage: { [unowned self] display, rect, completion in
+                if let rect = rect {
+                    self.capturedAreas.append((display, rect))
+                } else {
+                    self.capturedDisplays.append(display)
+                }
+                completion(self.image)
+            },
             pickFolder: { [unowned self] in self.pickerTitles.append($0); return self.pickerResult },
             deliverNotification: { [unowned self] in self.notifications.append($0) },
             removeDeliveredNotifications: { [unowned self] in self.removeCount += 1 },
@@ -281,7 +287,7 @@ final class ScreenshotterTests: XCTestCase {
         let directory = makeDirectory()
         try saveBookmark(of: directory)
         sut = Screenshotter(bookmarkStore: store,
-                            captureDisplay: { [unowned self] _ in self.image },
+                            captureImage: { [unowned self] _, _, completion in completion(self.image) },
                             pickFolder: { _ in (false, nil) },
                             deliverNotification: { _ in },
                             removeDeliveredNotifications: {},

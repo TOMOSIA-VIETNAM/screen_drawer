@@ -580,7 +580,7 @@ final class DrawingViewModelTests: XCTestCase {
         model.recordScreenRequested()
         wait(for: [recorded], timeout: 2)
 
-        let expectedArea = model.getAreaRectScreenShot(screen)?.flippedWitoutMenuScreenBounds
+        let expectedArea = model.getAreaRectScreenShot(screen)
         let number = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber
         XCTAssertEqual(recorder.recordCalls.count, 1)
         XCTAssertEqual(recorder.recordCalls.first?.displayId, number.map { CGDirectDisplayID($0.int32Value) })
