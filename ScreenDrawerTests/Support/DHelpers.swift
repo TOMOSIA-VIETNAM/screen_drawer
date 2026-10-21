@@ -74,13 +74,13 @@ final class DFakeScreenRecorder: ScreenRecording {
 
 final class DFakeScreenshotter: ScreenCapturing {
     var captureCalls: [(screen: NSScreen, rect: CGRect?, completion: () -> Void)] = []
-    var clipboardScreens: [NSScreen] = []
+    var clipboardCalls: [(screen: NSScreen, rect: CGRect?, completion: () -> Void)] = []
 
     func capture(screen: NSScreen, rect: CGRect?, completion: @escaping () -> Void) {
         captureCalls.append((screen, rect, completion))
     }
 
-    func captureToClipboard(screen: NSScreen) {
-        clipboardScreens.append(screen)
+    func captureToClipboard(screen: NSScreen, rect: CGRect?, completion: @escaping () -> Void) {
+        clipboardCalls.append((screen, rect, completion))
     }
 }

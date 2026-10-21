@@ -37,7 +37,7 @@
 "toolbar.shape.rect" = "Hình chữ nhật (R)";
 "toolbar.shape.circle" = "Hình tròn (C)";
 "toolbar.shape.text" = "Chữ (T)";
-"toolbar.action.screenshot" = "Chọn vùng chụp màn hình";
+"toolbar.action.screenshot" = "Chọn vùng chụp màn hình (⌥-click: chọn vùng mới)";
 "toolbar.action.editBrush" = "Cỡ nét vẽ";
 "toolbar.action.pickerColor" = "Màu tuỳ chỉnh";
 "toolbar.action.setting" = "Cài đặt";
@@ -71,7 +71,6 @@
 "sidebar.about" = "Giới thiệu";
 "sidebar.close" = "Đóng";
 
-"settings.saveFolder" = "Thư mục lưu: ";
 
 "info.close" = "Đóng";
 "settings.saveFolder" = "Thư mục lưu";

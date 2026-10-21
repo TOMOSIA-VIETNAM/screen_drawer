@@ -87,8 +87,7 @@ final class DrawingViewTests: XCTestCase {
 
     // MARK: - Showing panels
 
-    func test_showScreenDraw_withoutWindow_showsToolbarAndEnablesAreaGestures() {
-        view.drawingDetectView.disableGesture(true)
+    func test_showScreenDraw_withoutWindow_showsToolbarAndKeepsAreaReadyToDraw() {
         let brushFrame = view.eBrush.frame
 
         view.showScreenDraw()
@@ -96,9 +95,14 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertFalse(view.eMenuView.isHidden)
         XCTAssertFalse(view.eColorView.isHidden)
         XCTAssertFalse(view.eCloseButton.isHidden)
+        XCTAssertFalse(view.drawingDetectView.isEditing, "showing Screen Draw again must not block drawing in the area")
+        assertEqual(view.eBrush.frame, brushFrame)
+    }
+
+    func test_editSelectedArea_turnsMoveAndResizeOn() {
+        view.editSelectedArea()
         XCTAssertTrue(view.drawingDetectView.panGesture.isEnabled)
         XCTAssertTrue(view.drawingDetectView.resizePanGesture.isEnabled)
-        assertEqual(view.eBrush.frame, brushFrame)
     }
 
     func test_showScreenDraw_inWindow_movesBrushToMouse() {
@@ -296,6 +300,30 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertTrue(view.areaDrawingView.isHidden)
         assertEqual(view.areaDrawingView.areaFrame, .zero)
         XCTAssertEqual(Persistence.lastSelectedArea.value, NSStringFromRect(detect.selectionFrame))
+        XCTAssertFalse(detect.isEditing, "back to the shape tool: drags draw inside the area")
+    }
+
+    func test_selectionMovedOrResized_isRemembered() {
+        let detect = view.drawingDetectView
+        detect.isHidden = false
+        detect.restore(selectionFrame: NSRect(x: 40, y: 50, width: 200, height: 100))
+
+        detect.selectionChanged.send()
+        eDrainMainQueue(self)
+
+        XCTAssertEqual(Persistence.lastSelectedArea.value, NSStringFromRect(detect.selectionFrame))
+    }
+
+    func test_areaDrawingFinished_withEmptyArea_keepsAskingForOne() {
+        view.displayAreaDrawingView(true)
+        view.areaDrawingView.areaFrame = .zero
+
+        view.areaDrawingView.isDrawingRect.value = false
+        eDrainMainQueue(self)
+
+        XCTAssertTrue(view.drawingDetectView.isHidden)
+        XCTAssertFalse(view.areaDrawingView.isHidden)
+        XCTAssertNil(Persistence.lastSelectedArea.value)
     }
 
     func test_areaDrawingStarted_doesNothing() {

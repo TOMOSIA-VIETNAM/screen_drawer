@@ -37,7 +37,7 @@
 "toolbar.shape.rect" = "四角形 (R)";
 "toolbar.shape.circle" = "円 (C)";
 "toolbar.shape.text" = "テキスト (T)";
-"toolbar.action.screenshot" = "スクリーンショット範囲を選択";
+"toolbar.action.screenshot" = "スクリーンショット範囲を選択 (⌥クリック: 新しい範囲を選択)";
 "toolbar.action.editBrush" = "ブラシサイズ";
 "toolbar.action.pickerColor" = "カスタムカラー";
 "toolbar.action.setting" = "設定";
@@ -71,7 +71,6 @@
 "sidebar.about" = "このアプリについて";
 "sidebar.close" = "閉じる";
 
-"settings.saveFolder" = "保存先フォルダ: ";
 
 "info.close" = "閉じる";
 "settings.saveFolder" = "保存先フォルダ";

@@ -11,6 +11,10 @@ import Cocoa
 final class DrawingViewController: NSViewController, Watcher {
     let model = DrawingViewModel()
     private var isDidAppear = false
+    /// Whether ⌥ is held when the area action is chosen (it then asks for a new area); replaceable in tests
+    var isOptionPressed: () -> Bool = { NSEvent.modifierFlags.contains(.option) }
+    /// Whether the current mouse drag started where drawing is allowed; the whole drag then draws
+    private var isDrawingStroke = false
     private var colorPanel: NSColorPanel { NSColorPanel.shared }
     private var colorPanelObservation: NSKeyValueObservation?
 
@@ -71,27 +75,32 @@ final class DrawingViewController: NSViewController, Watcher {
         view.window?.setFrame(screen.frame, display: true)
     }
 
+    /// Drawing is limited to the selected area while one is shown, and paused while that area is moved or resized
+    private func canDraw(at windowPoint: NSPoint) -> Bool {
+        let area = canvas.drawingDetectView
+        return area.isHidden || (!area.isEditing && area.areaContains(windowPoint: windowPoint))
+    }
+
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
+        isDrawingStroke = canDraw(at: event.locationInWindow)
+        guard isDrawingStroke else { return }
         model.mouseDown(with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
         super.mouseDragged(with: event)
-        let topView = canvas.hitTest(event.locationInWindow)
-        if canvas.drawingDetectView.isHidden {
-            model.mouseDragged(with: event)
-            canvas.updateBrush(for: event)
-        } else if topView == canvas.drawingDetectView.areaView {
-            model.mouseDragged(with: event)
-            canvas.updateBrush(for: event)
-        }
+        guard isDrawingStroke else { return }
+        model.mouseDragged(with: event)
+        canvas.updateBrush(for: event)
     }
 
     override func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
         let topView = canvas.hitTest(event.locationInWindow)
-        if topView is DrawingView {
+        let area = canvas.drawingDetectView
+        let isOverArea = topView?.isDescendant(of: area) == true && area.areaContains(windowPoint: event.locationInWindow)
+        if topView is DrawingView || (isOverArea && !area.isEditing) {
             canvas.model(isTracking: false)
             model.mouseMoved(with: event)
             canvas.updateBrush(for: event)
@@ -102,6 +111,8 @@ final class DrawingViewController: NSViewController, Watcher {
 
     override func mouseUp(with event: NSEvent) {
         super.mouseUp(with: event)
+        guard isDrawingStroke else { return }
+        isDrawingStroke = false
         model.mouseUp(with: event)
     }
 
@@ -167,15 +178,31 @@ private extension DrawingViewController {
         }
         model.selectedAction = action
         guard isDidAppear else { return }
+        // Read now: by the time the block below runs the key may be released
+        let wantsNewArea = action == .screenshot && isOptionPressed()
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.canvas.displaySliderBrushView(action == .editBrush)
             self.canvas.displaySplitMenuView(action == .setting)
             self.canvas.hideRecommendColor(action == .setting || action == .pickerColor)
-            if action != .screenshot || !self.canvas.restoreLastSelectedArea() {
-                self.canvas.displayAreaDrawingView(action == .screenshot)
+            guard action == .screenshot else {
+                self.canvas.displayAreaDrawingView(false)
+                return
             }
-            if action == .screenshot {
+            if wantsNewArea {
+                self.canvas.drawingDetectView.isHidden = true
+                self.canvas.displayAreaDrawingView(true)
+                self.canvas.showScreenDraw()
+            } else if !self.canvas.drawingDetectView.isHidden {
+                // An area is already shown: the action now moves and resizes it instead of asking for a new one
+                self.canvas.displayAreaDrawingView(false)
+                self.canvas.showScreenDraw()
+                self.canvas.editSelectedArea()
+            } else if self.canvas.restoreLastSelectedArea() {
+                self.canvas.showScreenDraw()
+                self.canvas.drawInSelectedArea()
+            } else {
+                self.canvas.displayAreaDrawingView(true)
                 self.canvas.showScreenDraw()
             }
         }

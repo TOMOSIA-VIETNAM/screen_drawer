@@ -20,7 +20,7 @@ extension ScreenRecorder: ScreenRecording {}
 /// The screenshot taker as `DrawingViewModel` uses it, so tests can inject a fake instead of capturing the screen.
 protocol ScreenCapturing: AnyObject {
     func capture(screen: NSScreen, rect: CGRect?, completion: @escaping () -> Void)
-    func captureToClipboard(screen: NSScreen)
+    func captureToClipboard(screen: NSScreen, rect: CGRect?, completion: @escaping () -> Void)
 }
 
 extension Screenshotter: ScreenCapturing {}
@@ -51,6 +51,7 @@ final class DrawingViewModel: Watcher {
     let optionSlashKeyboardKeyHandler: Handler<Void> = .init()
     let isTracking: Watchable<Bool> = .init(false)
     let enableModification: Watchable<Bool> = .init(true)
+    /// Space is held: drags move drawings instead of drawing new ones
     var enableTranslation: Bool = false
     var selectedColor: NSColor = .white
     var selectedShape: Shape = .arrow
@@ -101,7 +102,8 @@ final class DrawingViewModel: Watcher {
             return
         }
 
-        drawingTranslating.value = findDrawingToTranslate()
+        // Pressing on a drawing draws over it; it is only grabbed while Space is held
+        drawingTranslating.value = enableTranslation ? findDrawingToTranslate() : nil
 
         if drawingTranslating.value == nil {
             createNewPath(startingAt: currentMouseLocation)
@@ -133,6 +135,9 @@ final class DrawingViewModel: Watcher {
         if let drawingTranslating = drawingTranslating.value {
             // Once grabbed, the drawing follows the mouse until it is released, however fast it moves
             drawingTranslating.translate(by: delta)
+        } else if enableTranslation, let drawingInProgress = drawingInProgress {
+            // Space held while drawing moves the drawing being made instead of extending it
+            drawingInProgress.translate(by: delta)
         } else {
             // Add a waypoint to the new path
             drawingInProgress?.mouseMoved(to: currentMouseLocation)
@@ -314,7 +319,7 @@ extension DrawingViewModel {
               drawingAreaView.areaFrame.width > 0 else {
             return nil
         }
-        let areaFrame = drawingAreaView.areaView.frame
+        let areaFrame = drawingAreaView.captureFrame
         let convertY = screen.frame.height - areaFrame.origin.y - areaFrame.height + (NSApplication.shared.mainMenu?.menuBarHeight ?? 0)
         return .init(x: areaFrame.origin.x,
                      y: convertY,
@@ -336,8 +341,15 @@ extension DrawingViewModel {
     }
 
     func copyScreenshotRequested() {
-        guard let screen = view?.window?.screen else { return }
-        screenshotter.captureToClipboard(screen: screen)
+        guard let view = view, let screen = view.window?.screen else { return }
+        let areaRect: CGRect? = getAreaRectScreenShot(screen)
+        view.rememberSelectedArea()
+        // Copying keeps the drawings and the selection: hide the selection overlay only while capturing
+        let wasAreaHidden = view.drawingDetectView.isHidden
+        view.drawingDetectView.isHidden = true
+        screenshotter.captureToClipboard(screen: screen, rect: areaRect) { [weak self] in
+            self?.view?.drawingDetectView.isHidden = wasAreaHidden
+        }
     }
 
     func screenChanged(screens: (old: NSScreen?, new: NSScreen?)) {

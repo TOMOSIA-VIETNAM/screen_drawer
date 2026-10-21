@@ -55,7 +55,7 @@
 "toolbar.shape.rect" = "Rectangle (R)";
 "toolbar.shape.circle" = "Circle (C)";
 "toolbar.shape.text" = "Text (T)";
-"toolbar.action.screenshot" = "Select screenshot area";
+"toolbar.action.screenshot" = "Select screenshot area (⌥-click: select a new area)";
 "toolbar.action.editBrush" = "Brush size";
 "toolbar.action.pickerColor" = "Custom color";
 "toolbar.action.setting" = "Settings";
@@ -89,7 +89,6 @@
 "sidebar.about" = "About";
 "sidebar.close" = "Close";
 
-"settings.saveFolder" = "Save Folder: ";
 
 "about.version" = "Version %@ (%@)";
 "about.description" = "Draw, annotate, screenshot and record right on top of your screen.";
