@@ -94,7 +94,7 @@ final class RenderableTextTests: XCTestCase {
         XCTAssertGreaterThan(text.frame.width, 0)
     }
 
-    // MARK: - font / size / alignment / color
+    // MARK: - font / size / color
 
     func test_settingFontAndSize_updatesTextViewFont() {
         let text = RenderableText(origin: .zero)
@@ -103,15 +103,6 @@ final class RenderableTextTests: XCTestCase {
         text.size = 44
 
         XCTAssertEqual(text.textView.font, FontFamily.lato.font(size: 44))
-    }
-
-    func test_textAlign_setsTextViewAlignment() {
-        let text = RenderableText(origin: .zero)
-
-        text.textAlign = .center
-        XCTAssertEqual(text.textView.alignment, .center)
-        text.textAlign = .right
-        XCTAssertEqual(text.textView.alignment, .right)
     }
 
     func test_strokeColor_colorsTextAndBorder_nilKeepsPreviousColor() {

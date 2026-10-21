@@ -14,7 +14,6 @@
 		0445181C2B3C1501000DE79D /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0445181B2B3C1501000DE79D /* NSColor.swift */; };
 		0446D8AA2B3D0EF50095A107 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8A92B3D0EF50095A107 /* MenuView.swift */; };
 		0446D8AC2B3D0F090095A107 /* ColorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8AB2B3D0F090095A107 /* ColorView.swift */; };
-		0446D8AE2B3D1AED0095A107 /* TextBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0446D8AD2B3D1AED0095A107 /* TextBarView.swift */; };
 		0446D8C12B3D1C7A0095A107 /* Oktober.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8B02B3D1C7A0095A107 /* Oktober.ttf */; };
 		0446D8C22B3D1C7A0095A107 /* Bruteforce.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8B12B3D1C7A0095A107 /* Bruteforce.ttf */; };
 		0446D8C32B3D1C7A0095A107 /* Lato-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8B22B3D1C7A0095A107 /* Lato-Italic.ttf */; };
@@ -39,7 +38,6 @@
 		0446D8E12B3D2B560095A107 /* GrandHotel-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0446D8DA2B3D2B550095A107 /* GrandHotel-Regular.ttf */; };
 		046383052B45A82D00840321 /* RenderableText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 046383042B45A82D00840321 /* RenderableText.swift */; };
 		04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */; };
-		04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */; };
 		04D619A72B440290006727CC /* CGPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D619A62B440290006727CC /* CGPoint.swift */; };
 		04E285BC2B6382CF00963310 /* ActionRadioButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E285BB2B6382CF00963310 /* ActionRadioButton.swift */; };
 		2B4AEB202B5140EB003EE1FB /* SidebarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */; };
@@ -179,7 +177,6 @@
 		7E57F278CB44F23F1148A147 /* AreaDrawingViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FC5CB6443D889407D8A7 /* AreaDrawingViewTests.swift */; };
 		7E57F6C596621411AE143F53 /* ColorViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F113EF1FDA1A05E64910 /* ColorViewTests.swift */; };
 		7E57F45B0446D1525434D652 /* CustomTextFieldCellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F85E4D28C24F3FB171C8 /* CustomTextFieldCellTests.swift */; };
-		7E57FBA9FE322844D15904F5 /* TextBarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FFA6B19B6A551EA235EB /* TextBarViewTests.swift */; };
 		7E57FEB917B9DF03CC9E8018 /* HighlightWindowViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F8D2E80E2BB4716ED558 /* HighlightWindowViewControllerTests.swift */; };
 		7E57F232EFA9E3E9945EAE3A /* InteractionDisabledViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F7B756F335063441BDE8 /* InteractionDisabledViewTests.swift */; };
 		7E57F6ADE6A6F68B45001488 /* MenuViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F79BC74DBD97E1EEFD82 /* MenuViewTests.swift */; };
@@ -193,7 +190,6 @@
 		7E57FAC9F5732E408CFBF465 /* BaseRadioButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FCA8B5AB3D43E9D98FD7 /* BaseRadioButtonTests.swift */; };
 		7E57F4B2410C63AF33B226CA /* ColorRadioButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F949CE12243F7D5BE290 /* ColorRadioButtonTests.swift */; };
 		7E57F6E0579E02592D174B2C /* ShapeRadioButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F741177F8D8F5D835219 /* ShapeRadioButtonTests.swift */; };
-		7E57F5C81A50E0069BE677E5 /* TextAlignmentRadioButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FB433062BB55FC9D20E8 /* TextAlignmentRadioButtonTests.swift */; };
 		7E57F31EE586495468E958E9 /* DrawingViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F6AD5889000BE53D3C69 /* DrawingViewControllerTests.swift */; };
 		7E57F785972198946935962B /* DrawingViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F9708CFC7B1C43139934 /* DrawingViewModelTests.swift */; };
 		7E57FA9F6870328E65D375FA /* DrawingViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A07590CD5DF881632A /* DrawingViewTests.swift */; };
@@ -225,7 +221,6 @@
 		0445181B2B3C1501000DE79D /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSColor.swift; sourceTree = "<group>"; };
 		0446D8A92B3D0EF50095A107 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
 		0446D8AB2B3D0F090095A107 /* ColorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorView.swift; sourceTree = "<group>"; };
-		0446D8AD2B3D1AED0095A107 /* TextBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextBarView.swift; sourceTree = "<group>"; };
 		0446D8B02B3D1C7A0095A107 /* Oktober.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Oktober.ttf; sourceTree = "<group>"; };
 		0446D8B12B3D1C7A0095A107 /* Bruteforce.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Bruteforce.ttf; sourceTree = "<group>"; };
 		0446D8B22B3D1C7A0095A107 /* Lato-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Lato-Italic.ttf"; sourceTree = "<group>"; };
@@ -250,7 +245,6 @@
 		0446D8DA2B3D2B550095A107 /* GrandHotel-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GrandHotel-Regular.ttf"; sourceTree = "<group>"; };
 		046383042B45A82D00840321 /* RenderableText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RenderableText.swift; sourceTree = "<group>"; };
 		04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextFieldCell.swift; sourceTree = "<group>"; };
-		04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TextAlignmentRadioButton.swift; sourceTree = "<group>"; };
 		04D619A62B440290006727CC /* CGPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGPoint.swift; sourceTree = "<group>"; };
 		04E285BB2B6382CF00963310 /* ActionRadioButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActionRadioButton.swift; sourceTree = "<group>"; };
 		2B4AEB172B5140EB003EE1FB /* SidebarMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SidebarMenu.swift; sourceTree = "<group>"; };
@@ -399,7 +393,6 @@
 		7E57FC5CB6443D889407D8A7 /* AreaDrawingViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDrawingViewTests.swift; sourceTree = "<group>"; };
 		7E57F113EF1FDA1A05E64910 /* ColorViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorViewTests.swift; sourceTree = "<group>"; };
 		7E57F85E4D28C24F3FB171C8 /* CustomTextFieldCellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextFieldCellTests.swift; sourceTree = "<group>"; };
-		7E57FFA6B19B6A551EA235EB /* TextBarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextBarViewTests.swift; sourceTree = "<group>"; };
 		7E57F8D2E80E2BB4716ED558 /* HighlightWindowViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightWindowViewControllerTests.swift; sourceTree = "<group>"; };
 		7E57F7B756F335063441BDE8 /* InteractionDisabledViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionDisabledViewTests.swift; sourceTree = "<group>"; };
 		7E57F79BC74DBD97E1EEFD82 /* MenuViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuViewTests.swift; sourceTree = "<group>"; };
@@ -413,7 +406,6 @@
 		7E57FCA8B5AB3D43E9D98FD7 /* BaseRadioButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseRadioButtonTests.swift; sourceTree = "<group>"; };
 		7E57F949CE12243F7D5BE290 /* ColorRadioButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRadioButtonTests.swift; sourceTree = "<group>"; };
 		7E57F741177F8D8F5D835219 /* ShapeRadioButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeRadioButtonTests.swift; sourceTree = "<group>"; };
-		7E57FB433062BB55FC9D20E8 /* TextAlignmentRadioButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextAlignmentRadioButtonTests.swift; sourceTree = "<group>"; };
 		7E57F6AD5889000BE53D3C69 /* DrawingViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingViewControllerTests.swift; sourceTree = "<group>"; };
 		7E57F9708CFC7B1C43139934 /* DrawingViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingViewModelTests.swift; sourceTree = "<group>"; };
 		7E57F1A07590CD5DF881632A /* DrawingViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingViewTests.swift; sourceTree = "<group>"; };
@@ -495,7 +487,6 @@
 			isa = PBXGroup;
 			children = (
 				04CBC7CD2B3E75F2002C10D4 /* CustomTextFieldCell.swift */,
-				0446D8AD2B3D1AED0095A107 /* TextBarView.swift */,
 			);
 			path = Font;
 			sourceTree = "<group>";
@@ -636,7 +627,6 @@
 			isa = PBXGroup;
 			children = (
 				04E285BB2B6382CF00963310 /* ActionRadioButton.swift */,
-				04CBC7CF2B3E854E002C10D4 /* TextAlignmentRadioButton.swift */,
 				55F110E5224C899400D03388 /* BaseRadioButton.swift */,
 				55E7860E222E407400A91D79 /* ColorRadioButton.swift */,
 				55F110E3224C88FF00D03388 /* ShapeRadioButton.swift */,
@@ -1021,7 +1011,6 @@
 			isa = PBXGroup;
 			children = (
 				7E57F85E4D28C24F3FB171C8 /* CustomTextFieldCellTests.swift */,
-				7E57FFA6B19B6A551EA235EB /* TextBarViewTests.swift */,
 			);
 			path = Font;
 			sourceTree = "<group>";
@@ -1078,7 +1067,6 @@
 				7E57F42AC637CFF59459919F /* ActionRadioButtonTests.swift */,
 				7E57F741177F8D8F5D835219 /* ShapeRadioButtonTests.swift */,
 				7E57F949CE12243F7D5BE290 /* ColorRadioButtonTests.swift */,
-				7E57FB433062BB55FC9D20E8 /* TextAlignmentRadioButtonTests.swift */,
 				7E57FCA8B5AB3D43E9D98FD7 /* BaseRadioButtonTests.swift */,
 			);
 			path = Controls;
@@ -1309,7 +1297,6 @@
 			files = (
 				046383052B45A82D00840321 /* RenderableText.swift in Sources */,
 				2B4AEB262B5140EB003EE1FB /* MenuSplitViewController.swift in Sources */,
-				04CBC7D02B3E854E002C10D4 /* TextAlignmentRadioButton.swift in Sources */,
 				55E78611222E4B9900A91D79 /* RenderableLine.swift in Sources */,
 				2BE07B072B46A3D900255792 /* NSView.swift in Sources */,
 				55F110E6224C899400D03388 /* BaseRadioButton.swift in Sources */,
@@ -1386,7 +1373,6 @@
 				550F87D9223A0AB300E66E79 /* RadioButtonGroup.swift in Sources */,
 				2B5D71592B4BAAC1001B6818 /* DotView.swift in Sources */,
 				0446D8AC2B3D0F090095A107 /* ColorView.swift in Sources */,
-				0446D8AE2B3D1AED0095A107 /* TextBarView.swift in Sources */,
 				5578F39E2249853D00DACBB3 /* NSTrackingArea+Extension.swift in Sources */,
 				2B4AEB202B5140EB003EE1FB /* SidebarMenu.swift in Sources */,
 				55E785E6222DE90D00A91D79 /* AppDelegate.swift in Sources */,
@@ -1458,7 +1444,6 @@
 				7E57F278CB44F23F1148A147 /* AreaDrawingViewTests.swift in Sources */,
 				7E57F6C596621411AE143F53 /* ColorViewTests.swift in Sources */,
 				7E57F45B0446D1525434D652 /* CustomTextFieldCellTests.swift in Sources */,
-				7E57FBA9FE322844D15904F5 /* TextBarViewTests.swift in Sources */,
 				7E57FEB917B9DF03CC9E8018 /* HighlightWindowViewControllerTests.swift in Sources */,
 				7E57F232EFA9E3E9945EAE3A /* InteractionDisabledViewTests.swift in Sources */,
 				7E57F6ADE6A6F68B45001488 /* MenuViewTests.swift in Sources */,
@@ -1472,7 +1457,6 @@
 				7E57FAC9F5732E408CFBF465 /* BaseRadioButtonTests.swift in Sources */,
 				7E57F4B2410C63AF33B226CA /* ColorRadioButtonTests.swift in Sources */,
 				7E57F6E0579E02592D174B2C /* ShapeRadioButtonTests.swift in Sources */,
-				7E57F5C81A50E0069BE677E5 /* TextAlignmentRadioButtonTests.swift in Sources */,
 				7E57F31EE586495468E958E9 /* DrawingViewControllerTests.swift in Sources */,
 				7E57F785972198946935962B /* DrawingViewModelTests.swift in Sources */,
 				7E57FA9F6870328E65D375FA /* DrawingViewTests.swift in Sources */,

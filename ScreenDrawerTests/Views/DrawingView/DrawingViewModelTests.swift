@@ -231,14 +231,27 @@ final class DrawingViewModelTests: XCTestCase {
         assertEqual(rect?.path.bounds ?? .null, CGRect(x: 110, y: 120, width: 100, height: 100))
     }
 
-    func test_mouseDownOnDrawing_dragOutside_doesNotTranslate() {
+    func test_mouseDownOnDrawing_fastDragPastItsEdge_stillTranslates() {
         attachView()
         let rect = draw(.rect, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 200, y: 200))
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 150, y: 150))) }
 
-        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 900, y: 900)))
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 400, y: 450)))
 
-        assertEqual(rect?.path.bounds ?? .null, CGRect(x: 100, y: 100, width: 100, height: 100))
+        assertEqual(rect?.path.bounds ?? .null, CGRect(x: 350, y: 400, width: 100, height: 100))
+    }
+
+    func test_mouseDownOnLine_dragOffTheStroke_keepsFollowingTheMouse() {
+        attachView()
+        let line = draw(.line, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 300, y: 100)) as? RenderableLine
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 200, y: 105))) }
+        XCTAssertTrue(model.drawingTranslating.value === line)
+
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 200, y: 145)))
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 260, y: 185)))
+
+        XCTAssertEqual(line?.interpolationPoints.first?.x ?? 0, 160, accuracy: 0.001)
+        XCTAssertEqual(line?.interpolationPoints.first?.y ?? 0, 180, accuracy: 0.001)
     }
 
     // MARK: - Mouse up / moved

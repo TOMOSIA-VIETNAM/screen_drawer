@@ -31,6 +31,16 @@ extension Math {
             CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
         }
         
+        /// Shortest distance from `point` to the segment between `a` and `b`
+        func distance(to point: CGPoint) -> CGFloat {
+            let dx = b.x - a.x
+            let dy = b.y - a.y
+            let lengthSquared = dx * dx + dy * dy
+            guard lengthSquared > 0 else { return Line(from: a, to: point).length }
+            let t = max(0, min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSquared))
+            return Line(from: CGPoint(x: a.x + t * dx, y: a.y + t * dy), to: point).length
+        }
+
         func point(distanceFromA: CGFloat) -> CGPoint {
             let circle = Circle(center: a, radius: distanceFromA)
             return circle.points(count: 1, offset:  slope).first!
