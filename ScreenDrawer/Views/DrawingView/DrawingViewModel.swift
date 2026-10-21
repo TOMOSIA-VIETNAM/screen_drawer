@@ -62,7 +62,7 @@ final class DrawingViewModel: Watcher {
 
     init(undoManager: UndoManager = .init(),
          cache: Cache<NSScreen, [Renderable]> = .init(),
-         screenRecorder: ScreenRecording = ScreenRecorder(),
+         screenRecorder: ScreenRecording = ScreenRecorder.shared,
          screenshotter: ScreenCapturing = Screenshotter.shared,
          events: Events = Events()) {
         self.undoManager = undoManager

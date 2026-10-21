@@ -120,6 +120,7 @@
 		55F17E7322540EEC00F9E1D3 /* TransparentWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F17E7222540EEC00F9E1D3 /* TransparentWindow.swift */; };
 		55F17E7522542AA300F9E1D3 /* NSScreen+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F17E7422542AA300F9E1D3 /* NSScreen+Extension.swift */; };
 		55F17E77225436D400F9E1D3 /* Cache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F17E76225436D400F9E1D3 /* Cache.swift */; };
+		55A0D1E02E9A000100000002 /* RecordingTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A0D1E02E9A000100000001 /* RecordingTimer.swift */; };
 		55F2DD712251D55B009ADE14 /* ScreenDaemon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */; };
 		7E57F9B06822D52379D73902 /* ColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F571840A214E7E453F29 /* ColorTests.swift */; };
 		7E57F9F7C430F389C81646CE /* ConstantsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FDE29465E367065A38A5 /* ConstantsTests.swift */; };
@@ -152,6 +153,7 @@
 		7E57F2580DA082AD737C6537 /* CacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FF478DFBA8D3FD6B324A /* CacheTests.swift */; };
 		7E57FB1EE14C87A04CE6B685 /* GlobalShortcutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FDE1E07C053344891ABD /* GlobalShortcutsTests.swift */; };
 		7E57F83582029260294003FC /* NotificationDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F6FFCEF233565CC80C56 /* NotificationDelegateTests.swift */; };
+		7E57FE8F9806D824E5410B79 /* RecordingTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FD27FF1ABA24C5944A91 /* RecordingTimerTests.swift */; };
 		7E57F807E873B10F58885218 /* ScreenDaemonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F74CB6A738628019250B /* ScreenDaemonTests.swift */; };
 		7E57F797A01C57628B79DC75 /* ScreenshotterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F632C48E7FDE18FD6744 /* ScreenshotterTests.swift */; };
 		7E57FE22FE4C1050CB120988 /* CircleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FA4EE9E317A8DD7EA4C8 /* CircleTests.swift */; };
@@ -342,6 +344,7 @@
 		55F17E7222540EEC00F9E1D3 /* TransparentWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparentWindow.swift; sourceTree = "<group>"; };
 		55F17E7422542AA300F9E1D3 /* NSScreen+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSScreen+Extension.swift"; sourceTree = "<group>"; };
 		55F17E76225436D400F9E1D3 /* Cache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cache.swift; sourceTree = "<group>"; };
+		55A0D1E02E9A000100000001 /* RecordingTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingTimer.swift; sourceTree = "<group>"; };
 		55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenDaemon.swift; sourceTree = "<group>"; };
 		7E5700000000000000000002 /* ScreenDrawerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScreenDrawerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E57F571840A214E7E453F29 /* ColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorTests.swift; sourceTree = "<group>"; };
@@ -375,6 +378,7 @@
 		7E57FF478DFBA8D3FD6B324A /* CacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheTests.swift; sourceTree = "<group>"; };
 		7E57FDE1E07C053344891ABD /* GlobalShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcutsTests.swift; sourceTree = "<group>"; };
 		7E57F6FFCEF233565CC80C56 /* NotificationDelegateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationDelegateTests.swift; sourceTree = "<group>"; };
+		7E57FD27FF1ABA24C5944A91 /* RecordingTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingTimerTests.swift; sourceTree = "<group>"; };
 		7E57F74CB6A738628019250B /* ScreenDaemonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenDaemonTests.swift; sourceTree = "<group>"; };
 		7E57F632C48E7FDE18FD6744 /* ScreenshotterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotterTests.swift; sourceTree = "<group>"; };
 		7E57FA4EE9E317A8DD7EA4C8 /* CircleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleTests.swift; sourceTree = "<group>"; };
@@ -713,6 +717,7 @@
 				554F19182250B8D400BB04C7 /* NotificationDelegate.swift */,
 				55F2DD702251D55B009ADE14 /* ScreenDaemon.swift */,
 				55F17E76225436D400F9E1D3 /* Cache.swift */,
+				55A0D1E02E9A000100000001 /* RecordingTimer.swift */,
 				2BAC38F92B833DF8008EC93E /* ScreenRecorder.swift */,
 				166B25D2B408454498ED6F69 /* SystemNotifications.swift */,
 				85FA52520B84425384C28289 /* SystemScreenCapture.swift */,
@@ -916,6 +921,7 @@
 				7E57F632C48E7FDE18FD6744 /* ScreenshotterTests.swift */,
 				7E57F6FFCEF233565CC80C56 /* NotificationDelegateTests.swift */,
 				7E57F74CB6A738628019250B /* ScreenDaemonTests.swift */,
+				7E57FD27FF1ABA24C5944A91 /* RecordingTimerTests.swift */,
 				7E57FDE1E07C053344891ABD /* GlobalShortcutsTests.swift */,
 				7E57FF478DFBA8D3FD6B324A /* CacheTests.swift */,
 			);
@@ -1354,6 +1360,7 @@
 				554F1913225049D100BB04C7 /* Screenshotter.swift in Sources */,
 				7E57A00000000000000000A2 /* SystemFolderPicker+Modal.swift in Sources */,
 				55F17E77225436D400F9E1D3 /* Cache.swift in Sources */,
+				55A0D1E02E9A000100000002 /* RecordingTimer.swift in Sources */,
 				55E78602222DF98600A91D79 /* Create.swift in Sources */,
 				2B5D71572B4BA217001B6818 /* ResizeView.swift in Sources */,
 				04CBC7CE2B3E75F2002C10D4 /* CustomTextFieldCell.swift in Sources */,
@@ -1440,6 +1447,7 @@
 				7E57F2580DA082AD737C6537 /* CacheTests.swift in Sources */,
 				7E57FB1EE14C87A04CE6B685 /* GlobalShortcutsTests.swift in Sources */,
 				7E57F83582029260294003FC /* NotificationDelegateTests.swift in Sources */,
+				7E57FE8F9806D824E5410B79 /* RecordingTimerTests.swift in Sources */,
 				7E57F807E873B10F58885218 /* ScreenDaemonTests.swift in Sources */,
 				7E57F797A01C57628B79DC75 /* ScreenshotterTests.swift in Sources */,
 				7E57FE22FE4C1050CB120988 /* CircleTests.swift in Sources */,
