@@ -225,6 +225,47 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertFalse(view.eCursorHalo.isHidden)
     }
 
+    func test_configureForPassThrough_hidesChromeAndClosesPanels_thenRestoresChrome() {
+        let panel = NSView()
+        view.splitMenuView = panel
+        view.showScreenDraw()
+        view.showPreferences()
+        view.eShortcutView.isHidden = false
+
+        view.configure(forPassThrough: true)
+        XCTAssertTrue(view.eMenuView.isHidden)
+        XCTAssertTrue(view.eColorView.isHidden)
+        XCTAssertTrue(view.eBrush.isHidden)
+        XCTAssertTrue(view.eCursorHalo.isHidden)
+        XCTAssertTrue(view.eShortcutView.isHidden)
+        XCTAssertTrue(panel.isHidden)
+        XCTAssertNil(Persistence.infoMessageHidden.value, "closing the panel for click-through is not the user hiding it")
+
+        view.configure(forPassThrough: false)
+        XCTAssertFalse(view.eMenuView.isHidden)
+        XCTAssertFalse(view.eColorView.isHidden)
+        XCTAssertFalse(view.eBrush.isHidden)
+        XCTAssertFalse(view.eCursorHalo.isHidden)
+        XCTAssertTrue(view.eShortcutView.isHidden, "panels stay closed")
+    }
+
+    func test_configureForPassThrough_offWhileNotOn_leavesHiddenToolbarHidden() {
+        view.configure(forPassThrough: false)
+        XCTAssertTrue(view.eMenuView.isHidden)
+        XCTAssertTrue(view.eColorView.isHidden)
+    }
+
+    func test_isPassThroughChanged_reachesCanvas() {
+        defer { NotificationCenter.isPassThrough.value = false }
+        view.showScreenDraw()
+
+        NotificationCenter.isPassThrough.value = true
+        XCTAssertTrue(view.eMenuView.isHidden)
+
+        NotificationCenter.isPassThrough.value = false
+        XCTAssertFalse(view.eMenuView.isHidden)
+    }
+
     func test_hideRecommendColor_setsColorBarVisibility() {
         view.hideRecommendColor(false)
         XCTAssertFalse(view.eColorView.isHidden)

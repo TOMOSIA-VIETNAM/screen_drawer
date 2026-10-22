@@ -26,6 +26,7 @@ final class GlobalShortcutsTests: XCTestCase {
         sut.start(handlers: [
             .toggleApp: { [unowned self] in self.pressed.append(.toggleApp) },
             .record: { [unowned self] in self.pressed.append(.record) },
+            .passThrough: { [unowned self] in self.pressed.append(.passThrough) },
         ])
     }
 
@@ -40,9 +41,11 @@ final class GlobalShortcutsTests: XCTestCase {
 
     // MARK: Defaults
 
-    func test_defaults_areOptionTabAndOptionR() {
+    func test_defaults_areOptionTabOptionRAndOptionP() {
         XCTAssertEqual(GlobalShortcuts.Action.toggleApp.defaultKeyCombo, KeyCombo(key: .tab, modifiers: [.option]))
         XCTAssertEqual(GlobalShortcuts.Action.record.defaultKeyCombo, KeyCombo(key: .r, modifiers: [.option]))
+        XCTAssertEqual(GlobalShortcuts.Action.passThrough.defaultKeyCombo, KeyCombo(key: .p, modifiers: [.option]))
+        XCTAssertEqual(GlobalShortcuts.Action.passThrough.defaultKeyCombo.description, "⌥P")
         XCTAssertEqual(GlobalShortcuts.Action.toggleApp.defaultKeyCombo.description, "⌥⇥")
         XCTAssertEqual(GlobalShortcuts.Action.record.defaultKeyCombo.description, "⌥R")
     }
@@ -67,10 +70,12 @@ final class GlobalShortcutsTests: XCTestCase {
 
     func test_shared_usesPersistenceKeys() {
         XCTAssertTrue(GlobalShortcuts.shared === GlobalShortcuts.shared)
-        let sandbox = PersistenceSandbox(keys: ["qd.toggleAppShortcut", "qd.recordShortcut"])
+        let sandbox = PersistenceSandbox(keys: ["qd.toggleAppShortcut", "qd.recordShortcut", "qd.passThroughShortcut"])
         defer { sandbox.restore() }
         Persistence.recordShortcut.value = gControlOptionX
+        Persistence.passThroughShortcut.value = KeyCombo(key: .x, modifiers: [.option])
         XCTAssertEqual(GlobalShortcuts().keyCombo(for: .record), gControlOptionX)
+        XCTAssertEqual(GlobalShortcuts().keyCombo(for: .passThrough), KeyCombo(key: .x, modifiers: [.option]))
         XCTAssertEqual(GlobalShortcuts().keyCombo(for: .toggleApp), GlobalShortcuts.Action.toggleApp.defaultKeyCombo)
     }
 
@@ -80,10 +85,12 @@ final class GlobalShortcutsTests: XCTestCase {
         start()
 
         XCTAssertEqual(fixture.registered.map(\.keyCombo), [GlobalShortcuts.Action.toggleApp.defaultKeyCombo,
-                                                            GlobalShortcuts.Action.record.defaultKeyCombo])
+                                                            GlobalShortcuts.Action.record.defaultKeyCombo,
+                                                            GlobalShortcuts.Action.passThrough.defaultKeyCombo])
         try XCTUnwrap(live(.record)).handler()
+        try XCTUnwrap(live(.passThrough)).handler()
         try XCTUnwrap(live(.toggleApp)).handler()
-        XCTAssertEqual(pressed, [.record, .toggleApp])
+        XCTAssertEqual(pressed, [.record, .passThrough, .toggleApp])
     }
 
     func test_start_withoutHandler_registersNothingForThatAction() {
@@ -100,7 +107,7 @@ final class GlobalShortcutsTests: XCTestCase {
 
         XCTAssertEqual(savedToggleApp, gControlOptionX)
         XCTAssertEqual(sut.keyCombo(for: .toggleApp), gControlOptionX)
-        XCTAssertEqual(fixture.registered.count, 3)
+        XCTAssertEqual(fixture.registered.count, 4)
         try XCTUnwrap(live(.toggleApp)).handler()
         XCTAssertEqual(pressed, [.toggleApp])
         XCTAssertEqual(changed, [.toggleApp])
@@ -118,7 +125,7 @@ final class GlobalShortcutsTests: XCTestCase {
         XCTAssertFalse(sut.setKeyCombo(GlobalShortcuts.Action.record.defaultKeyCombo, for: .toggleApp))
 
         XCTAssertNil(savedToggleApp)
-        XCTAssertEqual(fixture.registered.count, 2)
+        XCTAssertEqual(fixture.registered.count, 3)
         XCTAssertTrue(changed.isEmpty)
     }
 
@@ -148,8 +155,9 @@ final class GlobalShortcutsTests: XCTestCase {
         XCTAssertNil(savedToggleApp)
         XCTAssertNil(Storable<KeyCombo>(stringLiteral: GShortcutsFixture.recordKey).value)
         XCTAssertEqual(fixture.registered.dropFirst(before).map(\.keyCombo),
-                       [GlobalShortcuts.Action.toggleApp.defaultKeyCombo, GlobalShortcuts.Action.record.defaultKeyCombo])
-        XCTAssertEqual(changed, [.toggleApp, .record])
+                       [GlobalShortcuts.Action.toggleApp.defaultKeyCombo, GlobalShortcuts.Action.record.defaultKeyCombo,
+                        GlobalShortcuts.Action.passThrough.defaultKeyCombo])
+        XCTAssertEqual(changed, [.toggleApp, .record, .passThrough])
     }
 
     // MARK: isPaused

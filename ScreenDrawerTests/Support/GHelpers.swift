@@ -18,12 +18,15 @@ final class GFakeHotKey: HotKeyRegistration {
 final class GShortcutsFixture {
     static let toggleAppKey = "qd.test.G.toggleAppShortcut"
     static let recordKey = "qd.test.G.recordShortcut"
+    static let passThroughKey = "qd.test.G.passThroughShortcut"
 
-    private let sandbox = PersistenceSandbox(keys: [toggleAppKey, recordKey])
+    private let sandbox = PersistenceSandbox(keys: [toggleAppKey, recordKey, passThroughKey])
     /// Every registration, oldest first; released ones stay in the list
     private(set) var registered: [GFakeHotKey] = []
     private(set) lazy var shortcuts = GlobalShortcuts(
-        stores: [.toggleApp: Storable(stringLiteral: Self.toggleAppKey), .record: Storable(stringLiteral: Self.recordKey)],
+        stores: [.toggleApp: Storable(stringLiteral: Self.toggleAppKey),
+                 .record: Storable(stringLiteral: Self.recordKey),
+                 .passThrough: Storable(stringLiteral: Self.passThroughKey)],
         register: { [unowned self] keyCombo, handler in
             let hotKey = GFakeHotKey(keyCombo: keyCombo, handler: handler)
             self.registered.append(hotKey)

@@ -95,6 +95,8 @@ final class DrawingView: NSView, Watcher {
 
     /// Keeps the close badge shown exactly while the toolbar is
     private var menuViewHiddenObservation: NSKeyValueObservation?
+    /// Whether the canvas is set up for click-through (see `configure(forPassThrough:)`)
+    private var isPassThrough = false
 
     /// Splits the drawing tools from the screenshot/record actions in the toolbar
     private let toolbarSeparator: NSView = create {
@@ -154,6 +156,7 @@ final class DrawingView: NSView, Watcher {
         NotificationCenter.selectShorcutsNotification += weak(Function.showShortcut)
         shortcutView.closeRequested += weak(Function.hideShortcut)
         NotificationCenter.selectPrefercentsNotification += weak(Function.showPreferences)
+        NotificationCenter.isPassThrough += weak(Function.configure(forPassThrough:))
         // However Screen Draw is hidden (status bar menu, toolbar close button, ⌥⇥), it comes back without leftover panels
         NotificationCenter.default.addObserver(self, selector: #selector(applicationDidHide),
                                                name: NSApplication.didHideNotification, object: nil)
@@ -441,6 +444,18 @@ extension DrawingView {
         recommendColorView.isHidden = isScreenshot
         brush.isHidden = isScreenshot
         cursorHalo.isHidden = isScreenshot
+    }
+
+    /// Clicks pass through to the apps underneath, so the toolbar, brush and panels go away and only the drawings stay
+    func configure(forPassThrough isOn: Bool) {
+        // Only a change counts: the value reported on subscribing must not show a toolbar that is still hidden
+        guard isOn != isPassThrough else { return }
+        isPassThrough = isOn
+        configure(forScreenshot: isOn)
+        if isOn {
+            shortcutView.isHidden = true
+            closeSplitMenuView()
+        }
     }
 
     func keyboard(selectedColor index: Int) {

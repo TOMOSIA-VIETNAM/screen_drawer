@@ -21,6 +21,7 @@
 "info.shortcut.screenshot.info.select" = ". . .";
 
 "info.shortcut.recording.info" = "Quay màn hình và lưu vào ";
+"info.shortcut.passThrough.info" = "Click xuyên xuống app bên dưới, nét vẽ vẫn hiện";
 
 "drawing.undo.drawAction" = "Vẽ %@ trên %@";
 "drawing.undo.clearAction" = "Xoá toàn bộ nét vẽ trên %@";
@@ -60,6 +61,7 @@
 
 "statusMenu.show" = "Hiện Screen Draw";
 "statusMenu.hide" = "Ẩn Screen Draw";
+"statusMenu.passThrough" = "Click xuyên";
 "statusMenu.shortcuts" = "Xem phím tắt";
 "statusMenu.changeSaveFolder" = "Đổi thư mục lưu";
 "statusMenu.preferences" = "Tuỳ chọn";
@@ -86,6 +88,7 @@
 "settings.shortcuts.info" = "Dùng được trong mọi app. Bấm vào một ô rồi nhấn tổ hợp mới có ⌥ hoặc ⌃ (Esc để huỷ).";
 "settings.shortcuts.toggleApp" = "Hiện/Ẩn Screen Draw";
 "settings.shortcuts.record" = "Bắt đầu/Dừng quay";
+"settings.shortcuts.passThrough" = "Bật/Tắt click xuyên";
 "settings.shortcuts.recording" = "Nhấn phím tắt…";
 "settings.shortcuts.restoreDefaults" = "Khôi phục phím tắt mặc định";
 "color.red" = "Đỏ";

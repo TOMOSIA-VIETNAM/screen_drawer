@@ -45,6 +45,8 @@ final class InfoViewTests: XCTestCase {
             .forEach { XCTAssertTrue(shortcuts.contains(Copy("info.shortcut.\($0)")), $0) }
         XCTAssertTrue(shortcuts.contains("⌥⇥"))
         XCTAssertTrue(shortcuts.contains("⌥R"))
+        XCTAssertTrue(shortcuts.contains("⌥P"))
+        XCTAssertTrue(linkyTexts(view).contains { $0.string == Copy("info.shortcut.passThrough.info") })
         let title = linkyTexts(view).first
         XCTAssertEqual(title?.string, Copy("info.title"))
         XCTAssertEqual(title?.alignment, .center)

@@ -16,6 +16,7 @@
 "settings.shortcuts.info" = "Work in any app. Click one, then press a new combination that includes ⌥ or ⌃ (Esc cancels).";
 "settings.shortcuts.toggleApp" = "Show/Hide Screen Draw";
 "settings.shortcuts.record" = "Start/Stop recording";
+"settings.shortcuts.passThrough" = "Turn click-through on/off";
 "settings.shortcuts.recording" = "Type shortcut…";
 "settings.shortcuts.restoreDefaults" = "Restore Default Shortcuts";
 "color.red" = "Red";
@@ -45,6 +46,7 @@
 "info.shortcut.screenshot.info.select" = ". . .";
 
 "info.shortcut.recording.info" = "Record screen to ";
+"info.shortcut.passThrough.info" = "Click through to the apps below; drawings stay";
 
 "drawing.undo.drawAction" = "Draw %@ on %@";
 "drawing.undo.clearAction" = "Clear all drawings on %@";
@@ -84,6 +86,7 @@
 
 "statusMenu.show" = "Show Screen Draw";
 "statusMenu.hide" = "Hide Screen Draw";
+"statusMenu.passThrough" = "Click Through";
 "statusMenu.shortcuts" = "Show Shortcuts";
 "statusMenu.changeSaveFolder" = "Change Save Folder";
 "statusMenu.preferences" = "Preferences";

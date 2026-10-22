@@ -21,6 +21,7 @@
 "info.shortcut.screenshot.info.select" = ". . .";
 
 "info.shortcut.recording.info" = "录屏保存至 ";
+"info.shortcut.passThrough.info" = "保留绘图，点击穿透到下方应用";
 
 "drawing.undo.drawAction" = "在 %2$@ 上绘制%1$@";
 "drawing.undo.clearAction" = "清除 %@ 上的所有绘图";
@@ -60,6 +61,7 @@
 
 "statusMenu.show" = "显示 Screen Draw";
 "statusMenu.hide" = "隐藏 Screen Draw";
+"statusMenu.passThrough" = "点击穿透";
 "statusMenu.shortcuts" = "显示快捷键";
 "statusMenu.changeSaveFolder" = "更改保存文件夹";
 "statusMenu.preferences" = "偏好设置";
@@ -86,6 +88,7 @@
 "settings.shortcuts.info" = "在任何应用中都可使用。点击后按下包含 ⌥ 或 ⌃ 的新组合键（按 Esc 取消）。";
 "settings.shortcuts.toggleApp" = "显示/隐藏 Screen Draw";
 "settings.shortcuts.record" = "开始/停止录制";
+"settings.shortcuts.passThrough" = "开启/关闭点击穿透";
 "settings.shortcuts.recording" = "请按快捷键…";
 "settings.shortcuts.restoreDefaults" = "恢复默认快捷键";
 "color.red" = "红色";

@@ -56,6 +56,24 @@ final class TransparentWindowTests: XCTestCase {
         XCTAssertNil(item.menuFormRepresentation)
     }
 
+    func test_passThrough_letsClicksThroughOnlyWhileOn() {
+        let window = makeWindow()
+        let isPassThrough = Watchable(false)
+        window.isPassThrough = isPassThrough
+        window.awakeFromNib()
+        XCTAssertFalse(window.ignoresMouseEvents)
+
+        isPassThrough.value = true
+        XCTAssertTrue(window.ignoresMouseEvents)
+
+        isPassThrough.value = false
+        XCTAssertFalse(window.ignoresMouseEvents)
+    }
+
+    func test_passThrough_defaultsToAppWideState() {
+        XCTAssertTrue(makeWindow().isPassThrough === NotificationCenter.isPassThrough)
+    }
+
     func test_appMainWindow_isTransparentWindow() {
         let windows = NSApp.windows.compactMap { $0 as? TransparentWindow }
         XCTAssertFalse(windows.isEmpty, "Main.storyboard's window is a TransparentWindow")

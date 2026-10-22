@@ -272,8 +272,9 @@ final class SettingViewControllerTests: XCTestCase {
     func test_shortcuts_showCurrentCombinations_labelledByAction() {
         shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .record)
         let recorders = recorders(makeLoaded())
-        XCTAssertEqual(recorders.map(\.title), ["⌥⇥", "⌃⌥X"])
-        XCTAssertEqual(recorders.map { $0.accessibilityLabel() }, [Copy("settings.shortcuts.toggleApp"), Copy("settings.shortcuts.record")])
+        XCTAssertEqual(recorders.map(\.title), ["⌥⇥", "⌃⌥X", "⌥P"])
+        XCTAssertEqual(recorders.map { $0.accessibilityLabel() }, [Copy("settings.shortcuts.toggleApp"), Copy("settings.shortcuts.record"),
+                                                                    Copy("settings.shortcuts.passThrough")])
     }
 
     func test_recordingNewShortcut_savesAndShowsIt() throws {
@@ -306,7 +307,7 @@ final class SettingViewControllerTests: XCTestCase {
         XCTAssertFalse(shortcutsFixture.shortcuts.isPaused)
     }
 
-    func test_restoreDefaultsButton_resetsBothShortcuts() throws {
+    func test_restoreDefaultsButton_resetsEveryShortcut() throws {
         let controller = makeLoaded()
         shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .toggleApp)
         let button = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.shortcuts.restoreDefaults") })
@@ -314,7 +315,7 @@ final class SettingViewControllerTests: XCTestCase {
         try trigger(button)
 
         XCTAssertEqual(shortcutsFixture.shortcuts.keyCombo(for: .toggleApp), GlobalShortcuts.Action.toggleApp.defaultKeyCombo)
-        XCTAssertEqual(recorders(controller).map(\.title), ["⌥⇥", "⌥R"])
+        XCTAssertEqual(recorders(controller).map(\.title), ["⌥⇥", "⌥R", "⌥P"])
     }
 
     func test_preferencesPanel_isLightCustomBox() {

@@ -40,5 +40,6 @@ enum Persistence {
     /// Global shortcuts chosen in Preferences; `nil` means the default (see `GlobalShortcuts.Action.defaultKeyCombo`)
     static var toggleAppShortcut: Storable<KeyCombo> = "qd.toggleAppShortcut"
     static var recordShortcut: Storable<KeyCombo> = "qd.recordShortcut"
+    static var passThroughShortcut: Storable<KeyCombo> = "qd.passThroughShortcut"
 
 }

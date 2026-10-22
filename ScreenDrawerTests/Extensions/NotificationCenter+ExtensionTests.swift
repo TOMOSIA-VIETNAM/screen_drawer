@@ -15,9 +15,14 @@ final class NotificationCenterExtensionTests: XCTestCase {
             NotificationCenter.selectShorcutsNotification,
             NotificationCenter.selectPrefercentsNotification,
             NotificationCenter.defaultColorChanged,
+            NotificationCenter.isPassThrough,
         ]
         let identities = Set(handlers.map { ObjectIdentifier($0) })
         XCTAssertEqual(identities.count, handlers.count)
+    }
+
+    func test_isPassThrough_startsOff() {
+        XCTAssertFalse(NotificationCenter.isPassThrough.value)
     }
 
     func test_appWideHandler_isSameInstanceOnEveryAccess() {
