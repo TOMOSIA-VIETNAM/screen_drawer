@@ -6,6 +6,7 @@ import UserNotifications
 @NSApplicationMain
 final class AppDelegate: NSObject, NSApplicationDelegate, Watcher {
     let notificationDelegate = NotificationDelegate()
+    lazy var recordingTimer = RecordingTimer(isRecording: ScreenRecorder.shared.isRecording)
     var statusBar: NSStatusBar!
     var statusBarItem: NSStatusItem!
 
@@ -77,6 +78,10 @@ extension AppDelegate {
             let image = NSImage(named: "AppIcon")
             image?.size = .init(width: 20, height: 20)
             button.image = image
+            button.imagePosition = .imageLeading
+            // Fixed-width digits so the item does not jitter every second while recording
+            button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            recordingTimer.elapsedText += weak(Function.showRecordingTime)
 
             showMenuItem.title = Copy("statusMenu.show")
             showMenuItem.target = self
@@ -112,6 +117,11 @@ extension AppDelegate {
 
             statusBarItem.menu = mainMenu
         }
+    }
+
+    /// Shows the elapsed recording time next to the status bar icon, or only the icon when not recording
+    private func showRecordingTime(_ text: String?) {
+        statusBarItem.button?.title = text.map { " \($0)" } ?? ""
     }
 
     /// Shows the show/hide hotkey next to its menu item; the item does not handle the key itself, the global hotkey does

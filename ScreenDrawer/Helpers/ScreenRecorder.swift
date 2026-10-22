@@ -4,6 +4,9 @@ import Foundation
 import ScreenCaptureKit
 
 final class ScreenRecorder: NSObject {
+    /// The app records one screen at a time; the canvas starts and stops it, the status bar shows its time
+    static let shared = ScreenRecorder()
+
     private var input: AVCaptureScreenInput?
     private let output = AVCaptureMovieFileOutput()
     private let session = AVCaptureSession()
