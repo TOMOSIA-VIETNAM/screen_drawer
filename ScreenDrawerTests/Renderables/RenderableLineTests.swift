@@ -45,6 +45,33 @@ final class RenderableLineTests: XCTestCase {
         XCTAssertEqual(RenderableLine(origin: .zero, isArrow: false, isHighlighter: true).actionName, Copy("renderable.type.highlighter"))
     }
 
+    func test_render_arrowWithStepBadge_headKeepsTheArrowColor() throws {
+        let arrow = makeHorizontalArrow()   // (0, 100) to (100, 100)
+        arrow.strokeColor = .red
+        arrow.fillColor = .red
+        arrow.lineWidth = 3
+        arrow.stepBadge = {
+            let badge = RenderableStep(center: CGPoint(x: 0, y: 100), number: 1)
+            badge.fillColor = .red
+            badge.strokeColor = .red
+            return badge
+        }()
+
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 140, pixelsHigh: 200, bitsPerSample: 8,
+                                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        arrow.render()
+        NSGraphicsContext.restoreGraphicsState()
+
+        // Just behind the tip, inside the filled head; rows run top to bottom
+        let pixel = try XCTUnwrap(rep.colorAt(x: 92, y: 99)?.usingColorSpace(.deviceRGB))
+        XCTAssertEqual(pixel.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertEqual(pixel.redComponent, 1, accuracy: 0.05, "the badge's white digit must not recolour the arrow head")
+        XCTAssertEqual(pixel.greenComponent, 0, accuracy: 0.05)
+    }
+
     // MARK: - mouseMoved
 
     func test_mouseMoved_arrow_addsStraightSegment() {

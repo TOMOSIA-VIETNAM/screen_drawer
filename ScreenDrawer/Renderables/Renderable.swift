@@ -6,6 +6,9 @@ class Renderable: NSView {
     var fillColor: NSColor?
     var lineWidth: CGFloat = 3
 
+    /// Numbered badge attached to this drawing (see `Persistence.autoNumberSteps`). It travels with the drawing.
+    var stepBadge: RenderableStep?
+
     // i.e. should this be rendered as if Shift were held down?
     var isModified = false
 
@@ -46,6 +49,14 @@ class Renderable: NSView {
             path.stroke()
         }
 
+        if let badge = stepBadge {
+            // The badge sets its own colours (and its digit changes the fill colour); subclasses such as the arrow
+            // still draw with the colours set above after this returns, so keep them out of each other's way
+            NSGraphicsContext.saveGraphicsState()
+            badge.render()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+
         didUpdateSinceLastRender = false
     }
 
@@ -63,6 +74,7 @@ class Renderable: NSView {
     }
 
     func translate(by distance: CGPoint) {
+        stepBadge?.translate(by: distance)
         path.transform(using: AffineTransform(translationByX: distance.x, byY: distance.y))
 
         let pathBounds = path.bounds

@@ -94,6 +94,7 @@
 		55B94ED42237564000024616 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B94ED32237564000024616 /* Copy.swift */; };
 		55B94ED62237573200024616 /* Copy.strings in Resources */ = {isa = PBXBuildFile; fileRef = 55B94ED52237573200024616 /* Copy.strings */; };
 		55B94ED822376E0800024616 /* RenderableCircle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B94ED722376E0800024616 /* RenderableCircle.swift */; };
+		7A11E5720000000000000001 /* RenderableStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11E5710000000000000001 /* RenderableStep.swift */; };
 		55B94EDA223772CE00024616 /* Math.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B94ED9223772CE00024616 /* Math.swift */; };
 		55E785E6222DE90D00A91D79 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55E785E5222DE90D00A91D79 /* AppDelegate.swift */; };
 		55E785E8222DE90D00A91D79 /* DrawingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55E785E7222DE90D00A91D79 /* DrawingViewController.swift */; };
@@ -164,6 +165,7 @@
 		7E57FDA2F23277893CB7EE25 /* RenderableCircleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F7F39B55F95F0B3AA96B /* RenderableCircleTests.swift */; };
 		7E57FED38A944ACA3E324DF2 /* RenderableLineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F7E6F46C267152604A2E /* RenderableLineTests.swift */; };
 		7E57F8648889A1FD35A76AF6 /* RenderableRectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F6DD854BEC90638C12E1 /* RenderableRectTests.swift */; };
+		7E57FC05C9F70A930FD56835 /* RenderableStepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F518B7551071F94D36A7 /* RenderableStepTests.swift */; };
 		7E57FB969B0662B127BA603B /* RenderableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FC3CFDCA6A1EB2DEFC35 /* RenderableTests.swift */; };
 		7E57FCA91994CDCD0E686248 /* RenderableTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F57FACD8669C6DA10CA0 /* RenderableTextTests.swift */; };
 		7E57FB6D5555E2A8839E3D8C /* ColorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57FABC23E902AFA2B3A32E /* ColorsTests.swift */; };
@@ -315,6 +317,7 @@
 		A1B2C3D40000000000000003 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Copy.strings; sourceTree = "<group>"; };
 		A1B2C3D40000000000000004 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Copy.strings"; sourceTree = "<group>"; };
 		55B94ED722376E0800024616 /* RenderableCircle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableCircle.swift; sourceTree = "<group>"; };
+		7A11E5710000000000000001 /* RenderableStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableStep.swift; sourceTree = "<group>"; };
 		55B94ED9223772CE00024616 /* Math.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Math.swift; sourceTree = "<group>"; };
 		55E785E2222DE90D00A91D79 /* Screen Draw.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Screen Draw.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		55E785E5222DE90D00A91D79 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -389,6 +392,7 @@
 		7E57F7F39B55F95F0B3AA96B /* RenderableCircleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableCircleTests.swift; sourceTree = "<group>"; };
 		7E57F7E6F46C267152604A2E /* RenderableLineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableLineTests.swift; sourceTree = "<group>"; };
 		7E57F6DD854BEC90638C12E1 /* RenderableRectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableRectTests.swift; sourceTree = "<group>"; };
+		7E57F518B7551071F94D36A7 /* RenderableStepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableStepTests.swift; sourceTree = "<group>"; };
 		7E57FC3CFDCA6A1EB2DEFC35 /* RenderableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableTests.swift; sourceTree = "<group>"; };
 		7E57F57FACD8669C6DA10CA0 /* RenderableTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderableTextTests.swift; sourceTree = "<group>"; };
 		7E57FABC23E902AFA2B3A32E /* ColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorsTests.swift; sourceTree = "<group>"; };
@@ -817,6 +821,7 @@
 				55E78610222E4B9900A91D79 /* RenderableLine.swift */,
 				550189A22235C4D4000E4EC1 /* RenderableRect.swift */,
 				55B94ED722376E0800024616 /* RenderableCircle.swift */,
+				7A11E5710000000000000001 /* RenderableStep.swift */,
 			);
 			path = Renderables;
 			sourceTree = "<group>";
@@ -950,6 +955,7 @@
 		7E57FF0D973721ACFDB2CBFC /* Renderables */ = {
 			isa = PBXGroup;
 			children = (
+				7E57F518B7551071F94D36A7 /* RenderableStepTests.swift */,
 				7E57F57FACD8669C6DA10CA0 /* RenderableTextTests.swift */,
 				7E57F6DD854BEC90638C12E1 /* RenderableRectTests.swift */,
 				7E57F7E6F46C267152604A2E /* RenderableLineTests.swift */,
@@ -1393,6 +1399,7 @@
 				2B5D715B2B4BB228001B6818 /* NSImage.swift in Sources */,
 				04E285BC2B6382CF00963310 /* ActionRadioButton.swift in Sources */,
 				55B94ED822376E0800024616 /* RenderableCircle.swift in Sources */,
+				7A11E5720000000000000001 /* RenderableStep.swift in Sources */,
 				55B94ED42237564000024616 /* Copy.swift in Sources */,
 				5578F3A022498D4200DACBB3 /* Numbers+Extension.swift in Sources */,
 				55E78604222DF98600A91D79 /* URLSession+Synced.swift in Sources */,
@@ -1458,6 +1465,7 @@
 				7E57FDA2F23277893CB7EE25 /* RenderableCircleTests.swift in Sources */,
 				7E57FED38A944ACA3E324DF2 /* RenderableLineTests.swift in Sources */,
 				7E57F8648889A1FD35A76AF6 /* RenderableRectTests.swift in Sources */,
+				7E57FC05C9F70A930FD56835 /* RenderableStepTests.swift in Sources */,
 				7E57FB969B0662B127BA603B /* RenderableTests.swift in Sources */,
 				7E57FCA91994CDCD0E686248 /* RenderableTextTests.swift in Sources */,
 				7E57FB6D5555E2A8839E3D8C /* ColorsTests.swift in Sources */,

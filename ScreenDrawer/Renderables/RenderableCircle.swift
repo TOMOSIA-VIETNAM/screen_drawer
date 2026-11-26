@@ -30,8 +30,14 @@ final class RenderableCircle: Renderable {
         let radius = Math.Line(from: center, to: point).length
         let circle = Math.Circle(center: center, radius: radius)
         path = NSBezierPath(ovalIn: circle.frame)
+        placeStepBadge(center: center, radius: radius)
 
         super.mouseMoved(to: point)
+    }
+
+    /// The circle starts at its centre, so a badge left there would cover what is being circled: it rides the top of the outline instead
+    private func placeStepBadge(center: CGPoint, radius: CGFloat) {
+        stepBadge?.mouseMoved(to: CGPoint(x: center.x, y: center.y + radius))
     }
 
     override func translate(by distance: CGPoint) {
@@ -50,6 +56,7 @@ final class RenderableCircle: Renderable {
         let radius = Math.Line(from: newCenter, to: toPoint).length
         let circle = Math.Circle(center: newCenter, radius: radius)
         path = NSBezierPath(ovalIn: circle.frame)
+        placeStepBadge(center: newCenter, radius: radius)
     }
 
     override func hiddenResizeView(_ isHidden: Bool) {

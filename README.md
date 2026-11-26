@@ -15,7 +15,7 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 - Quay màn hình và lưu thành file video
 - Chế độ click xuyên: nét vẽ vẫn hiện trên màn hình nhưng chuột và bàn phím thao tác với app bên dưới
 - Hỗ trợ nhiều màn hình: nét vẽ được lưu riêng cho từng màn hình
-- Tuỳ chọn (Preferences): thư mục lưu, tiền tố tên file, màu mặc định, font và cỡ chữ mặc định
+- Tuỳ chọn (Preferences): thư mục lưu, tiền tố tên file, màu mặc định, font và cỡ chữ mặc định, tự đánh số hình vẽ
 - Hỗ trợ tiếng Anh, tiếng Việt, tiếng Nhật và tiếng Trung giản thể
 
 ## Phím tắt

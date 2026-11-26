@@ -242,6 +242,14 @@ extension DrawingViewModel {
         enableTranslation = isPressed
     }
 
+    /// The shapes that get a numbered badge when Auto Numbering is on
+    private static let numberedShapes: [Shape] = [.arrow, .rect, .circle]
+
+    /// Badges count up from 1 and start over once none are left (clear all, or undo back to nothing)
+    var nextStepNumber: Int {
+        (drawings.value.compactMap { $0.stepBadge?.number }.max() ?? 0) + 1
+    }
+
     func createNewPath(startingAt point: CGPoint) {
         var shape: Renderable?
 
@@ -276,6 +284,15 @@ extension DrawingViewModel {
                 shape = RenderableText(origin: point)
                 shape?.strokeColor = selectedColor
             }
+        }
+
+        // Freehand pen and highlighter strokes mark text rather than steps, and text is an editable field starting at the click:
+        // a badge would only get in the way of those
+        if let shape = shape, Persistence.autoNumberSteps.value == true, DrawingViewModel.numberedShapes.contains(selectedShape) {
+            let badge = RenderableStep(center: point, number: nextStepNumber)
+            badge.fillColor = selectedColor
+            badge.strokeColor = selectedColor
+            shape.stepBadge = badge
         }
 
         drawingInProgress = shape

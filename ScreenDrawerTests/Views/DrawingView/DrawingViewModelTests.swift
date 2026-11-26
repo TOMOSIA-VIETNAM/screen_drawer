@@ -138,6 +138,66 @@ final class DrawingViewModelTests: XCTestCase {
         XCTAssertEqual(line?.lineWidth, 24)
     }
 
+    func test_mouseDown_autoNumberOff_attachesNoBadge() {
+        attachView()
+        Persistence.autoNumberSteps.value = false
+        model.selectedShape = .arrow
+
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+
+        XCTAssertNil(model.drawings.value.first?.stepBadge)
+    }
+
+    func test_mouseDown_autoNumberOn_attachesCountingBadgeAtStartInDrawingColor() {
+        attachView()
+        Persistence.autoNumberSteps.value = true
+        model.selectedColor = .red
+        model.selectedShape = .arrow
+
+        for index in 1...3 {
+            let start = CGPoint(x: 10 * CGFloat(index), y: 5)
+            step { model.mouseDown(with: makeDMouseEvent(at: start)) }
+            step { model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: start.x + 40, y: 60))) }
+            step { model.mouseUp(with: makeDMouseEvent(at: CGPoint(x: start.x + 40, y: 60))) }
+        }
+
+        XCTAssertEqual(model.drawings.value.compactMap { $0.stepBadge?.number }, [1, 2, 3])
+        XCTAssertEqual(model.drawings.value.first?.stepBadge?.center, CGPoint(x: 10, y: 5))
+        XCTAssertEqual(model.drawings.value.first?.stepBadge?.fillColor, .red)
+
+        step { model.clearDrawings() }
+        XCTAssertEqual(model.nextStepNumber, 1)
+    }
+
+    func test_mouseDown_autoNumberOn_penAndHighlighterGetNoBadge_rectAndCircleDo() {
+        attachView()
+        Persistence.autoNumberSteps.value = true
+
+        for shape in [DrawingViewModel.Shape.line, .highlighter] {
+            model.selectedShape = shape
+            step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+            XCTAssertNil(model.drawings.value.last?.stepBadge, "\(shape)")
+            model.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 5, y: 5)))
+        }
+
+        for shape in [DrawingViewModel.Shape.rect, .circle] {
+            model.selectedShape = shape
+            step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+            XCTAssertNotNil(model.drawings.value.last?.stepBadge, "\(shape)")
+            model.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 5, y: 5)))
+        }
+    }
+
+    func test_mouseDown_autoNumberOn_textGetsNoBadge() {
+        attachView()
+        Persistence.autoNumberSteps.value = true
+        model.selectedShape = .text
+
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+
+        XCTAssertTrue(model.drawings.value.allSatisfy { $0.stepBadge == nil })
+    }
+
     func test_mouseDown_rect_createsTranslucentRect() {
         attachView()
         model.selectedColor = .green

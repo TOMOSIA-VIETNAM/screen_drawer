@@ -31,6 +31,7 @@
 "renderable.type.rectangle" = "矩形";
 "renderable.type.circle" = "圆形";
 "renderable.type.highlighter" = "荧光笔";
+"renderable.type.step" = "编号";
 
 "toolbar.shape.arrow" = "箭头 (A)";
 "toolbar.shape.line" = "直线 (L)";
@@ -71,6 +72,7 @@
 
 "sidebar.general" = "通用";
 "sidebar.drawing" = "绘图";
+"sidebar.effects" = "效果";
 "sidebar.shortcuts" = "快捷键";
 "sidebar.about" = "关于";
 "sidebar.close" = "关闭";
@@ -88,6 +90,9 @@
 "settings.defaultTextFont.info" = "用于新文字";
 "settings.defaultTextSize" = "默认文字大小";
 "settings.defaultTextSize.info" = "用于新文字";
+"settings.autoNumber" = "自动编号";
+"settings.autoNumber.info" = "新绘制的图形会在起点附近附加编号徽章（1、2、3…）。清除全部后重新从 1 开始。";
+"settings.autoNumber.enable" = "为每个图形编号";
 "settings.shortcuts" = "全局快捷键";
 "settings.shortcuts.info" = "在任何应用中都可使用。点击后按下包含 ⌥ 或 ⌃ 的新组合键（按 Esc 取消）。";
 "settings.shortcuts.toggleApp" = "显示/隐藏 Screen Draw";
