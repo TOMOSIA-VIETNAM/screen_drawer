@@ -2,7 +2,7 @@ import XCTest
 @testable import Screen_Draw
 
 final class ShapeRadioButtonTests: XCTestCase {
-    private let shapes: [DrawingViewModel.Shape] = [.arrow, .line, .rect, .circle, .text, .highlighter]
+    private let shapes: [DrawingViewModel.Shape] = [.arrow, .line, .rect, .circle, .text, .highlighter, .blur]
 
     private let expectedToolTips: [DrawingViewModel.Shape: String] = [
         .arrow: Copy("toolbar.shape.arrow"),
@@ -11,6 +11,7 @@ final class ShapeRadioButtonTests: XCTestCase {
         .circle: Copy("toolbar.shape.circle"),
         .text: Copy("toolbar.shape.text"),
         .highlighter: Copy("toolbar.shape.highlighter"),
+        .blur: Copy("toolbar.shape.blur"),
     ]
 
     /// The arrow tool draws a straight arrow, so its icon is the "modified" one whether Shift is held or not.
@@ -21,6 +22,7 @@ final class ShapeRadioButtonTests: XCTestCase {
         .circle: Image.Shape.circle,
         .text: Image.Shape.text,
         .highlighter: Image.Shape.highlighter,
+        .blur: Image.Shape.blur,
     ]
 
     func test_setup_setsLocalizedToolTip_perShape() {

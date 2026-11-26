@@ -8,7 +8,7 @@ final class ImagesTests: XCTestCase {
             (Image.Shape.line, "iconLine"), (Image.Shape.arrow, "iconArrow"),
             (Image.Shape.lineModified, "iconLineModified"), (Image.Shape.arrowModified, "iconArrowModified"),
             (Image.Shape.rectangle, "iconRectangle"), (Image.Shape.circle, "iconCircle"),
-            (Image.Shape.text, "iconText"), (Image.Shape.highlighter, "iconHighlighter"), (Image.Shape.screenshoot, "iconScreenShot"),
+            (Image.Shape.text, "iconText"), (Image.Shape.highlighter, "iconHighlighter"), (Image.Shape.blur, "iconBlur"), (Image.Shape.screenshoot, "iconScreenShot"),
             (Image.Shape.pickerColor, "iconPickerColor"), (Image.Shape.editBrush, "iconEditBrush"),
             (Image.Shape.setting, "iconSetting"), (Image.Shape.save, "iconSave"),
             (Image.Shape.record, "iconRecord"), (Image.Shape.stopRecord, "iconStopRecord"),

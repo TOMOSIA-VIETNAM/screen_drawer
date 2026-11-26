@@ -12,15 +12,15 @@ final class KeyCodesTests: XCTestCase {
         XCTAssertEqual(KeyCodes.backspace, 0x33)
         XCTAssertEqual(KeyCodes.space, 0x31)
         XCTAssertEqual(KeyCodes.tab, 0x30)
-        XCTAssertEqual([KeyCodes.charL, KeyCodes.charA, KeyCodes.charR, KeyCodes.charC, KeyCodes.charT, KeyCodes.charH],
-                       [0x25, 0x00, 0x0F, 0x08, 0x11, 0x04])
+        XCTAssertEqual([KeyCodes.charL, KeyCodes.charA, KeyCodes.charR, KeyCodes.charC, KeyCodes.charT, KeyCodes.charH, KeyCodes.charB],
+                       [0x25, 0x00, 0x0F, 0x08, 0x11, 0x04, 0x0B])
     }
 
     func test_allCases_listsHandledKeys_withoutTab() {
         XCTAssertEqual(KeyCodes.allCases, [
             KeyCodes.color1, KeyCodes.color2, KeyCodes.color3, KeyCodes.color4, KeyCodes.color5,
             KeyCodes.escape, KeyCodes.slash, KeyCodes.backspace, KeyCodes.space,
-            KeyCodes.charL, KeyCodes.charA, KeyCodes.charR, KeyCodes.charC, KeyCodes.charT, KeyCodes.charH,
+            KeyCodes.charL, KeyCodes.charA, KeyCodes.charR, KeyCodes.charC, KeyCodes.charT, KeyCodes.charH, KeyCodes.charB,
         ])
         XCTAssertEqual(Set(KeyCodes.allCases).count, KeyCodes.allCases.count)
         XCTAssertFalse(KeyCodes.allCases.contains(KeyCodes.tab))

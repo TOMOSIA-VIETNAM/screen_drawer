@@ -10,7 +10,7 @@ Bổ sung cho `feature-review.md`. Danh sách xếp theo giá trị/công sức,
    - Công cụ Line hiện có đã là nét vẽ tay làm mượt, nên phần còn thiếu chỉ là highlighter: nét bán trong suốt, to hơn nét thường.
    - Triển khai bằng `RenderableLine(isHighlighter: true)`; giữ `Shift` để tô thẳng.
 2. **Đánh số bước (①②③)** — đã triển khai dưới dạng tuỳ chọn trong Settings (Auto Numbering): khi bật, mỗi hình vẽ mới tự gắn badge số tăng dần ở điểm bắt đầu, phù hợp tài liệu hướng dẫn và báo bug. Đếm lại từ 1 khi xoá hết nét vẽ.
-3. **Làm mờ/pixelate vùng**: che thông tin nhạy cảm trước khi chụp. Dùng `CIFilter` trên vùng chữ nhật.
+3. **Làm mờ/pixelate vùng** — đã triển khai (phím `B`): che thông tin nhạy cảm trước khi chụp. Dùng `CIFilter` trên vùng chữ nhật.
 4. **Redo (⌘⇧Z)**: kiểm tra undo manager đã hỗ trợ redo chưa; thường chỉ thiếu keybinding.
 5. **Nét tự mờ dần (fade-out ink)**: nét vẽ biến mất sau N giây, hợp khi thuyết trình. Kết hợp được với click xuyên (⌥P).
 
