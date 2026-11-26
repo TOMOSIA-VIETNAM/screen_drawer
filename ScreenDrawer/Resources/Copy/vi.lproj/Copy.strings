@@ -30,12 +30,14 @@
 "renderable.type.arrow" = "Mũi tên";
 "renderable.type.rectangle" = "Hình chữ nhật";
 "renderable.type.circle" = "Hình tròn";
+"renderable.type.highlighter" = "Bút dạ quang";
 
 "toolbar.shape.arrow" = "Mũi tên (A)";
 "toolbar.shape.line" = "Đường thẳng (L)";
 "toolbar.shape.rect" = "Hình chữ nhật (R)";
 "toolbar.shape.circle" = "Hình tròn (C)";
 "toolbar.shape.text" = "Chữ (T)";
+"toolbar.shape.highlighter" = "Bút dạ quang (H)";
 "toolbar.action.screenshot" = "Chọn vùng chụp màn hình (⌥-click: chọn vùng mới)";
 "toolbar.action.editBrush" = "Cỡ nét vẽ";
 "toolbar.action.pickerColor" = "Màu tuỳ chỉnh";

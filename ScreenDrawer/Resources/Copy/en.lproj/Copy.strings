@@ -55,12 +55,14 @@
 "renderable.type.arrow" = "Arrow";
 "renderable.type.rectangle" = "Rectangle";
 "renderable.type.circle" = "Circle";
+"renderable.type.highlighter" = "Highlighter";
 
 "toolbar.shape.arrow" = "Arrow (A)";
 "toolbar.shape.line" = "Line (L)";
 "toolbar.shape.rect" = "Rectangle (R)";
 "toolbar.shape.circle" = "Circle (C)";
 "toolbar.shape.text" = "Text (T)";
+"toolbar.shape.highlighter" = "Highlighter (H)";
 "toolbar.action.screenshot" = "Select screenshot area (⌥-click: select a new area)";
 "toolbar.action.editBrush" = "Brush size";
 "toolbar.action.pickerColor" = "Custom color";

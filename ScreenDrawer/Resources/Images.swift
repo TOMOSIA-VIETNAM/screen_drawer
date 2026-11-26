@@ -9,6 +9,7 @@ enum Image {
         static let rectangle = #imageLiteral(resourceName: "iconRectangle")
         static let circle = #imageLiteral(resourceName: "iconCircle")
         static let text = #imageLiteral(resourceName: "iconText")
+        static let highlighter = #imageLiteral(resourceName: "iconHighlighter")
         static let screenshoot = #imageLiteral(resourceName: "iconScreenShot")
         static let pickerColor = #imageLiteral(resourceName: "iconPickerColor")
         static let editBrush = #imageLiteral(resourceName: "iconEditBrush")

@@ -122,6 +122,22 @@ final class DrawingViewModelTests: XCTestCase {
         XCTAssertEqual(line?.lineWidth, 4)
     }
 
+    func test_mouseDown_highlighter_createsWideTranslucentStroke() {
+        attachView()
+        model.selectedColor = .yellow
+        model.brushWidth = 8
+        model.selectedShape = .highlighter
+
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+
+        let line = model.drawings.value.first as? RenderableLine
+        XCTAssertEqual(line?.isHighlighter, true)
+        XCTAssertEqual(line?.isArrow, false)
+        XCTAssertNil(line?.fillColor)
+        XCTAssertEqual(line?.strokeColor, NSColor.yellow.withAlphaComponent(RenderableLine.Metrics.highlighterAlpha))
+        XCTAssertEqual(line?.lineWidth, 24)
+    }
+
     func test_mouseDown_rect_createsTranslucentRect() {
         attachView()
         model.selectedColor = .green

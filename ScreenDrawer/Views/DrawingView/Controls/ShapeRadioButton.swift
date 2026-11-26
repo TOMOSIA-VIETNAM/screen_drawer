@@ -13,6 +13,7 @@ final class ShapeRadioButton: IconRadioButton<DrawingViewModel.Shape> {
         case .rect: toolTip = Copy("toolbar.shape.rect")
         case .circle: toolTip = Copy("toolbar.shape.circle")
         case .text: toolTip = Copy("toolbar.shape.text")
+        case .highlighter: toolTip = Copy("toolbar.shape.highlighter")
         }
     }
 
@@ -24,6 +25,7 @@ final class ShapeRadioButton: IconRadioButton<DrawingViewModel.Shape> {
             case .rect: imageView.image = Image.Shape.rectangle
             case .circle: imageView.image = Image.Shape.circle
             case .text: imageView.image = Image.Shape.text
+            case .highlighter: imageView.image = Image.Shape.highlighter
             }
         } else {
             switch representedItem {
@@ -32,6 +34,7 @@ final class ShapeRadioButton: IconRadioButton<DrawingViewModel.Shape> {
             case .rect: imageView.image = Image.Shape.rectangle
             case .circle: imageView.image = Image.Shape.circle
             case .text: imageView.image = Image.Shape.text
+            case .highlighter: imageView.image = Image.Shape.highlighter
             }
         }
     }

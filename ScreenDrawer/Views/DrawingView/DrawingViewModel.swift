@@ -23,7 +23,7 @@ final class DrawingViewModel: Watcher {
     }
 
     enum Shape {
-        case arrow, line, rect, circle, text
+        case arrow, line, rect, circle, text, highlighter
     }
 
     /// The app-wide events the view model reacts to. Injectable so tests can send them without
@@ -167,6 +167,7 @@ final class DrawingViewModel: Watcher {
         case KeyCodes.charR: shapePressed(2)
         case KeyCodes.charC: shapePressed(3)
         case KeyCodes.charT: shapePressed(4)
+        case KeyCodes.charH: shapePressed(5)
         case KeyCodes.escape: escapePressed()
         case KeyCodes.backspace: backspacePressed()
         case KeyCodes.space: spacePressed(isPressed: true)
@@ -255,6 +256,11 @@ extension DrawingViewModel {
             shape?.fillColor = selectedColor
             shape?.strokeColor = selectedColor
             shape?.lineWidth = brushWidth
+        case .highlighter:
+            shape = RenderableLine(origin: point, isArrow: false, isHighlighter: true)
+            shape?.fillColor = nil
+            shape?.strokeColor = selectedColor.withAlphaComponent(RenderableLine.Metrics.highlighterAlpha)
+            shape?.lineWidth = max(brushWidth * RenderableLine.Metrics.highlighterWidthFactor, RenderableLine.Metrics.highlighterMinWidth)
         case .rect:
             shape = RenderableRect(origin: point)
             shape?.strokeColor = selectedColor
