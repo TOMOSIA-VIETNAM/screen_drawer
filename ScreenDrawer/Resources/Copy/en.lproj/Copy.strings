@@ -94,7 +94,9 @@
 "statusMenu.preferences" = "Preferences";
 "statusMenu.quit" = "Quit Screen Draw";
 
-"sidebar.settings" = "Settings";
+"sidebar.general" = "General";
+"sidebar.drawing" = "Drawing";
+"sidebar.shortcuts" = "Shortcuts";
 "sidebar.about" = "About";
 "sidebar.close" = "Close";
 

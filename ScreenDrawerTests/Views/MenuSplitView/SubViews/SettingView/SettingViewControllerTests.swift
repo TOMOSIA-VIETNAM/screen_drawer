@@ -30,8 +30,8 @@ final class SettingViewControllerTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeLoaded() -> SettingViewController {
-        let controller = SettingViewController()
+    private func makeLoaded(_ page: SettingViewController.Page = .general) -> SettingViewController {
+        let controller = SettingViewController(page: page)
         controller.saveFolder = saveFolder
         controller.defaultColorChanged = colorChanged
         controller.shortcuts = shortcutsFixture.shortcuts
@@ -86,24 +86,50 @@ final class SettingViewControllerTests: XCTestCase {
     // MARK: - Defaults
 
     func test_collaborators_defaultToLiveApp() {
-        let controller = SettingViewController()
+        let controller = SettingViewController(page: .general)
         XCTAssertTrue(controller.saveFolder === Screenshotter.shared)
         XCTAssertTrue(controller.defaultColorChanged === NotificationCenter.defaultColorChanged)
         XCTAssertTrue(controller.shortcuts === GlobalShortcuts.shared)
         XCTAssertLessThan(abs(controller.now().timeIntervalSinceNow), 5)
     }
 
-    func test_loadView_isPreferencesPanelWithSectionTitles() {
-        let controller = makeLoaded()
-        let box = controller.view as? NSBox
+    /// The text each page shows, by page
+    private let pageStrings: [SettingViewController.Page: [String]] = [
+        .general: ["settings.saveFolder", "settings.filenamePrefix"],
+        .drawing: ["settings.defaultColor", "settings.defaultColor.info", "settings.defaultTextFont", "settings.defaultTextFont.info",
+                   "settings.defaultTextSize", "settings.defaultTextSize.info"],
+        .shortcuts: ["settings.shortcuts", "settings.shortcuts.info", "settings.shortcuts.toggleApp", "settings.shortcuts.record"],
+    ]
+
+    func test_loadView_isPreferencesPanel() {
+        let box = makeLoaded().view as? NSBox
         XCTAssertEqual(box?.boxType, .custom)
         XCTAssertEqual(box?.appearance?.name, .aqua)
         XCTAssertEqual(box?.borderColor, .gridColor)
-        let strings = textFields(controller).map { $0.stringValue }
-        ["settings.saveFolder", "settings.filenamePrefix", "settings.defaultColor", "settings.defaultColor.info",
-         "settings.defaultTextFont", "settings.defaultTextFont.info", "settings.defaultTextSize", "settings.defaultTextSize.info",
-         "settings.shortcuts", "settings.shortcuts.info", "settings.shortcuts.toggleApp", "settings.shortcuts.record"]
-            .forEach { XCTAssertTrue(strings.contains(Copy($0)), $0) }
+    }
+
+    func test_eachPage_showsItsOwnSectionsOnly() {
+        for page in SettingViewController.Page.allCases {
+            let strings = textFields(makeLoaded(page)).map { $0.stringValue }
+            for (other, keys) in pageStrings {
+                keys.forEach { XCTAssertEqual(strings.contains(Copy($0)), other == page, "\($0) on \(page)") }
+            }
+        }
+    }
+
+    func test_pages_fitThePanelWithoutScrolling() throws {
+        for page in SettingViewController.Page.allCases {
+            let controller = makeLoaded(page)
+            let scrollView = try XCTUnwrap(fDescendants(of: controller.view, NSScrollView.self).first)
+            // The size the sidebar's content pane gives a page
+            controller.view.setFrameSize(NSSize(width: 350, height: 560))
+            controller.view.layoutSubtreeIfNeeded()
+
+            let document = try XCTUnwrap(scrollView.documentView)
+            XCTAssertLessThanOrEqual(document.frame.height, 560, "\(page)")
+            XCTAssertEqual(document.frame.width, scrollView.contentView.frame.width, accuracy: 0.5, "\(page)")
+            withExtendedLifetime(controller) {}
+        }
     }
 
     // MARK: - Save folder
@@ -172,14 +198,14 @@ final class SettingViewControllerTests: XCTestCase {
     // MARK: - Default colour
 
     func test_defaultColor_unset_selectsNothingAndSendsNothing() throws {
-        let group = try colorGroup(makeLoaded())
+        let group = try colorGroup(makeLoaded(.drawing))
         XCTAssertTrue(group.buttons.allSatisfy { $0.radioState == .normal })
         XCTAssertTrue(sentColors.isEmpty)
     }
 
     func test_defaultColor_stored_isSelectedWithoutBeingResent() throws {
         Persistence.defaultColorIndex.value = 2
-        let group = try colorGroup(makeLoaded())
+        let group = try colorGroup(makeLoaded(.drawing))
         XCTAssertEqual(group.buttons[2].radioState, .selected)
         XCTAssertEqual(group.selectedItem.value, Constants.colors[2].color)
         XCTAssertTrue(sentColors.isEmpty)
@@ -187,12 +213,12 @@ final class SettingViewControllerTests: XCTestCase {
 
     func test_defaultColor_storedOutOfRange_isIgnored() throws {
         Persistence.defaultColorIndex.value = Constants.colors.count
-        let group = try colorGroup(makeLoaded())
+        let group = try colorGroup(makeLoaded(.drawing))
         XCTAssertTrue(group.buttons.allSatisfy { $0.radioState == .normal })
     }
 
     func test_colorButtons_areLabelledWithColourNames() throws {
-        let group = try colorGroup(makeLoaded())
+        let group = try colorGroup(makeLoaded(.drawing))
         XCTAssertEqual(group.buttons.count, Constants.colors.count)
         zip(group.buttons, Constants.colors).forEach { button, color in
             XCTAssertEqual(button.toolTip, Copy(color.name))
@@ -201,7 +227,7 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     func test_pickingColor_savesAndAnnouncesIt() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.drawing)
         let group = try colorGroup(controller)
         group.select(item: 3)
         XCTAssertEqual(Persistence.defaultColorIndex.value, 3)
@@ -210,7 +236,7 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     func test_unknownColor_isIgnored() throws {
-        let group = try colorGroup(makeLoaded())
+        let group = try colorGroup(makeLoaded(.drawing))
         group.selectedItem.value = NSColor(red: 0.123, green: 0.456, blue: 0.789, alpha: 1)
         XCTAssertNil(Persistence.defaultColorIndex.value)
         XCTAssertTrue(sentColors.isEmpty)
@@ -220,19 +246,19 @@ final class SettingViewControllerTests: XCTestCase {
 
     func test_fontPopUp_listsFamiliesAndSelectsPreferred() throws {
         Persistence.defaultTextFont.value = FontFamily.lato.fontFamily
-        let popUp = try fontPopUp(makeLoaded())
+        let popUp = try fontPopUp(makeLoaded(.drawing))
         XCTAssertEqual(popUp.itemTitles, FontFamily.allCases.map { $0.fontName })
         XCTAssertEqual(popUp.indexOfSelectedItem, FontFamily.allCases.firstIndex(of: .lato))
         XCTAssertEqual(popUp.accessibilityLabel(), Copy("settings.defaultTextFont"))
     }
 
     func test_fontPopUp_unset_selectsDefaultFamily() throws {
-        let popUp = try fontPopUp(makeLoaded())
+        let popUp = try fontPopUp(makeLoaded(.drawing))
         XCTAssertEqual(popUp.indexOfSelectedItem, FontFamily.allCases.firstIndex(of: Constants.defaultFontFamily))
     }
 
     func test_choosingFont_savesFamily() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.drawing)
         let popUp = try fontPopUp(controller)
         popUp.selectItem(at: 0)
         try trigger(popUp)
@@ -242,18 +268,18 @@ final class SettingViewControllerTests: XCTestCase {
 
     func test_sizePopUp_selectsStoredSize() throws {
         Persistence.defaultTextSize.value = 50
-        let popUp = try sizePopUp(makeLoaded())
+        let popUp = try sizePopUp(makeLoaded(.drawing))
         XCTAssertEqual(popUp.itemTitles, Constants.textSizes.map { "\($0)" })
         XCTAssertEqual(popUp.indexOfSelectedItem, Constants.textSizes.firstIndex(of: 50))
     }
 
     func test_sizePopUp_sizeNotInList_selectsFirst() throws {
         Persistence.defaultTextSize.value = 33
-        XCTAssertEqual(try sizePopUp(makeLoaded()).indexOfSelectedItem, 0)
+        XCTAssertEqual(try sizePopUp(makeLoaded(.drawing)).indexOfSelectedItem, 0)
     }
 
     func test_choosingSize_savesIt() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.drawing)
         let popUp = try sizePopUp(controller)
         popUp.selectItem(at: 3)
         try trigger(popUp)
@@ -271,14 +297,14 @@ final class SettingViewControllerTests: XCTestCase {
 
     func test_shortcuts_showCurrentCombinations_labelledByAction() {
         shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .record)
-        let recorders = recorders(makeLoaded())
+        let recorders = recorders(makeLoaded(.shortcuts))
         XCTAssertEqual(recorders.map(\.title), ["⌥⇥", "⌃⌥X", "⌥P"])
         XCTAssertEqual(recorders.map { $0.accessibilityLabel() }, [Copy("settings.shortcuts.toggleApp"), Copy("settings.shortcuts.record"),
                                                                     Copy("settings.shortcuts.passThrough")])
     }
 
     func test_recordingNewShortcut_savesAndShowsIt() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.shortcuts)
         let recorder = try XCTUnwrap(recorders(controller).first)
 
         recorder.recorded.send(gControlOptionX)
@@ -288,7 +314,7 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     func test_recordingTheOtherShortcutsCombination_isRefused() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.shortcuts)
         let recorder = try XCTUnwrap(recorders(controller).first)
 
         recorder.recorded.send(GlobalShortcuts.Action.record.defaultKeyCombo)
@@ -298,7 +324,7 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     func test_whileRecording_globalShortcutsArePaused() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.shortcuts)
         let recorder = try XCTUnwrap(recorders(controller).last)
 
         recorder.recordingChanged.send(true)
@@ -308,7 +334,7 @@ final class SettingViewControllerTests: XCTestCase {
     }
 
     func test_restoreDefaultsButton_resetsEveryShortcut() throws {
-        let controller = makeLoaded()
+        let controller = makeLoaded(.shortcuts)
         shortcutsFixture.shortcuts.setKeyCombo(gControlOptionX, for: .toggleApp)
         let button = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.shortcuts.restoreDefaults") })
 

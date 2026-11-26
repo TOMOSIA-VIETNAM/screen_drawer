@@ -54,7 +54,7 @@ final class SidebarViewControllerTests: XCTestCase {
             XCTAssertFalse(sut.outlineView(outline, isItemExpandable: item))
             XCTAssertEqual(sut.outlineView(outline, heightOfRowByItem: item), 22)
         }
-        XCTAssertEqual(outline.numberOfRows, 3)
+        XCTAssertEqual(outline.numberOfRows, SidebarMenu.allCases.count)
     }
 
     func test_viewFor_menuItem_showsTitleAndIcon() throws {
@@ -76,12 +76,13 @@ final class SidebarViewControllerTests: XCTestCase {
     }
 
     func test_selectingRow_tellsDelegateAndColoursOnlyThatRow() {
-        outline.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+        let aboutRow = SidebarMenu.allCases.firstIndex(of: .about)!
+        outline.selectRowIndexes(IndexSet(integer: aboutRow), byExtendingSelection: false)
 
         XCTAssertEqual(spy.received, [.about])
-        XCTAssertEqual(rowColour(1), sut.rowBackgroundColor)
-        XCTAssertEqual(rowColour(0), .clear)
-        XCTAssertEqual(rowColour(2), .clear)
+        for row in 0 ..< SidebarMenu.allCases.count {
+            XCTAssertEqual(rowColour(row), row == aboutRow ? sut.rowBackgroundColor : .clear, "row \(row)")
+        }
     }
 
     func test_selectionDidChange_fromOtherObject_isIgnored() {

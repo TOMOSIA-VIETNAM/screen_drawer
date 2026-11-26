@@ -2,16 +2,32 @@ import Cocoa
 
 enum SidebarMenu: String, CaseIterable {
 //    case premium = "Premium"
-    case settings = "Settings"
+    case general = "General"
+    case drawing = "Drawing"
+    case shortcuts = "Shortcuts"
     case about = "About"
     case close = "Close"
+
+    /// The settings page this item shows, `nil` for the items that are not settings
+    var settingPage: SettingViewController.Page? {
+        switch self {
+        case .general: return .general
+        case .drawing: return .drawing
+        case .shortcuts: return .shortcuts
+        case .about, .close: return nil
+        }
+    }
 
     // MARK: Item Title
 
     var title: String {
         switch self {
-        case .settings:
-            return Copy("sidebar.settings")
+        case .general:
+            return Copy("sidebar.general")
+        case .drawing:
+            return Copy("sidebar.drawing")
+        case .shortcuts:
+            return Copy("sidebar.shortcuts")
         case .about:
             return Copy("sidebar.about")
         case .close:
@@ -25,8 +41,12 @@ enum SidebarMenu: String, CaseIterable {
         switch self {
 //        case .premium:
 //            return NSImage(named: "iconLock")!
-        case .settings:
+        case .general:
             return NSImage(named: "iconSettings")!
+        case .drawing:
+            return NSImage(named: "iconDrawing")!
+        case .shortcuts:
+            return NSImage(named: "iconShortcuts")!
         case .about:
             return NSImage(named: "iconAbout")!
         case .close:

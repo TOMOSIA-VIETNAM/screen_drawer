@@ -5,7 +5,9 @@ class MenuSplitViewController: NSSplitViewController {
     let closeRequested: Handler<Void> = .init()
 
     private let premiumVC = PremiumViewController()
-    private let settingVC = SettingViewController()
+    /// One page per settings item in the sidebar, created on first use
+    private lazy var settingVCs: [SettingViewController.Page: SettingViewController] = Dictionary(
+        uniqueKeysWithValues: SettingViewController.Page.allCases.map { ($0, SettingViewController(page: $0)) })
     private let aboutVC = AboutViewController()
     private var sideBarVC: SidebarViewController!
 
@@ -22,7 +24,7 @@ class MenuSplitViewController: NSSplitViewController {
             sideBarVC.delegate = self
             let sidebarItem = NSSplitViewItem(viewController: sideBarVC)
             addSplitViewItem(sidebarItem)
-            updateContent(.settings)
+            updateContent(.general)
         }
     }
 
@@ -32,12 +34,13 @@ class MenuSplitViewController: NSSplitViewController {
             switch value {
 //            case .premium:
 //                return NSSplitViewItem(viewController: self.premiumVC)
-            case .settings:
-                return NSSplitViewItem(viewController: self.settingVC)
+            case .general, .drawing, .shortcuts:
+                guard let page = value.settingPage, let settingVC = self.settingVCs[page] else { return nil }
+                return NSSplitViewItem(viewController: settingVC)
             case .about:
                 return NSSplitViewItem(viewController: self.aboutVC)
             case .close:
-                updateContent(.settings)
+                updateContent(.general)
                 self.sideBarVC.sidebar.selectRowIndexes(.init(integer: 0),
                                                         byExtendingSelection: false)
                 self.closeRequested.send(())

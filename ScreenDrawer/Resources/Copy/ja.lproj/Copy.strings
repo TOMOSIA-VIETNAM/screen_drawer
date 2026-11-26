@@ -69,7 +69,9 @@
 "statusMenu.preferences" = "環境設定";
 "statusMenu.quit" = "Screen Draw を終了";
 
-"sidebar.settings" = "設定";
+"sidebar.general" = "一般";
+"sidebar.drawing" = "描画";
+"sidebar.shortcuts" = "ショートカット";
 "sidebar.about" = "このアプリについて";
 "sidebar.close" = "閉じる";
 
