@@ -333,10 +333,24 @@ final class DrawingView: NSView, Watcher {
         displaySplitMenuView(true)
     }
 
+    /// Draws `drawing` as one picture at its opacity, so overlapping parts (a stroke and its arrow head) do not show through each other
+    private func renderWithOpacity(_ drawing: Renderable) {
+        guard drawing.opacity < 1, let context = NSGraphicsContext.current?.cgContext else {
+            drawing.render()
+            return
+        }
+        context.saveGState()
+        context.setAlpha(max(drawing.opacity, 0))
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        drawing.render()
+        context.endTransparencyLayer()
+        context.restoreGState()
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         drawings.forEach {
-            $0.render()
+            renderWithOpacity($0)
             if $0 is RenderableText {
                 let renderText = ($0 as? RenderableText)
                 renderText?.didBeginEditing = { [weak self] in

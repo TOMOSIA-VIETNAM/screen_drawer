@@ -95,6 +95,10 @@
 "settings.autoNumber" = "自動ナンバリング";
 "settings.autoNumber.info" = "新しい図形の始点に番号バッジ（1、2、3…）を付けます。すべて消去すると 1 から数え直します。";
 "settings.autoNumber.enable" = "すべての図形に番号を付ける";
+"settings.fadeOut" = "自動フェードアウト";
+"settings.fadeOut.info" = "図形は一定時間後に自然に消えます（レーザーポインターのように）。テキストとぼかしは残ります。";
+"settings.fadeOut.enable" = "図形を自動でフェードアウトする";
+"settings.fadeOut.seconds" = "フェード開始までの秒数";
 "settings.shortcuts" = "グローバルショートカット";
 "settings.shortcuts.info" = "どのアプリでも使えます。クリックして、⌥ または ⌃ を含む新しい組み合わせを押してください（Esc で取消）。";
 "settings.shortcuts.toggleApp" = "Screen Draw を表示／非表示";

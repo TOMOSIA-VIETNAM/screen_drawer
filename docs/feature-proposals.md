@@ -12,7 +12,7 @@ Bổ sung cho `feature-review.md`. Danh sách xếp theo giá trị/công sức,
 2. **Đánh số bước (①②③)** — đã triển khai dưới dạng tuỳ chọn trong Settings (Auto Numbering): khi bật, mỗi hình vẽ mới tự gắn badge số tăng dần ở điểm bắt đầu, phù hợp tài liệu hướng dẫn và báo bug. Đếm lại từ 1 khi xoá hết nét vẽ.
 3. **Làm mờ/pixelate vùng** — đã triển khai (phím `B`): che thông tin nhạy cảm trước khi chụp. Dùng `CIFilter` trên vùng chữ nhật.
 4. **Redo (⌘⇧Z)**: kiểm tra undo manager đã hỗ trợ redo chưa; thường chỉ thiếu keybinding.
-5. **Nét tự mờ dần (fade-out ink)**: nét vẽ biến mất sau N giây, hợp khi thuyết trình. Kết hợp được với click xuyên (⌥P).
+5. **Nét tự mờ dần (fade-out ink)** — đã triển khai dưới dạng tuỳ chọn trong Settings (Fade Out Ink): hình vẽ tự mờ dần rồi biến mất sau 2–30 giây, hợp khi thuyết trình; chữ và vùng làm mờ không bị ảnh hưởng. Kết hợp được với click xuyên (⌥P).
 
 ## Ưu tiên vừa
 

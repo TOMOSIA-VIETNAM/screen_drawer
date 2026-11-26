@@ -83,6 +83,24 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         return checkbox
     }()
 
+    private lazy var fadeOutCheckbox: NSButton = {
+        let checkbox = NSButton(checkboxWithTitle: Copy("settings.fadeOut.enable"), target: self, action: #selector(didToggleFadeOut))
+        checkbox.state = Persistence.fadeOutInk.value == true ? .on : .off
+        checkbox.setAccessibilityLabel(Copy("settings.fadeOut"))
+        return checkbox
+    }()
+
+    private lazy var fadeOutSecondsPopUp: NSPopUpButton = {
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        popUp.addItems(withTitles: Constants.fadeOutSeconds.map { "\($0) s" })
+        popUp.selectItem(at: Constants.fadeOutSeconds.firstIndex(of: Persistence.preferredFadeOutSeconds) ?? 0)
+        popUp.isEnabled = Persistence.fadeOutInk.value == true
+        popUp.target = self
+        popUp.action = #selector(didChangeFadeOutSeconds)
+        popUp.setAccessibilityLabel(Copy("settings.fadeOut.seconds"))
+        return popUp
+    }()
+
     private var shortcutRecorders: [GlobalShortcuts.Action: ShortcutRecorder] = [:]
 
     private lazy var restoreShortcutsButton = NSButton(title: Copy("settings.shortcuts.restoreDefaults"), target: self, action: #selector(didClickRestoreShortcuts))
@@ -120,6 +138,7 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
             addDefaultTextSizeSection(to: stack)
         case .effects:
             addAutoNumberSection(to: stack)
+            addFadeOutSection(to: stack)
         case .shortcuts:
             addShortcutsSection(to: stack)
         }
@@ -228,6 +247,14 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         stack.setCustomSpacing(24, after: autoNumberCheckbox)
     }
 
+    private func addFadeOutSection(to stack: NSStackView) {
+        stack.addArrangedSubview(title(Copy("settings.fadeOut")))
+        stack.addArrangedSubview(caption(Copy("settings.fadeOut.info")))
+        stack.addArrangedSubview(fadeOutCheckbox)
+        stack.addArrangedSubview(fadeOutSecondsPopUp)
+        stack.setCustomSpacing(24, after: fadeOutSecondsPopUp)
+    }
+
     private func addShortcutsSection(to stack: NSStackView) {
         stack.addArrangedSubview(title(Copy("settings.shortcuts")))
         stack.addArrangedSubview(caption(Copy("settings.shortcuts.info")))
@@ -329,6 +356,16 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
 
     @objc private func didToggleAutoNumber() {
         Persistence.autoNumberSteps.value = autoNumberCheckbox.state == .on
+    }
+
+    @objc private func didToggleFadeOut() {
+        let isOn = fadeOutCheckbox.state == .on
+        Persistence.fadeOutInk.value = isOn
+        fadeOutSecondsPopUp.isEnabled = isOn
+    }
+
+    @objc private func didChangeFadeOutSeconds() {
+        Persistence.fadeOutSeconds.value = Constants.fadeOutSeconds[fadeOutSecondsPopUp.indexOfSelectedItem]
     }
 
     @objc private func didChangeTextSize() {

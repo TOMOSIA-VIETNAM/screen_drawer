@@ -60,18 +60,21 @@ final class DrawingViewModel: Watcher {
     private let screenRecorder: ScreenRecording
     private let screenshotter: ScreenCapturing
     private let captureBackdrop: SystemScreenCapture.CaptureImage
+    private let schedule: (TimeInterval, @escaping () -> Void) -> Void
 
     init(undoManager: UndoManager = .init(),
          cache: Cache<NSScreen, [Renderable]> = .init(),
          screenRecorder: ScreenRecording = ScreenRecorder.shared,
          screenshotter: ScreenCapturing = Screenshotter.shared,
          captureBackdrop: @escaping SystemScreenCapture.CaptureImage = SystemScreenCapture.captureBackdrop,
+         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + $0, execute: $1) },
          events: Events = Events()) {
         self.undoManager = undoManager
         self.cache = cache
         self.screenRecorder = screenRecorder
         self.screenshotter = screenshotter
         self.captureBackdrop = captureBackdrop
+        self.schedule = schedule
 
         events.saveRequested += weak(Function.screenshotRequested)
         events.copyRequested += weak(Function.copyScreenshotRequested)
@@ -148,8 +151,13 @@ final class DrawingViewModel: Watcher {
         // This stops random clicks from appearing in the Undo stack
         if let count = drawingInProgress?.path.elementCount, count < 2 {
             undoManager.undo()
-        } else if let blur = drawingInProgress as? RenderableBlur {
-            fillBackdrop(of: blur)
+        } else {
+            if let blur = drawingInProgress as? RenderableBlur {
+                fillBackdrop(of: blur)
+            }
+            if let drawing = drawingInProgress {
+                scheduleFadeOut(of: drawing)
+            }
         }
         drawingInProgress = nil
     }
@@ -246,6 +254,38 @@ extension DrawingViewModel {
 
     func spacePressed(isPressed: Bool) {
         enableTranslation = isPressed
+    }
+
+    /// With fade-out ink on, `drawing` waits the chosen time, fades over about half a second, then goes away.
+    /// Text is left alone (it is edited in place) and so is a blur, which exists to keep something hidden.
+    private func scheduleFadeOut(of drawing: Renderable) {
+        guard Persistence.fadeOutInk.value == true, !(drawing is RenderableText), !(drawing is RenderableBlur) else { return }
+        schedule(TimeInterval(Persistence.preferredFadeOutSeconds)) { [weak self, weak drawing] in
+            self?.fade(drawing, step: 1)
+        }
+    }
+
+    private static let fadeSteps = 10
+    private static let fadeStepDuration: TimeInterval = 0.05
+
+    private func fade(_ drawing: Renderable?, step: Int) {
+        // Cleared, undone or removed in the meantime: nothing left to fade
+        guard let drawing = drawing, drawings.value.contains(where: { $0 === drawing }) else { return }
+
+        if step > DrawingViewModel.fadeSteps {
+            // Not an undoable action: the drawing just expires
+            drawings.value.removeAll(where: { $0 === drawing })
+            if drawing === drawingResizing.value {
+                clearDrawingResizing()
+            }
+            return
+        }
+
+        drawing.opacity = 1 - CGFloat(step) / CGFloat(DrawingViewModel.fadeSteps)
+        drawings.update()
+        schedule(DrawingViewModel.fadeStepDuration) { [weak self, weak drawing] in
+            self?.fade(drawing, step: step + 1)
+        }
     }
 
     /// Captures the screen under `blur` (without Screen Draw's own windows), pixelates it and hands it to the drawing

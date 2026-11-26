@@ -95,6 +95,10 @@
 "settings.autoNumber" = "自动编号";
 "settings.autoNumber.info" = "新绘制的图形会在起点附近附加编号徽章（1、2、3…）。清除全部后重新从 1 开始。";
 "settings.autoNumber.enable" = "为每个图形编号";
+"settings.fadeOut" = "笔迹自动淡出";
+"settings.fadeOut.info" = "图形在一段时间后自动消失，类似激光笔。文字和模糊区域不受影响。";
+"settings.fadeOut.enable" = "自动淡出图形";
+"settings.fadeOut.seconds" = "淡出前等待（秒）";
 "settings.shortcuts" = "全局快捷键";
 "settings.shortcuts.info" = "在任何应用中都可使用。点击后按下包含 ⌥ 或 ⌃ 的新组合键（按 Esc 取消）。";
 "settings.shortcuts.toggleApp" = "显示/隐藏 Screen Draw";

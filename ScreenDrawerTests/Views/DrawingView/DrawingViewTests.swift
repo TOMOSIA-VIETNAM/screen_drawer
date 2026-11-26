@@ -562,6 +562,40 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertNotNil(text.didBeginEditing)
     }
 
+    /// Draws `line` through the canvas into a bitmap the size of the view and returns the strongest alpha along the line's middle
+    private func strokeAlpha(of line: RenderableLine) throws -> CGFloat {
+        view.redraw(renderables: [line])
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 800, pixelsHigh: 600, bitsPerSample: 8,
+                                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        view.draw(view.bounds)
+        NSGraphicsContext.restoreGraphicsState()
+        // The line runs at y = 300 from the bottom, i.e. around row 299 from the top
+        return try (298...301).map { try XCTUnwrap(rep.colorAt(x: 200, y: $0)).alphaComponent }.max() ?? 0
+    }
+
+    func test_draw_fadingDrawing_isPaintedAtItsOpacity() throws {
+        func makeLine(opacity: CGFloat) -> RenderableLine {
+            let line = RenderableLine(origin: CGPoint(x: 100, y: 300), isArrow: false)
+            line.mouseMoved(to: CGPoint(x: 200, y: 300))
+            line.mouseMoved(to: CGPoint(x: 300, y: 300))
+            line.strokeColor = .red
+            line.fillColor = nil
+            line.opacity = opacity
+            return line
+        }
+
+        let solid = try strokeAlpha(of: makeLine(opacity: 1))
+        let faded = try strokeAlpha(of: makeLine(opacity: 0.5))
+        let gone = try strokeAlpha(of: makeLine(opacity: 0))
+
+        XCTAssertEqual(solid, 1, accuracy: 0.02)
+        XCTAssertEqual(faded, 0.5, accuracy: 0.05)
+        XCTAssertEqual(gone, 0, accuracy: 0.01)
+    }
+
     func test_draw_rectAndCircle_becomeSubviews_lineDoesNot() {
         let rect = RenderableRect(origin: CGPoint(x: 10, y: 10))
         let circle = RenderableCircle(center: CGPoint(x: 50, y: 50))

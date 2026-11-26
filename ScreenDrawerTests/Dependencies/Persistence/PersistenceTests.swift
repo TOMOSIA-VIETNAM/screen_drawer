@@ -5,7 +5,8 @@ final class PersistenceTests: XCTestCase {
 
     private let keys = ["qd.screenshotBookmark", "qd.infoMessageHidden", "qd.lowerToolbarHidden",
                         "qd.lastSelectedColorIndex", "qd.lastSelectedShapeIndex", "qd.defaultColorIndex",
-                        "qd.defaultTextSize", "qd.filenamePrefix", "qd.defaultTextFont", "qd.lastSelectedArea"]
+                        "qd.defaultTextSize", "qd.filenamePrefix", "qd.defaultTextFont", "qd.lastSelectedArea",
+                        "qd.fadeOutInk", "qd.fadeOutSeconds"]
     private var sandbox: PersistenceSandbox!
     private let defaults = UserDefaults.standard
 
@@ -40,6 +41,25 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: "qd.filenamePrefix"), "Shot")
         XCTAssertEqual(defaults.string(forKey: "qd.defaultTextFont"), "Lato")
         XCTAssertEqual(defaults.string(forKey: "qd.lastSelectedArea"), "{{1, 2}, {3, 4}}")
+    }
+
+    func test_fadeOut_isStoredUnderItsQdKeys() {
+        Persistence.fadeOutInk.value = true
+        Persistence.fadeOutSeconds.value = 10
+
+        XCTAssertEqual(defaults.object(forKey: "qd.fadeOutInk") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "qd.fadeOutSeconds") as? Int, 10)
+    }
+
+    func test_preferredFadeOutSeconds_noValueOrUnknownValue_isDefault() {
+        XCTAssertEqual(Persistence.preferredFadeOutSeconds, Constants.defaultFadeOutSeconds)
+        Persistence.fadeOutSeconds.value = 7
+        XCTAssertEqual(Persistence.preferredFadeOutSeconds, Constants.defaultFadeOutSeconds)
+    }
+
+    func test_preferredFadeOutSeconds_chosen_isChosen() {
+        Persistence.fadeOutSeconds.value = 15
+        XCTAssertEqual(Persistence.preferredFadeOutSeconds, 15)
     }
 
     func test_preferredTextSize_noValue_isDefault() {
