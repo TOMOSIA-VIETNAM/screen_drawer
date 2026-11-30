@@ -15,6 +15,10 @@
 "settings.autoNumber" = "Auto Numbering";
 "settings.autoNumber.info" = "New drawings get a numbered badge (1, 2, 3...) at their start. Numbers restart after Clear All.";
 "settings.autoNumber.enable" = "Number every drawing";
+"settings.fadeOut" = "Fade Out Ink";
+"settings.fadeOut.info" = "Drawings disappear by themselves after a while, like a laser pointer. Text and blur stay.";
+"settings.fadeOut.enable" = "Fade drawings out automatically";
+"settings.fadeOut.seconds" = "Fade after (seconds)";
 "settings.shortcuts" = "Global Shortcuts";
 "settings.shortcuts.info" = "Work in any app. Click one, then press a new combination that includes ⌥ or ⌃ (Esc cancels).";
 "settings.shortcuts.toggleApp" = "Show/Hide Screen Draw";

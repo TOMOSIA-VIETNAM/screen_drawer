@@ -10,6 +10,8 @@ let dDrawingPersistenceKeys = [
     "qd.lowerToolbarHidden",
     "qd.lastSelectedArea",
     "qd.autoNumberSteps",
+    "qd.fadeOutInk",
+    "qd.fadeOutSeconds",
 ]
 
 func makeDKeyEvent(_ code: Int, _ flags: NSEvent.ModifierFlags = [], type: NSEvent.EventType = .keyDown, isRepeat: Bool = false) -> NSEvent {

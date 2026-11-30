@@ -9,6 +9,9 @@ class Renderable: NSView {
     /// Numbered badge attached to this drawing (see `Persistence.autoNumberSteps`). It travels with the drawing.
     var stepBadge: RenderableStep?
 
+    /// 1 is fully visible, 0 invisible; the canvas draws the whole drawing at this opacity (fade-out ink)
+    var opacity: CGFloat = 1
+
     // i.e. should this be rendered as if Shift were held down?
     var isModified = false
 

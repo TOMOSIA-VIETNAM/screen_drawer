@@ -12,7 +12,7 @@ final class SettingViewControllerTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        sandbox = PersistenceSandbox(keys: ["qd.filenamePrefix", "qd.defaultColorIndex", "qd.defaultTextFont", "qd.defaultTextSize", "qd.autoNumberSteps"])
+        sandbox = PersistenceSandbox(keys: ["qd.filenamePrefix", "qd.defaultColorIndex", "qd.defaultTextFont", "qd.defaultTextSize", "qd.autoNumberSteps", "qd.fadeOutInk", "qd.fadeOutSeconds"])
         saveFolder = FFakeSaveFolder()
         colorChanged = Handler<Int>()
         sentColors = []
@@ -98,7 +98,7 @@ final class SettingViewControllerTests: XCTestCase {
         .general: ["settings.saveFolder", "settings.filenamePrefix"],
         .drawing: ["settings.defaultColor", "settings.defaultColor.info", "settings.defaultTextFont", "settings.defaultTextFont.info",
                    "settings.defaultTextSize", "settings.defaultTextSize.info"],
-        .effects: ["settings.autoNumber", "settings.autoNumber.info"],
+        .effects: ["settings.autoNumber", "settings.autoNumber.info", "settings.fadeOut", "settings.fadeOut.info"],
         .shortcuts: ["settings.shortcuts", "settings.shortcuts.info", "settings.shortcuts.toggleApp", "settings.shortcuts.record"],
     ]
 
@@ -299,6 +299,51 @@ final class SettingViewControllerTests: XCTestCase {
         checkbox.state = .on
         try trigger(checkbox)
         XCTAssertEqual(Persistence.autoNumberSteps.value, true)
+        withExtendedLifetime(controller) {}
+    }
+
+    private func fadeOutControls(_ controller: SettingViewController) throws -> (NSButton, NSPopUpButton) {
+        let checkbox = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.fadeOut.enable") })
+        return (checkbox, try popUp(controller, itemCount: Constants.fadeOutSeconds.count))
+    }
+
+    func test_fadeOut_unset_isOffWithDefaultSecondsDisabled() throws {
+        let controller = makeLoaded(.effects)
+        let (checkbox, seconds) = try fadeOutControls(controller)
+        XCTAssertEqual(checkbox.state, .off)
+        XCTAssertFalse(seconds.isEnabled)
+        XCTAssertEqual(seconds.indexOfSelectedItem, Constants.fadeOutSeconds.firstIndex(of: Constants.defaultFadeOutSeconds))
+        withExtendedLifetime(controller) {}
+    }
+
+    func test_fadeOut_stored_isShown() throws {
+        Persistence.fadeOutInk.value = true
+        Persistence.fadeOutSeconds.value = 15
+        let controller = makeLoaded(.effects)
+        let (checkbox, seconds) = try fadeOutControls(controller)
+        XCTAssertEqual(checkbox.state, .on)
+        XCTAssertTrue(seconds.isEnabled)
+        XCTAssertEqual(seconds.titleOfSelectedItem, "15 s")
+        withExtendedLifetime(controller) {}
+    }
+
+    func test_fadeOut_toggleSavesAndEnablesSeconds_choosingSecondsSaves() throws {
+        let controller = makeLoaded(.effects)
+        let (checkbox, seconds) = try fadeOutControls(controller)
+
+        checkbox.state = .on
+        try trigger(checkbox)
+        XCTAssertEqual(Persistence.fadeOutInk.value, true)
+        XCTAssertTrue(seconds.isEnabled)
+
+        seconds.selectItem(at: 3)
+        try trigger(seconds)
+        XCTAssertEqual(Persistence.fadeOutSeconds.value, Constants.fadeOutSeconds[3])
+
+        checkbox.state = .off
+        try trigger(checkbox)
+        XCTAssertEqual(Persistence.fadeOutInk.value, false)
+        XCTAssertFalse(seconds.isEnabled)
         withExtendedLifetime(controller) {}
     }
 

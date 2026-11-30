@@ -11,6 +11,9 @@ enum Persistence {
     static var defaultColorIndex: Storable<Int> = "qd.defaultColorIndex"
     static var defaultTextSize: Storable<Int> = "qd.defaultTextSize"
     static var filenamePrefix: Storable<String> = "qd.filenamePrefix"
+    /// Drawings fade away by themselves `preferredFadeOutSeconds` after they are drawn
+    static var fadeOutInk: Storable<Bool> = "qd.fadeOutInk"
+    static var fadeOutSeconds: Storable<Int> = "qd.fadeOutSeconds"
     /// Every new drawing gets a numbered badge (1, 2, 3...) at its starting point
     static var autoNumberSteps: Storable<Bool> = "qd.autoNumberSteps"
     /// `FontFamily.fontFamily` of the font chosen in Preferences
@@ -19,6 +22,11 @@ enum Persistence {
     /// Size new text starts at: the one chosen in Preferences, else the built-in default
     static var preferredTextSize: Int {
         defaultTextSize.value ?? Constants.defaultFontSize
+    }
+
+    /// Seconds before a drawing fades: the one chosen in Preferences, else the built-in default
+    static var preferredFadeOutSeconds: Int {
+        fadeOutSeconds.value.flatMap { Constants.fadeOutSeconds.contains($0) ? $0 : nil } ?? Constants.defaultFadeOutSeconds
     }
 
     /// Name saved screenshots and recordings start with, before their date: the one chosen in Preferences, else the app's

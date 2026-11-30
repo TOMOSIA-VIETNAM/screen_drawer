@@ -95,6 +95,10 @@
 "settings.autoNumber" = "Đánh số tự động";
 "settings.autoNumber.info" = "Mỗi hình vẽ mới tự gắn badge số (1, 2, 3...) ở điểm bắt đầu. Số đếm lại từ 1 sau khi xoá hết.";
 "settings.autoNumber.enable" = "Đánh số mọi hình vẽ";
+"settings.fadeOut" = "Nét vẽ tự mờ dần";
+"settings.fadeOut.info" = "Hình vẽ tự biến mất sau một lúc, như bút laser. Chữ và vùng làm mờ không bị ảnh hưởng.";
+"settings.fadeOut.enable" = "Tự làm mờ dần và xoá hình vẽ";
+"settings.fadeOut.seconds" = "Bắt đầu mờ sau (giây)";
 "settings.shortcuts" = "Phím tắt toàn cục";
 "settings.shortcuts.info" = "Dùng được trong mọi app. Bấm vào một ô rồi nhấn tổ hợp mới có ⌥ hoặc ⌃ (Esc để huỷ).";
 "settings.shortcuts.toggleApp" = "Hiện/Ẩn Screen Draw";

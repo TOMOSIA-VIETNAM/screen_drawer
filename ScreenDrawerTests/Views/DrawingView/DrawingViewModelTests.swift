@@ -17,6 +17,13 @@ final class DrawingViewModelTests: XCTestCase {
     /// What the model asked the (fake) screen capture for, and the picture it gets back
     private var backdropRequests: [(display: CGDirectDisplayID, rect: CGRect?)] = []
     private var backdropImage: CGImage?
+    /// Work the model asked to run later, in order; tests run it by hand
+    private var scheduled: [(delay: TimeInterval, work: () -> Void)] = []
+
+    private func runScheduled() {
+        let next = scheduled.removeFirst()
+        next.work()
+    }
 
     override func setUp() {
         super.setUp()
@@ -28,6 +35,7 @@ final class DrawingViewModelTests: XCTestCase {
         events = DrawingViewModel.Events(saveRequested: .init(), copyRequested: .init(), recordRequested: .init(),
                                          defaultColorChanged: .init(), screenChanged: .init())
         backdropRequests = []
+        scheduled = []
         backdropImage = nil
         model = DrawingViewModel(undoManager: undo, cache: Cache(), screenRecorder: recorder,
                                  screenshotter: shooter,
@@ -35,6 +43,7 @@ final class DrawingViewModelTests: XCTestCase {
                                      self.backdropRequests.append((display, rect))
                                      completion(self.backdropImage)
                                  },
+                                 schedule: { [unowned self] delay, work in self.scheduled.append((delay, work)) },
                                  events: events)
         controller = makeDDrawingController()
     }
@@ -277,6 +286,90 @@ final class DrawingViewModelTests: XCTestCase {
         context.setFillColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         return context.makeImage()!
+    }
+
+    // MARK: - Fade-out ink
+
+    func test_fadeOut_off_schedulesNothing() {
+        attachView()
+        Persistence.fadeOutInk.value = false
+        draw(.line, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 80, y: 10))
+        XCTAssertTrue(scheduled.isEmpty)
+    }
+
+    func test_fadeOut_on_waitsChosenSecondsThenFadesAndRemovesTheDrawing() {
+        attachView()
+        Persistence.fadeOutInk.value = true
+        Persistence.fadeOutSeconds.value = 10
+        let line = draw(.line, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 80, y: 10))
+
+        XCTAssertEqual(scheduled.count, 1)
+        XCTAssertEqual(scheduled.first?.delay, 10)
+        XCTAssertEqual(line?.opacity, 1)
+
+        runScheduled()   // the wait is over: first fade step
+        XCTAssertEqual(try XCTUnwrap(line?.opacity), 0.9, accuracy: 0.001)
+        XCTAssertEqual(model.drawings.value.count, 1)
+
+        var lastOpacity = line?.opacity ?? 1
+        while !scheduled.isEmpty && model.drawings.value.count == 1 {
+            runScheduled()
+            if model.drawings.value.count == 1 {
+                XCTAssertLessThan(line?.opacity ?? 1, lastOpacity)
+                lastOpacity = line?.opacity ?? 1
+            }
+        }
+
+        XCTAssertTrue(model.drawings.value.isEmpty)
+        XCTAssertEqual(lastOpacity, 0, accuracy: 0.001)
+        XCTAssertTrue(scheduled.isEmpty)
+    }
+
+    func test_fadeOut_drawingClearedMeanwhile_stopsQuietly() {
+        attachView()
+        Persistence.fadeOutInk.value = true
+        draw(.line, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 80, y: 10))
+        step { model.clearDrawings() }
+
+        runScheduled()
+
+        XCTAssertTrue(scheduled.isEmpty, "nothing left to fade, so no further steps are scheduled")
+        XCTAssertTrue(model.drawings.value.isEmpty)
+    }
+
+    func test_fadeOut_expiry_isNotAnUndoStep() {
+        attachView()
+        Persistence.fadeOutInk.value = true
+        draw(.line, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 80, y: 10))
+        let undoCountBefore = undo.canUndo
+
+        while !scheduled.isEmpty { runScheduled() }
+
+        XCTAssertTrue(model.drawings.value.isEmpty)
+        XCTAssertEqual(undo.canUndo, undoCountBefore)
+        XCTAssertEqual(undo.undoActionName, Copy("drawing.undo.drawAction", Copy("renderable.type.line"), model.screenName))
+    }
+
+    func test_fadeOut_textAndBlur_neverFade() throws {
+        _ = try attachViewOnScreen()
+        Persistence.fadeOutInk.value = true
+        draw(.blur, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 90, y: 60))
+        XCTAssertTrue(scheduled.isEmpty)
+
+        model.selectedShape = .text
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+        model.mouseDragged(with: makeDMouseEvent(.leftMouseDragged, at: CGPoint(x: 50, y: 50)))
+        model.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 50, y: 50)))
+        XCTAssertTrue(scheduled.isEmpty)
+    }
+
+    func test_fadeOut_tinyClickUndone_schedulesNothing() {
+        attachView()
+        Persistence.fadeOutInk.value = true
+        model.selectedShape = .line
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 10, y: 10))) }
+        model.mouseUp(with: makeDMouseEvent(.leftMouseUp, at: CGPoint(x: 10, y: 10)))
+        XCTAssertTrue(scheduled.isEmpty)
     }
 
     func test_mouseDown_rect_createsTranslucentRect() {

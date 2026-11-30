@@ -17,5 +17,8 @@ struct Constants {
         (.systemBlue, "color.blue"),
         (.systemPurple, "color.purple"),
     ]
+    /// How long a drawing stays before it starts fading out (Preferences > Fade Out Ink)
+    static let fadeOutSeconds = [1, 2, 3, 5, 10, 15, 30]
+    static let defaultFadeOutSeconds = 5
     static let defaultFontFamily = FontFamily.sfProDisplay
 }
