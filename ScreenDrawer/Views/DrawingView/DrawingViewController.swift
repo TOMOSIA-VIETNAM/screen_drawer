@@ -159,7 +159,7 @@ private extension DrawingViewController {
             self.canvas.displaySliderBrushView(false)
             self.canvas.displaySplitMenuView(false)
             self.canvas.displayAreaDrawingView(false)
-            self.model.enableModification.value = selectedShape == .arrow
+            self.model.enableModification.value = selectedShape == .arrow || selectedShape == .highlighter
         }
     }
 

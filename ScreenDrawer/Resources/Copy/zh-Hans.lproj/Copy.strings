@@ -30,12 +30,14 @@
 "renderable.type.arrow" = "箭头";
 "renderable.type.rectangle" = "矩形";
 "renderable.type.circle" = "圆形";
+"renderable.type.highlighter" = "荧光笔";
 
 "toolbar.shape.arrow" = "箭头 (A)";
 "toolbar.shape.line" = "直线 (L)";
 "toolbar.shape.rect" = "矩形 (R)";
 "toolbar.shape.circle" = "圆形 (C)";
 "toolbar.shape.text" = "文字 (T)";
+"toolbar.shape.highlighter" = "荧光笔 (H)";
 "toolbar.action.screenshot" = "选择截图区域 (⌥-点按: 选择新区域)";
 "toolbar.action.editBrush" = "画笔大小";
 "toolbar.action.pickerColor" = "自定义颜色";

@@ -30,12 +30,14 @@
 "renderable.type.arrow" = "矢印";
 "renderable.type.rectangle" = "四角形";
 "renderable.type.circle" = "円";
+"renderable.type.highlighter" = "蛍光ペン";
 
 "toolbar.shape.arrow" = "矢印 (A)";
 "toolbar.shape.line" = "直線 (L)";
 "toolbar.shape.rect" = "四角形 (R)";
 "toolbar.shape.circle" = "円 (C)";
 "toolbar.shape.text" = "テキスト (T)";
+"toolbar.shape.highlighter" = "蛍光ペン (H)";
 "toolbar.action.screenshot" = "スクリーンショット範囲を選択 (⌥クリック: 新しい範囲を選択)";
 "toolbar.action.editBrush" = "ブラシサイズ";
 "toolbar.action.pickerColor" = "カスタムカラー";

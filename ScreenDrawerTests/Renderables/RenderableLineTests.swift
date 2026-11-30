@@ -41,6 +41,10 @@ final class RenderableLineTests: XCTestCase {
         XCTAssertEqual(RenderableLine(origin: .zero, isArrow: false).actionName, Copy("renderable.type.line"))
     }
 
+    func test_actionName_highlighter() {
+        XCTAssertEqual(RenderableLine(origin: .zero, isArrow: false, isHighlighter: true).actionName, Copy("renderable.type.highlighter"))
+    }
+
     // MARK: - mouseMoved
 
     func test_mouseMoved_arrow_addsStraightSegment() {

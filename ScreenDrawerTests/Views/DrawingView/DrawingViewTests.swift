@@ -61,7 +61,7 @@ final class DrawingViewTests: XCTestCase {
         XCTAssertEqual(view.colorsRadioGroup.buttons.map { $0.representedItem }, Constants.colors.map { $0.color })
         XCTAssertEqual(view.colorsRadioGroup.buttons.map { $0.toolTip },
                        (1...Constants.colors.count).map { Copy("toolbar.color.\($0)") })
-        XCTAssertEqual(view.shapesRadioGroup.buttons.map { $0.representedItem }, [.arrow, .line, .rect, .circle, .text])
+        XCTAssertEqual(view.shapesRadioGroup.buttons.map { $0.representedItem }, [.arrow, .line, .rect, .circle, .text, .highlighter])
         XCTAssertEqual(view.actionsRadioGroup.buttons.map { $0.representedItem }, [.screenshot, .editBrush, .pickerColor])
         XCTAssertEqual(Array(view.actionsRadioGroup.stack.arrangedSubviews.suffix(2)), [view.saveButton, view.recordButton] as [NSView])
         XCTAssertEqual(view.saveButton.representedItem, .save)

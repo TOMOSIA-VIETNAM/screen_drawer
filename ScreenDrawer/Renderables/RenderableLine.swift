@@ -3,9 +3,14 @@ import Cocoa
 final class RenderableLine: Renderable {
     enum Metrics {
         static let arrowRadius = 18.f
+        static let highlighterAlpha: CGFloat = 0.35
+        static let highlighterWidthFactor = 3.f
+        static let highlighterMinWidth = 16.f
     }
 
     let isArrow: Bool
+    /// A wide, translucent freehand stroke (Shift keeps it straight). Never an arrow.
+    let isHighlighter: Bool
     /// Every point the line passes through, in drawing order, starting at the mouse-down origin.
     /// Plain lines are rebuilt from them as a smooth curve; both kinds use them for hit testing and Shift.
     var interpolationPoints = [CGPoint]()
@@ -13,7 +18,9 @@ final class RenderableLine: Renderable {
     private(set) var arrowHead = NSBezierPath()
 
     override var actionName: String {
-        if isArrow {
+        if isHighlighter {
+            return Copy("renderable.type.highlighter")
+        } else if isArrow {
             return Copy("renderable.type.arrow")
         } else {
             return Copy("renderable.type.line")
@@ -22,9 +29,10 @@ final class RenderableLine: Renderable {
 
     override var autoRespondsToFill: Bool { false }
 
-    required init(origin: CGPoint, isArrow: Bool) {
+    required init(origin: CGPoint, isArrow: Bool, isHighlighter: Bool = false) {
         interpolationPoints = [origin]
         self.isArrow = isArrow
+        self.isHighlighter = isHighlighter
         let newPath = NSBezierPath()
         newPath.move(to: origin)
         super.init(path: newPath)

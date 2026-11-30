@@ -20,6 +20,7 @@ enum KeyCodes {
     static let charR = kVK_ANSI_R
     static let charC = kVK_ANSI_C
     static let charT = kVK_ANSI_T
+    static let charH = kVK_ANSI_H
 
 //    case line = "l"
 //    case arrow = "a"
@@ -41,6 +42,7 @@ enum KeyCodes {
         KeyCodes.charR,
         KeyCodes.charC,
         KeyCodes.charT,
+        KeyCodes.charH,
     ]
 
 }
