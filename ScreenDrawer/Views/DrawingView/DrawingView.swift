@@ -21,6 +21,7 @@ final class DrawingView: NSView, Watcher {
         ShapeRadioButton(item: .circle),
         ShapeRadioButton(item: .text),
         ShapeRadioButton(item: .highlighter),
+        ShapeRadioButton(item: .blur),
     ])
 
     let actionsRadioGroup = RadioButtonGroup<DrawingViewModel.Action, ActionRadioButton>(options: [

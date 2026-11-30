@@ -31,6 +31,7 @@
 "renderable.type.rectangle" = "Hình chữ nhật";
 "renderable.type.circle" = "Hình tròn";
 "renderable.type.highlighter" = "Bút dạ quang";
+"renderable.type.blur" = "Làm mờ";
 "renderable.type.step" = "Số thứ tự";
 
 "toolbar.shape.arrow" = "Mũi tên (A)";
@@ -39,6 +40,7 @@
 "toolbar.shape.circle" = "Hình tròn (C)";
 "toolbar.shape.text" = "Chữ (T)";
 "toolbar.shape.highlighter" = "Bút dạ quang (H)";
+"toolbar.shape.blur" = "Làm mờ (B)";
 "toolbar.action.screenshot" = "Chọn vùng chụp màn hình (⌥-click: chọn vùng mới)";
 "toolbar.action.editBrush" = "Cỡ nét vẽ";
 "toolbar.action.pickerColor" = "Màu tuỳ chỉnh";

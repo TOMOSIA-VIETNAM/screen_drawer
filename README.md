@@ -31,6 +31,7 @@ Dự án là bản fork của [QuickDraw](https://github.com/Jugale/quickdraw) (
 | `R` | Hình chữ nhật (giữ `Shift` để vẽ hình vuông) |
 | `C` | Hình tròn (giữ `Shift` để vẽ hình tròn đều) |
 | `T` | Chữ |
+| `B` | Làm mờ vùng: kéo một khung, vùng màn hình bên dưới bị pixelate để che thông tin nhạy cảm (hình chụp lại tại thời điểm vẽ) |
 | `H` | Bút dạ quang: nét tô bán trong suốt, to hơn nét thường (giữ `Shift` để tô thẳng) |
 | `Space` | Giữ khi đang vẽ để di chuyển hình |
 | `⌫` | Xoá nét vẽ trước đó |

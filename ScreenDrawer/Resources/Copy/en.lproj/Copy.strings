@@ -59,6 +59,7 @@
 "renderable.type.rectangle" = "Rectangle";
 "renderable.type.circle" = "Circle";
 "renderable.type.highlighter" = "Highlighter";
+"renderable.type.blur" = "Blur";
 "renderable.type.step" = "Step number";
 
 "toolbar.shape.arrow" = "Arrow (A)";
@@ -67,6 +68,7 @@
 "toolbar.shape.circle" = "Circle (C)";
 "toolbar.shape.text" = "Text (T)";
 "toolbar.shape.highlighter" = "Highlighter (H)";
+"toolbar.shape.blur" = "Blur (B)";
 "toolbar.action.screenshot" = "Select screenshot area (⌥-click: select a new area)";
 "toolbar.action.editBrush" = "Brush size";
 "toolbar.action.pickerColor" = "Custom color";

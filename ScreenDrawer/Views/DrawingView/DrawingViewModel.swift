@@ -23,7 +23,7 @@ final class DrawingViewModel: Watcher {
     }
 
     enum Shape {
-        case arrow, line, rect, circle, text, highlighter
+        case arrow, line, rect, circle, text, highlighter, blur
     }
 
     /// The app-wide events the view model reacts to. Injectable so tests can send them without
@@ -59,16 +59,19 @@ final class DrawingViewModel: Watcher {
     weak var view: DrawingView?
     private let screenRecorder: ScreenRecording
     private let screenshotter: ScreenCapturing
+    private let captureBackdrop: SystemScreenCapture.CaptureImage
 
     init(undoManager: UndoManager = .init(),
          cache: Cache<NSScreen, [Renderable]> = .init(),
          screenRecorder: ScreenRecording = ScreenRecorder.shared,
          screenshotter: ScreenCapturing = Screenshotter.shared,
+         captureBackdrop: @escaping SystemScreenCapture.CaptureImage = SystemScreenCapture.captureBackdrop,
          events: Events = Events()) {
         self.undoManager = undoManager
         self.cache = cache
         self.screenRecorder = screenRecorder
         self.screenshotter = screenshotter
+        self.captureBackdrop = captureBackdrop
 
         events.saveRequested += weak(Function.screenshotRequested)
         events.copyRequested += weak(Function.copyScreenshotRequested)
@@ -145,6 +148,8 @@ final class DrawingViewModel: Watcher {
         // This stops random clicks from appearing in the Undo stack
         if let count = drawingInProgress?.path.elementCount, count < 2 {
             undoManager.undo()
+        } else if let blur = drawingInProgress as? RenderableBlur {
+            fillBackdrop(of: blur)
         }
         drawingInProgress = nil
     }
@@ -168,6 +173,7 @@ final class DrawingViewModel: Watcher {
         case KeyCodes.charC: shapePressed(3)
         case KeyCodes.charT: shapePressed(4)
         case KeyCodes.charH: shapePressed(5)
+        case KeyCodes.charB: shapePressed(6)
         case KeyCodes.escape: escapePressed()
         case KeyCodes.backspace: backspacePressed()
         case KeyCodes.space: spacePressed(isPressed: true)
@@ -242,6 +248,31 @@ extension DrawingViewModel {
         enableTranslation = isPressed
     }
 
+    /// Captures the screen under `blur` (without Screen Draw's own windows), pixelates it and hands it to the drawing
+    private func fillBackdrop(of blur: RenderableBlur) {
+        guard let view = view, let window = view.window, let screen = window.screen,
+              let identifier = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber else {
+            blur.isUnavailable = true
+            drawings.update()
+            return
+        }
+
+        // Display coordinates: points from the display's top-left corner
+        let onScreen = window.convertToScreen(view.convert(blur.path.bounds, to: nil))
+        let area = CGRect(x: onScreen.minX - screen.frame.minX,
+                          y: screen.frame.maxY - onScreen.maxY,
+                          width: onScreen.width,
+                          height: onScreen.height)
+
+        captureBackdrop(CGDirectDisplayID(identifier.int32Value), area) { [weak self, weak blur] image in
+            guard let blur = blur else { return }
+            blur.snapshot = image.flatMap { Pixelator.pixelate($0, capturing: area.size) }
+            // Never leave the area uncovered: without a picture it is hidden by a flat colour
+            blur.isUnavailable = blur.snapshot == nil
+            self?.drawings.update()
+        }
+    }
+
     /// The shapes that get a numbered badge when Auto Numbering is on
     private static let numberedShapes: [Shape] = [.arrow, .rect, .circle]
 
@@ -269,6 +300,8 @@ extension DrawingViewModel {
             shape?.fillColor = nil
             shape?.strokeColor = selectedColor.withAlphaComponent(RenderableLine.Metrics.highlighterAlpha)
             shape?.lineWidth = max(brushWidth * RenderableLine.Metrics.highlighterWidthFactor, RenderableLine.Metrics.highlighterMinWidth)
+        case .blur:
+            shape = RenderableBlur(origin: point)
         case .rect:
             shape = RenderableRect(origin: point)
             shape?.strokeColor = selectedColor
@@ -286,8 +319,8 @@ extension DrawingViewModel {
             }
         }
 
-        // Freehand pen and highlighter strokes mark text rather than steps, and text is an editable field starting at the click:
-        // a badge would only get in the way of those
+        // Freehand pen and highlighter strokes mark text rather than steps; text is an editable field starting at the click,
+        // and a blur hides things: a badge would only get in the way of those
         if let shape = shape, Persistence.autoNumberSteps.value == true, DrawingViewModel.numberedShapes.contains(selectedShape) {
             let badge = RenderableStep(center: point, number: nextStepNumber)
             badge.fillColor = selectedColor

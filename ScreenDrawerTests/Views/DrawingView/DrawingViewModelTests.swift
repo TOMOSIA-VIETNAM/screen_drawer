@@ -14,6 +14,10 @@ final class DrawingViewModelTests: XCTestCase {
 
     private var canvas: DrawingView { controller.canvas }
 
+    /// What the model asked the (fake) screen capture for, and the picture it gets back
+    private var backdropRequests: [(display: CGDirectDisplayID, rect: CGRect?)] = []
+    private var backdropImage: CGImage?
+
     override func setUp() {
         super.setUp()
         sandbox = PersistenceSandbox(keys: dDrawingPersistenceKeys)
@@ -23,8 +27,15 @@ final class DrawingViewModelTests: XCTestCase {
         shooter = DFakeScreenshotter()
         events = DrawingViewModel.Events(saveRequested: .init(), copyRequested: .init(), recordRequested: .init(),
                                          defaultColorChanged: .init(), screenChanged: .init())
+        backdropRequests = []
+        backdropImage = nil
         model = DrawingViewModel(undoManager: undo, cache: Cache(), screenRecorder: recorder,
-                                 screenshotter: shooter, events: events)
+                                 screenshotter: shooter,
+                                 captureBackdrop: { [unowned self] display, rect, completion in
+                                     self.backdropRequests.append((display, rect))
+                                     completion(self.backdropImage)
+                                 },
+                                 events: events)
         controller = makeDDrawingController()
     }
 
@@ -196,6 +207,76 @@ final class DrawingViewModelTests: XCTestCase {
         step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
 
         XCTAssertTrue(model.drawings.value.allSatisfy { $0.stepBadge == nil })
+    }
+
+    func test_mouseDown_blur_createsBlurRectWithoutBadge() {
+        attachView()
+        Persistence.autoNumberSteps.value = true
+        model.selectedShape = .blur
+
+        step { model.mouseDown(with: makeDMouseEvent(at: CGPoint(x: 5, y: 5))) }
+
+        let blur = model.drawings.value.first as? RenderableBlur
+        XCTAssertNotNil(blur)
+        XCTAssertNil(blur?.stepBadge)
+    }
+
+    func test_mouseUp_blur_withoutScreen_coversAreaWithFlatColour() {
+        attachView()   // not in a window, so no screen to capture
+        let blur = draw(.blur, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 90, y: 60)) as? RenderableBlur
+
+        XCTAssertEqual(blur?.isUnavailable, true)
+        XCTAssertNil(blur?.snapshot)
+        XCTAssertTrue(backdropRequests.isEmpty)
+    }
+
+    func test_mouseUp_blur_capturesAreaBelowAndPixelatesIt() throws {
+        let screen = try attachViewOnScreen()
+        backdropImage = makeBackdropImage(width: 160, height: 100)
+
+        let blur = draw(.blur, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 90, y: 60)) as? RenderableBlur
+
+        let request = try XCTUnwrap(backdropRequests.first)
+        XCTAssertEqual(backdropRequests.count, 1)
+        let id = try XCTUnwrap(screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber)
+        XCTAssertEqual(request.display, CGDirectDisplayID(id.int32Value))
+        let area = try XCTUnwrap(request.rect)
+        XCTAssertEqual(area.size.width, 80, accuracy: 0.5)
+        XCTAssertEqual(area.size.height, 50, accuracy: 0.5)
+        // Display coordinates run down from the top-left corner
+        let window = try XCTUnwrap(canvas.window)
+        let expected = window.convertToScreen(canvas.convert(CGRect(x: 10, y: 10, width: 80, height: 50), to: nil))
+        XCTAssertEqual(area.minX, expected.minX - screen.frame.minX, accuracy: 0.5)
+        XCTAssertEqual(area.minY, screen.frame.maxY - expected.maxY, accuracy: 0.5)
+
+        XCTAssertNotNil(blur?.snapshot)
+        XCTAssertEqual(blur?.isUnavailable, false)
+    }
+
+    func test_mouseUp_blur_captureFails_coversAreaWithFlatColour() throws {
+        _ = try attachViewOnScreen()
+        backdropImage = nil
+
+        let blur = draw(.blur, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 90, y: 60)) as? RenderableBlur
+
+        XCTAssertEqual(backdropRequests.count, 1)
+        XCTAssertNil(blur?.snapshot)
+        XCTAssertEqual(blur?.isUnavailable, true)
+    }
+
+    func test_mouseUp_otherShapes_doNotCaptureTheScreen() throws {
+        _ = try attachViewOnScreen()
+        draw(.rect, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 90, y: 60))
+        XCTAssertTrue(backdropRequests.isEmpty)
+    }
+
+    private func makeBackdropImage(width: Int, height: Int) -> CGImage {
+        let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setFillColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()!
     }
 
     func test_mouseDown_rect_createsTranslucentRect() {
