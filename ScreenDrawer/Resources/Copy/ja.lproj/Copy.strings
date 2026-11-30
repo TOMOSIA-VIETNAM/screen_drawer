@@ -31,6 +31,7 @@
 "renderable.type.rectangle" = "四角形";
 "renderable.type.circle" = "円";
 "renderable.type.highlighter" = "蛍光ペン";
+"renderable.type.step" = "番号";
 
 "toolbar.shape.arrow" = "矢印 (A)";
 "toolbar.shape.line" = "直線 (L)";
@@ -71,6 +72,7 @@
 
 "sidebar.general" = "一般";
 "sidebar.drawing" = "描画";
+"sidebar.effects" = "エフェクト";
 "sidebar.shortcuts" = "ショートカット";
 "sidebar.about" = "このアプリについて";
 "sidebar.close" = "閉じる";
@@ -88,6 +90,9 @@
 "settings.defaultTextFont.info" = "新しいテキストに使用";
 "settings.defaultTextSize" = "デフォルトの文字サイズ";
 "settings.defaultTextSize.info" = "新しいテキストに使用";
+"settings.autoNumber" = "自動ナンバリング";
+"settings.autoNumber.info" = "新しい図形の始点に番号バッジ（1、2、3…）を付けます。すべて消去すると 1 から数え直します。";
+"settings.autoNumber.enable" = "すべての図形に番号を付ける";
 "settings.shortcuts" = "グローバルショートカット";
 "settings.shortcuts.info" = "どのアプリでも使えます。クリックして、⌥ または ⌃ を含む新しい組み合わせを押してください（Esc で取消）。";
 "settings.shortcuts.toggleApp" = "Screen Draw を表示／非表示";

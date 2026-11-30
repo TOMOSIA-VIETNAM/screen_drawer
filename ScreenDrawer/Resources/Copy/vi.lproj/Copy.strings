@@ -31,6 +31,7 @@
 "renderable.type.rectangle" = "Hình chữ nhật";
 "renderable.type.circle" = "Hình tròn";
 "renderable.type.highlighter" = "Bút dạ quang";
+"renderable.type.step" = "Số thứ tự";
 
 "toolbar.shape.arrow" = "Mũi tên (A)";
 "toolbar.shape.line" = "Đường thẳng (L)";
@@ -71,6 +72,7 @@
 
 "sidebar.general" = "Chung";
 "sidebar.drawing" = "Vẽ";
+"sidebar.effects" = "Hiệu ứng";
 "sidebar.shortcuts" = "Phím tắt";
 "sidebar.about" = "Giới thiệu";
 "sidebar.close" = "Đóng";
@@ -88,6 +90,9 @@
 "settings.defaultTextFont.info" = "Dùng cho chữ mới";
 "settings.defaultTextSize" = "Cỡ chữ mặc định";
 "settings.defaultTextSize.info" = "Dùng cho chữ mới";
+"settings.autoNumber" = "Đánh số tự động";
+"settings.autoNumber.info" = "Mỗi hình vẽ mới tự gắn badge số (1, 2, 3...) ở điểm bắt đầu. Số đếm lại từ 1 sau khi xoá hết.";
+"settings.autoNumber.enable" = "Đánh số mọi hình vẽ";
 "settings.shortcuts" = "Phím tắt toàn cục";
 "settings.shortcuts.info" = "Dùng được trong mọi app. Bấm vào một ô rồi nhấn tổ hợp mới có ⌥ hoặc ⌃ (Esc để huỷ).";
 "settings.shortcuts.toggleApp" = "Hiện/Ẩn Screen Draw";

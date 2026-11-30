@@ -9,6 +9,7 @@ let dDrawingPersistenceKeys = [
     "qd.infoMessageHidden",
     "qd.lowerToolbarHidden",
     "qd.lastSelectedArea",
+    "qd.autoNumberSteps",
 ]
 
 func makeDKeyEvent(_ code: Int, _ flags: NSEvent.ModifierFlags = [], type: NSEvent.EventType = .keyDown, isRepeat: Bool = false) -> NSEvent {

@@ -12,7 +12,7 @@ final class SettingViewControllerTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        sandbox = PersistenceSandbox(keys: ["qd.filenamePrefix", "qd.defaultColorIndex", "qd.defaultTextFont", "qd.defaultTextSize"])
+        sandbox = PersistenceSandbox(keys: ["qd.filenamePrefix", "qd.defaultColorIndex", "qd.defaultTextFont", "qd.defaultTextSize", "qd.autoNumberSteps"])
         saveFolder = FFakeSaveFolder()
         colorChanged = Handler<Int>()
         sentColors = []
@@ -98,6 +98,7 @@ final class SettingViewControllerTests: XCTestCase {
         .general: ["settings.saveFolder", "settings.filenamePrefix"],
         .drawing: ["settings.defaultColor", "settings.defaultColor.info", "settings.defaultTextFont", "settings.defaultTextFont.info",
                    "settings.defaultTextSize", "settings.defaultTextSize.info"],
+        .effects: ["settings.autoNumber", "settings.autoNumber.info"],
         .shortcuts: ["settings.shortcuts", "settings.shortcuts.info", "settings.shortcuts.toggleApp", "settings.shortcuts.record"],
     ]
 
@@ -276,6 +277,29 @@ final class SettingViewControllerTests: XCTestCase {
     func test_sizePopUp_sizeNotInList_selectsFirst() throws {
         Persistence.defaultTextSize.value = 33
         XCTAssertEqual(try sizePopUp(makeLoaded(.drawing)).indexOfSelectedItem, 0)
+    }
+
+    func test_autoNumber_unset_isOff() throws {
+        let controller = makeLoaded(.effects)
+        let checkbox = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.autoNumber.enable") })
+        XCTAssertEqual(checkbox.state, .off)
+        withExtendedLifetime(controller) {}
+    }
+
+    func test_autoNumber_stored_isShownAndToggleSaves() throws {
+        Persistence.autoNumberSteps.value = true
+        let controller = makeLoaded(.effects)
+        let checkbox = try XCTUnwrap(fDescendants(of: controller.view, NSButton.self).first { $0.title == Copy("settings.autoNumber.enable") })
+        XCTAssertEqual(checkbox.state, .on)
+
+        checkbox.state = .off
+        try trigger(checkbox)
+        XCTAssertEqual(Persistence.autoNumberSteps.value, false)
+
+        checkbox.state = .on
+        try trigger(checkbox)
+        XCTAssertEqual(Persistence.autoNumberSteps.value, true)
+        withExtendedLifetime(controller) {}
     }
 
     func test_choosingSize_savesIt() throws {

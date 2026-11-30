@@ -34,7 +34,7 @@ class MenuSplitViewController: NSSplitViewController {
             switch value {
 //            case .premium:
 //                return NSSplitViewItem(viewController: self.premiumVC)
-            case .general, .drawing, .shortcuts:
+            case .general, .drawing, .effects, .shortcuts:
                 guard let page = value.settingPage, let settingVC = self.settingVCs[page] else { return nil }
                 return NSSplitViewItem(viewController: settingVC)
             case .about:

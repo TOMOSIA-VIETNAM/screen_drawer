@@ -11,6 +11,8 @@ enum Persistence {
     static var defaultColorIndex: Storable<Int> = "qd.defaultColorIndex"
     static var defaultTextSize: Storable<Int> = "qd.defaultTextSize"
     static var filenamePrefix: Storable<String> = "qd.filenamePrefix"
+    /// Every new drawing gets a numbered badge (1, 2, 3...) at its starting point
+    static var autoNumberSteps: Storable<Bool> = "qd.autoNumberSteps"
     /// `FontFamily.fontFamily` of the font chosen in Preferences
     static var defaultTextFont: Storable<String> = "qd.defaultTextFont"
 

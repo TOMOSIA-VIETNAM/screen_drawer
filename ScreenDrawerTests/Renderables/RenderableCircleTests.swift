@@ -29,6 +29,26 @@ final class RenderableCircleTests: XCTestCase {
         XCTAssertFalse(circle.intersects(point: CGPoint(x: 55, y: 55)))
     }
 
+    func test_stepBadge_ridesTopOfOutlineWhileDraggingAndAfterTranslate() {
+        let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
+        circle.stepBadge = RenderableStep(center: CGPoint(x: 100, y: 100), number: 1)
+
+        circle.mouseMoved(to: CGPoint(x: 130, y: 140)) // radius 50
+        XCTAssertEqual(circle.stepBadge?.center, CGPoint(x: 100, y: 150))
+
+        circle.translate(by: CGPoint(x: 20, y: -30))
+        XCTAssertEqual(circle.stepBadge?.center, CGPoint(x: 120, y: 120))
+    }
+
+    func test_resize_movesStepBadgeToTopOfNewOutline() {
+        let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
+        circle.stepBadge = RenderableStep(center: CGPoint(x: 100, y: 100), number: 1)
+
+        circle.resize(rect: CGRect(x: 0, y: 0, width: 80, height: 80)) // centre (40, 40), radius 40
+
+        XCTAssertEqual(circle.stepBadge?.center, CGPoint(x: 40, y: 80))
+    }
+
     func test_translate_movesCenterSoLaterDragsStayCentered() {
         let circle = RenderableCircle(center: CGPoint(x: 100, y: 100))
         circle.mouseMoved(to: CGPoint(x: 110, y: 100))

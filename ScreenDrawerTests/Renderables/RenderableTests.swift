@@ -90,6 +90,15 @@ final class RenderableTests: XCTestCase {
         XCTAssertTrue(renderable.didUpdateSinceLastRender)
     }
 
+    func test_translate_movesAttachedStepBadge() {
+        let renderable = makeRenderable()
+        renderable.stepBadge = RenderableStep(center: CGPoint(x: 10, y: 20), number: 1)
+
+        renderable.translate(by: CGPoint(x: 5, y: -10))
+
+        XCTAssertEqual(renderable.stepBadge?.center, CGPoint(x: 15, y: 10))
+    }
+
     func test_resize_marksUpdatedWithoutChangingPath() {
         let renderable = makeRenderable()
 

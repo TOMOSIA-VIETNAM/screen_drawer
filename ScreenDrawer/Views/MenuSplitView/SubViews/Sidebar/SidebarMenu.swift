@@ -4,6 +4,7 @@ enum SidebarMenu: String, CaseIterable {
 //    case premium = "Premium"
     case general = "General"
     case drawing = "Drawing"
+    case effects = "Effects"
     case shortcuts = "Shortcuts"
     case about = "About"
     case close = "Close"
@@ -13,6 +14,7 @@ enum SidebarMenu: String, CaseIterable {
         switch self {
         case .general: return .general
         case .drawing: return .drawing
+        case .effects: return .effects
         case .shortcuts: return .shortcuts
         case .about, .close: return nil
         }
@@ -26,6 +28,8 @@ enum SidebarMenu: String, CaseIterable {
             return Copy("sidebar.general")
         case .drawing:
             return Copy("sidebar.drawing")
+        case .effects:
+            return Copy("sidebar.effects")
         case .shortcuts:
             return Copy("sidebar.shortcuts")
         case .about:
@@ -45,6 +49,8 @@ enum SidebarMenu: String, CaseIterable {
             return NSImage(named: "iconSettings")!
         case .drawing:
             return NSImage(named: "iconDrawing")!
+        case .effects:
+            return NSImage(named: "iconEffects")!
         case .shortcuts:
             return NSImage(named: "iconShortcuts")!
         case .about:

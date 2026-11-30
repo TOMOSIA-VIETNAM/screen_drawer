@@ -13,7 +13,7 @@ extension Screenshotter: SaveFolderProviding {}
 class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
     /// The settings are split into pages, one per sidebar item, so none of them needs to scroll
     enum Page: CaseIterable {
-        case general, drawing, shortcuts
+        case general, drawing, effects, shortcuts
     }
 
     let page: Page
@@ -76,6 +76,13 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         return popUp
     }()
 
+    private lazy var autoNumberCheckbox: NSButton = {
+        let checkbox = NSButton(checkboxWithTitle: Copy("settings.autoNumber.enable"), target: self, action: #selector(didToggleAutoNumber))
+        checkbox.state = Persistence.autoNumberSteps.value == true ? .on : .off
+        checkbox.setAccessibilityLabel(Copy("settings.autoNumber"))
+        return checkbox
+    }()
+
     private var shortcutRecorders: [GlobalShortcuts.Action: ShortcutRecorder] = [:]
 
     private lazy var restoreShortcutsButton = NSButton(title: Copy("settings.shortcuts.restoreDefaults"), target: self, action: #selector(didClickRestoreShortcuts))
@@ -111,6 +118,8 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
             addDefaultColorSection(to: stack)
             addDefaultFontSection(to: stack)
             addDefaultTextSizeSection(to: stack)
+        case .effects:
+            addAutoNumberSection(to: stack)
         case .shortcuts:
             addShortcutsSection(to: stack)
         }
@@ -212,6 +221,13 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         textSizePopUp.selectItem(at: Constants.textSizes.firstIndex(of: Persistence.preferredTextSize) ?? 0)
     }
 
+    private func addAutoNumberSection(to stack: NSStackView) {
+        stack.addArrangedSubview(title(Copy("settings.autoNumber")))
+        stack.addArrangedSubview(caption(Copy("settings.autoNumber.info")))
+        stack.addArrangedSubview(autoNumberCheckbox)
+        stack.setCustomSpacing(24, after: autoNumberCheckbox)
+    }
+
     private func addShortcutsSection(to stack: NSStackView) {
         stack.addArrangedSubview(title(Copy("settings.shortcuts")))
         stack.addArrangedSubview(caption(Copy("settings.shortcuts.info")))
@@ -309,6 +325,10 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
 
     @objc private func didChangeTextFont() {
         Persistence.defaultTextFont.value = FontFamily.allCases[textFontPopUp.indexOfSelectedItem].fontFamily
+    }
+
+    @objc private func didToggleAutoNumber() {
+        Persistence.autoNumberSteps.value = autoNumberCheckbox.state == .on
     }
 
     @objc private func didChangeTextSize() {
