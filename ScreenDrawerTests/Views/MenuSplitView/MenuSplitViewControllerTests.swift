@@ -19,11 +19,27 @@ final class MenuSplitViewControllerTests: XCTestCase {
     private var sidebar: SidebarViewController? { sut.splitViewItems.first?.viewController as? SidebarViewController }
     private var content: NSViewController? { sut.splitViewItems.count > 1 ? sut.splitViewItems.last?.viewController : nil }
 
-    func test_viewDidLoad_showsSidebarAndSettings() throws {
+    private var contentPage: SettingViewController.Page? { (content as? SettingViewController)?.page }
+
+    func test_viewDidLoad_showsSidebarAndGeneralSettings() throws {
         XCTAssertEqual(sut.splitViewItems.count, 2)
         let sidebar = try XCTUnwrap(self.sidebar)
         XCTAssertTrue(sidebar.delegate === sut)
-        XCTAssertTrue(content is SettingViewController)
+        XCTAssertEqual(contentPage, .general)
+    }
+
+    func test_onChangeSidebar_eachSettingsItem_showsItsPage_reusingTheSameController() {
+        for menu in SidebarMenu.allCases {
+            guard let page = menu.settingPage else { continue }
+            sut.onChangeSidebar(menu)
+            XCTAssertEqual(sut.splitViewItems.count, 2)
+            XCTAssertEqual(contentPage, page)
+            let shown = content
+
+            sut.onChangeSidebar(.about)
+            sut.onChangeSidebar(menu)
+            XCTAssertTrue(content === shown, "\(menu) keeps its page, and what was typed in it")
+        }
     }
 
     func test_contentPane_hasFixedSize() throws {
@@ -39,21 +55,21 @@ final class MenuSplitViewControllerTests: XCTestCase {
         XCTAssertEqual(sut.splitViewItems.count, 2)
         XCTAssertTrue(content is AboutViewController)
 
-        sut.onChangeSidebar(.settings)
+        sut.onChangeSidebar(.general)
         XCTAssertEqual(sut.splitViewItems.count, 2)
-        XCTAssertTrue(content is SettingViewController)
+        XCTAssertEqual(contentPage, .general)
     }
 
-    func test_onChangeSidebar_close_requestsCloseAndResetsToSettings() {
+    func test_onChangeSidebar_close_requestsCloseAndResetsToGeneralSettings() {
         var closes = 0
         sut.closeRequested.value(self) { closes += 1 }
-        sut.onChangeSidebar(.about)
+        sut.onChangeSidebar(.shortcuts)
 
         sut.onChangeSidebar(.close)
 
         XCTAssertEqual(closes, 1)
         XCTAssertEqual(sut.splitViewItems.count, 2)
-        XCTAssertTrue(content is SettingViewController)
+        XCTAssertEqual(contentPage, .general)
         XCTAssertEqual(sidebar?.sidebar.selectedRow, 0)
     }
 }

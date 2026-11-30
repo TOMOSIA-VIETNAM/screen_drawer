@@ -69,7 +69,9 @@
 "statusMenu.preferences" = "Tuỳ chọn";
 "statusMenu.quit" = "Thoát Screen Draw";
 
-"sidebar.settings" = "Cài đặt";
+"sidebar.general" = "Chung";
+"sidebar.drawing" = "Vẽ";
+"sidebar.shortcuts" = "Phím tắt";
 "sidebar.about" = "Giới thiệu";
 "sidebar.close" = "Đóng";
 

@@ -11,6 +11,13 @@ protocol SaveFolderProviding: AnyObject {
 extension Screenshotter: SaveFolderProviding {}
 
 class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
+    /// The settings are split into pages, one per sidebar item, so none of them needs to scroll
+    enum Page: CaseIterable {
+        case general, drawing, shortcuts
+    }
+
+    let page: Page
+
     // Collaborators, replaceable before the view loads so tests never open the folder picker or reach the live canvas
     var saveFolder: SaveFolderProviding = Screenshotter.shared
     var defaultColorChanged: Handler<Int> = NotificationCenter.defaultColorChanged
@@ -73,6 +80,16 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
 
     private lazy var restoreShortcutsButton = NSButton(title: Copy("settings.shortcuts.restoreDefaults"), target: self, action: #selector(didClickRestoreShortcuts))
 
+    init(page: Page) {
+        self.page = page
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        die()
+    }
+
     override func loadView() {
         view = NSBox.preferencesPanel()
         setup()
@@ -86,6 +103,51 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
             $0.spacing = 8
         }
 
+        switch page {
+        case .general:
+            addSaveFolderSection(to: stack)
+            addFilenamePrefixSection(to: stack)
+        case .drawing:
+            addDefaultColorSection(to: stack)
+            addDefaultFontSection(to: stack)
+            addDefaultTextSizeSection(to: stack)
+        case .shortcuts:
+            addShortcutsSection(to: stack)
+        }
+
+        // Scrolls rather than squeezing the sections together should a translation or a larger font make a page taller than the panel
+        let content = (view as! NSBox).contentView!   // loadView made it a box, and a box always has a content view
+        let document = FlippedView()
+        document.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(stack)
+
+        let scrollView = NSScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.drawsBackground = false
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.borderType = .noBorder
+        scrollView.documentView = document
+        content.addSubview(scrollView)
+
+        NSLayoutConstraint.activate(
+            scrollView.topAnchor.constraint(equalTo: content.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            // The document is as wide as the visible area and as tall as its sections
+            document.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
+            document.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
+            document.trailingAnchor.constraint(equalTo: scrollView.contentView.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: document.topAnchor, constant: 15),
+            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 15),
+            stack.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -15),
+            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -15)
+        )
+
+    }
+
+    private func addSaveFolderSection(to stack: NSStackView) {
         stack.addArrangedSubview(title(Copy("settings.saveFolder")))
         let folderRow = row(saveFolderLabel, changeFolderButton)
         stack.addArrangedSubview(folderRow)
@@ -93,6 +155,11 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         folderRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         stack.setCustomSpacing(24, after: folderRow)
 
+        updateSaveFolder()
+        saveFolder.screenshotLocationChangedHandler += weak(Function.updateSaveFolder)
+    }
+
+    private func addFilenamePrefixSection(to stack: NSStackView) {
         stack.addArrangedSubview(title(Copy("settings.filenamePrefix")))
         stack.addArrangedSubview(filenamePrefixField)
         filenamePrefixField.widthAnchor.constraint(equalToConstant: 200).isActive = true
@@ -100,6 +167,10 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         filenameExampleLabel.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor).isActive = true
         stack.setCustomSpacing(24, after: filenameExampleLabel)
 
+        updateFilenameExample()
+    }
+
+    private func addDefaultColorSection(to stack: NSStackView) {
         stack.addArrangedSubview(title(Copy("settings.defaultColor")))
         stack.addArrangedSubview(caption(Copy("settings.defaultColor.info")))
         colorsRadioGroup.translatesAutoresizingMaskIntoConstraints = false
@@ -112,35 +183,6 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
         stack.addArrangedSubview(colorsRadioGroup)
         stack.setCustomSpacing(24, after: colorsRadioGroup)
 
-        stack.addArrangedSubview(title(Copy("settings.defaultTextFont")))
-        stack.addArrangedSubview(caption(Copy("settings.defaultTextFont.info")))
-        stack.addArrangedSubview(textFontPopUp)
-        stack.setCustomSpacing(24, after: textFontPopUp)
-
-        stack.addArrangedSubview(title(Copy("settings.defaultTextSize")))
-        stack.addArrangedSubview(caption(Copy("settings.defaultTextSize.info")))
-        stack.addArrangedSubview(textSizePopUp)
-        stack.setCustomSpacing(24, after: textSizePopUp)
-
-        stack.addArrangedSubview(title(Copy("settings.shortcuts")))
-        stack.addArrangedSubview(caption(Copy("settings.shortcuts.info")))
-        GlobalShortcuts.Action.allCases.forEach { stack.addArrangedSubview(shortcutRow(for: $0)) }
-        stack.addArrangedSubview(restoreShortcutsButton)
-        shortcuts.shortcutChanged += weak(Function.updateShortcut)
-
-        let content = (view as! NSBox).contentView!   // loadView made it a box, and a box always has a content view
-        content.addSubview(stack)
-        NSLayoutConstraint.activate(
-            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 15),
-            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 15),
-            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -15),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -15)
-        )
-
-        updateSaveFolder()
-        updateFilenameExample()
-        saveFolder.screenshotLocationChangedHandler += weak(Function.updateSaveFolder)
-
         if let index = Persistence.defaultColorIndex.value, Constants.colors.indices.contains(index) {
             colorsRadioGroup.select(item: index)
         }
@@ -150,10 +192,32 @@ class SettingViewController: NSViewController, Watcher, NSTextFieldDelegate {
             guard !isInitialValue else { isInitialValue = false; return }
             self?.didSelect(color: color)
         }
+    }
+
+    private func addDefaultFontSection(to stack: NSStackView) {
+        stack.addArrangedSubview(title(Copy("settings.defaultTextFont")))
+        stack.addArrangedSubview(caption(Copy("settings.defaultTextFont.info")))
+        stack.addArrangedSubview(textFontPopUp)
+        stack.setCustomSpacing(24, after: textFontPopUp)
 
         textFontPopUp.selectItem(withTitle: Persistence.preferredFontFamily.fontName)
-        let size = Persistence.preferredTextSize
-        textSizePopUp.selectItem(at: Constants.textSizes.firstIndex(of: size) ?? 0)
+    }
+
+    private func addDefaultTextSizeSection(to stack: NSStackView) {
+        stack.addArrangedSubview(title(Copy("settings.defaultTextSize")))
+        stack.addArrangedSubview(caption(Copy("settings.defaultTextSize.info")))
+        stack.addArrangedSubview(textSizePopUp)
+        stack.setCustomSpacing(24, after: textSizePopUp)
+
+        textSizePopUp.selectItem(at: Constants.textSizes.firstIndex(of: Persistence.preferredTextSize) ?? 0)
+    }
+
+    private func addShortcutsSection(to stack: NSStackView) {
+        stack.addArrangedSubview(title(Copy("settings.shortcuts")))
+        stack.addArrangedSubview(caption(Copy("settings.shortcuts.info")))
+        GlobalShortcuts.Action.allCases.forEach { stack.addArrangedSubview(shortcutRow(for: $0)) }
+        stack.addArrangedSubview(restoreShortcutsButton)
+        shortcuts.shortcutChanged += weak(Function.updateShortcut)
     }
 
     private func title(_ string: String) -> NSTextField {
@@ -263,4 +327,9 @@ extension NSBox {
         box.appearance = NSAppearance(named: .aqua)
         return box
     }
+}
+
+/// Lays out from the top-left, as the content of a scroll view should
+private final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
 }

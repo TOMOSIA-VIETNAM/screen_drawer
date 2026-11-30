@@ -69,7 +69,9 @@
 "statusMenu.preferences" = "偏好设置";
 "statusMenu.quit" = "退出 Screen Draw";
 
-"sidebar.settings" = "设置";
+"sidebar.general" = "通用";
+"sidebar.drawing" = "绘图";
+"sidebar.shortcuts" = "快捷键";
 "sidebar.about" = "关于";
 "sidebar.close" = "关闭";
 
